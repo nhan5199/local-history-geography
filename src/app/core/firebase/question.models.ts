@@ -16,6 +16,7 @@ export interface BankQuestion extends LearningQuestion {
   createdBy: string;
 }
 export interface QuestionSet {
+  regionIds?: string[];
   id: string;
   title: string;
   mode: 'questions' | 'game';

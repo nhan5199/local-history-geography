@@ -1,17 +1,114 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "pannellum/build/pannellum.css";
 
-:root { color-scheme: light; --storybook-ink: #294e42; --storybook-paper: #fffcf2; --storybook-sun: #ffda75; --storybook-sky: #caebef; }
+:root {
+  color-scheme: light;
+  --storybook-ink: #294e42;
+  --storybook-paper: #f7f6fb;
+  --storybook-sun: #ffda75;
+  --storybook-sky: #caebef;
+  --ui-surface: #fff;
+  --ui-reading-surface: #ffffffed;
+  --ui-banner-surface: #ffffffc7;
+  --ui-muted: #52665e;
+  --ui-line: #dce3df;
+  --ui-accent: #a8402d;
+  --ui-lilac: #eee8fa;
+  --ui-sage: #e8f2e9;
+  --ui-shadow: 0 8px 28px #304d4010, 0 2px 6px #304d4006;
+  --ui-radius: 24px;
+  --ui-font: system-ui, 'Segoe UI', Arial, sans-serif;
+  --ui-ease: cubic-bezier(.2, .75, .25, 1);
+  --ui-fast: 160ms;
+  --ui-move: 260ms;
+  --page-gutter: clamp(1rem, 3vw, 2rem);
+  --page-width: min(1120px, calc(100% - 2 * var(--page-gutter)));
+  --section-gap: clamp(1.25rem, 3vw, 2rem);
+}
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--storybook-ink); background: var(--storybook-paper); font-family: 'Trebuchet MS', Arial, sans-serif; }
-button, input { font: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #e69062; outline-offset: 3px; }
+body { margin: 0; color: var(--storybook-ink); background: var(--storybook-paper); font-family: var(--ui-font); line-height: 1.6; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), select { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #6953a4; outline-offset: 4px; }
+h1, h2, h3 { text-wrap: balance; }
+main { scroll-margin-top: 1rem; }
 
+// Bounded content surfaces leave the page's landscape visible around each group.
+app-shell .site-shell > main > :not(router-outlet, app-explorer-scene) { display: block; width: var(--page-width); margin-inline: auto; }
+app-shell .site-shell main :is(.games-page, .books-page, .panorama-page, .region-page) { width: 100%; max-width: none; padding-inline: 0; padding-top: 0; }
+app-shell .site-shell main :is(.questions-page, .teacher-page) > .wrap { width: 100%; max-width: none; }
+app-shell .site-shell main .page-panel {
+  width: 100%;
+  min-width: 0;
+  margin-block: 0 var(--section-gap);
+  padding: clamp(1.1rem, 3vw, 2.4rem);
+  border: 1px solid #dce3dfb3;
+  border-radius: clamp(24px, 3vw, 36px);
+  background: var(--panel-fill, #fff);
+  box-shadow: 0 14px 42px #304d4009;
+}
+.page-panel--sage { --panel-fill: #edf4ef; }
+.page-panel--lilac { --panel-fill: #f0edf8; }
+app-shell .site-shell main :is(.adventure-section, .lesson-section).page-panel { width: 100%; margin-inline: auto; }
+app-shell .site-shell main .page-panel > .container { width: 100%; max-width: none; padding-inline: 0; }
+app-shell .site-shell main .page-banner {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  margin-block: 0 var(--section-gap);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid #fff;
+  border-radius: clamp(24px, 3vw, 36px);
+  background: #ffffffde;
+  box-shadow: 0 18px 50px #304d4010;
+}
+app-shell .site-shell main .page-banner > .intro-inner { width: 100%; padding: 0; }
+// Only home opens edge to edge; the sections beneath it keep the shared page frame.
+app-shell .site-shell.home-view > main > app-lesson-list { width: 100%; }
+app-shell .site-shell.home-view main :is(.adventure-section, .lesson-section).page-panel { width: var(--page-width); }
+app-shell .site-shell.home-view main .hero { margin-bottom: var(--section-gap); }
+app-shell .site-shell.home-view main .hero-content {
+  width: var(--page-width);
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: calc(var(--header-clearance, 144px) + 1rem) clamp(3rem, 10svh, 7rem);
+  padding-inline: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  app-shell .site-shell .adventure-card:hover { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-8px); box-shadow: 0 22px 42px #304d4024; }
+  app-shell .site-shell .adventure-card:hover .adventure-icon :is(img, svg) { transform: scale(1.08) rotate(-2deg); }
+}
 // Text inputs match :focus-visible even after mouse clicks; track pointer versus Tab navigation.
-app-shell.pointer-input input:focus {
+app-shell.pointer-input :is(input, select, textarea):focus {
   outline: none !important;
   box-shadow: none !important;
 }
-app-shell.pointer-input .search-box:focus-within { outline: none; box-shadow: none; }
+app-shell.pointer-input .search-box:focus-within { outline: none !important; box-shadow: none !important; }
+app-shell.pointer-input .search-field:focus-within { outline: none; box-shadow: var(--ui-shadow); }
 ::selection { background: #f6d8b6; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+// Shared feedback for native controls, including teacher tools and viewer toolbars.
+app-shell :where(button, .primary-cta, .explore-link, .region-cta) {
+  transition: translate var(--ui-fast) var(--ui-ease), background-color var(--ui-fast), box-shadow var(--ui-move), border-color var(--ui-fast);
+}
+app-shell :where(button:not(:disabled), .primary-cta, .explore-link, .region-cta):active { translate: 0 2px; }
+.ui-enter { animation: ui-enter 340ms var(--ui-ease); }
+.ui-feedback { animation: ui-feedback 300ms var(--ui-ease); }
+@keyframes ui-enter { from { opacity: 0; translate: 0 12px; } }
+@keyframes ui-feedback { from { opacity: .4; scale: .98; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  app-shell *, app-shell *::before, app-shell *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  app-shell :is(button, a):is(:hover, :active) {
+    translate: none !important;
+    transform: none !important;
+    rotate: none !important;
+    scale: none !important;
+  }
+}

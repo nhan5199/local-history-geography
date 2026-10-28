@@ -1,3 +1,4 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -5,7 +6,7 @@ import { SAMPLE_LESSONS } from '../../data/sample-lessons';
 
 @Component({
   selector: 'app-lesson-detail',
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './lesson-detail.html',
   styleUrl: './lesson-detail.scss',
 })

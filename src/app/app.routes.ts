@@ -2,6 +2,17 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'regions/:regionId/explore',
+    loadComponent: () => import('./features/map/pages/region-page/region-page').then(module => module.RegionPage),
+    data: { interactive: true },
+    title: 'Khám phá tương tác · Đồng Nai ơi!',
+  },
+  {
+    path: 'regions/:regionId',
+    loadComponent: () => import('./features/map/pages/region-page/region-page').then(module => module.RegionPage),
+    title: 'Khám phá vùng đất · Đồng Nai ơi!',
+  },
+  {
     path: 'teacher/bank',
     loadComponent: () => import('./features/questions/pages/question-bank-page/question-bank-page').then(module => module.QuestionBankPage),
     title: 'Ngân hàng câu hỏi · Đồng Nai ơi!',

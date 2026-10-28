@@ -23,32 +23,37 @@ async function readyMap() {
 }
 
 describe('Đồng Nai map', () => {
+  const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+
   beforeEach(async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => sampleMap }));
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
+    // jsdom lacks the native modal API; browser focus containment still needs a browser check.
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      configurable: true,
+      value: function (this: HTMLDialogElement) { this.setAttribute('open', ''); },
+    });
     await TestBed.configureTestingModule({ imports: [MapPage], providers: [provideRouter([])] }).compileComponents();
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (originalShowModal) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', originalShowModal);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  });
 
-  it('expands the floating menu and closes it on Escape or outside click', async () => {
+  it('removes the upper-left menu and keeps direct search available', async () => {
     const fixture = await readyMap();
     const page = fixture.nativeElement as HTMLElement;
-    const toggle = page.querySelector<HTMLButtonElement>('.menu-toggle')!;
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
-    fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(fixture.componentInstance.menuOpen()).toBe(true);
-    expect(page.querySelector('.floating-menu a')?.getAttribute('href')).toBe('/');
-    page.querySelector('.floating-menu')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    toggle.click();
-    fixture.detectChanges();
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    fixture.detectChanges();
-    expect(fixture.componentInstance.menuOpen()).toBe(false);
+    expect(page.querySelector('app-map-menu, .menu-toggle')).toBeNull();
+    const input = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.focus();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(input);
+    expect(page.querySelectorAll('.region-item')).toHaveLength(2);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(page.querySelector('.search-results')).toBeNull();
   });
 
   it('shows a cursor preview with an image and description, and dismisses on leave or touch', async () => {
@@ -110,32 +115,44 @@ describe('Đồng Nai map', () => {
     expect(page.querySelector('.search-results')).toBeNull();
   });
 
-  it('shows compact region details from keyboard and fits a searched region by its bounds', async () => {
+  it('opens a region dialog from keyboard, restores focus, and fits a searched region by its bounds', async () => {
     const fixture = await readyMap();
     const page = fixture.nativeElement as HTMLElement;
     const firstRegion = page.querySelector<SVGPathElement>('.region')!;
 
+    firstRegion.focus();
     firstRegion.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
-    expect(page.querySelector('.selection-details')?.textContent).toContain('Biên Hòa');
+    await fixture.whenStable();
+    expect(page.querySelector('dialog[open] h2')?.textContent).toContain('Biên Hòa');
+    expect(page.querySelector('.region-cta')?.getAttribute('href')).toBe('/regions/25001');
     expect(page.querySelector('.region-highlight')).not.toBeNull();
+
+    page.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
     expect(page.querySelector('dialog')).toBeNull();
+    expect(fixture.componentInstance.selectedRegion()).toBeNull();
+    expect(document.activeElement).toBe(firstRegion);
 
     const input = page.querySelector<HTMLInputElement>('input[type="search"]')!;
     input.dispatchEvent(new Event('focus'));
     fixture.detectChanges();
     page.querySelectorAll<HTMLButtonElement>('.region-item')[1].click();
     fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(fixture.componentInstance.selectedRegion()?.name).toBe('Đá Bạc');
     expect(fixture.componentInstance.showSearchResults()).toBe(false);
     expect(fixture.componentInstance.zoom()).toBeCloseTo(900 / 155);
     expect(fixture.componentInstance.center()).toEqual({ x: 250, y: 250 });
-    expect(page.querySelector('.selection-details')?.textContent).toContain('Đá Bạc');
+    expect(page.querySelector('dialog[open] h2')?.textContent).toContain('Đá Bạc');
+    expect(page.querySelector('.region-cta')?.getAttribute('href')).toBe('/regions/25002');
 
     page.querySelector<HTMLButtonElement>('.dialog-close')!.click();
     fixture.detectChanges();
-    expect(page.querySelector('.selection-details')).toBeNull();
+    expect(page.querySelector('dialog')).toBeNull();
+    expect(fixture.componentInstance.selectedRegion()).toBeNull();
+    expect(document.activeElement).toBe(page.querySelector('svg.regions-map'));
   });
 
   it('drags the map without selecting the region under the pointer', async () => {

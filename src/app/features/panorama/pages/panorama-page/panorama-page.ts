@@ -1,6 +1,10 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
 import { Component, ElementRef, HostListener, ViewChild, inject, signal, AfterViewInit, OnDestroy } from '@angular/core';
 import { MediaLibraryService, type MediaAsset } from '../../../../core/firebase/media-library.service';
+import { effect, untracked } from '@angular/core';
+import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
+import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
 
 interface PanoramaViewer {
   on(event: 'load', callback: () => void): PanoramaViewer;
@@ -21,11 +25,13 @@ type ViewerFactory = (element: HTMLElement, options: Record<string, unknown>) =>
 
 @Component({
   selector: 'app-panorama-page',
-  imports: [CatalogCard],
+  imports: [Reveal, CatalogCard, RegionFilter],
   templateUrl: './panorama-page.html',
   styleUrl: './panorama-page.scss',
 })
 export class PanoramaPage implements AfterViewInit, OnDestroy {
+  readonly regionFilter = new RegionDiscovery();
+  private readonly viewReady = signal(false);
   @ViewChild('viewerHost', { static: true }) private viewerHost!: ElementRef<HTMLDivElement>;
   @ViewChild('viewerFrame', { static: true }) private viewerFrame!: ElementRef<HTMLDivElement>;
 
@@ -42,7 +48,16 @@ export class PanoramaPage implements AfterViewInit, OnDestroy {
   readonly fullscreenAvailable = typeof document !== 'undefined' && document.fullscreenEnabled;
 
   ngAfterViewInit(): void {
-    void this.loadGallery();
+    this.viewReady.set(true);
+  }
+
+  constructor() {
+    effect(() => {
+      if (!this.viewReady()) return;
+      this.regionFilter.value();
+      this.regionFilter.catalog.regions();
+      untracked(() => void this.loadGallery());
+    });
   }
 
   ngOnDestroy(): void {
@@ -60,7 +75,8 @@ export class PanoramaPage implements AfterViewInit, OnDestroy {
     this.errorMessage.set('');
     this.destroyViewer();
     try {
-      const assets = await this.library.list('panorama');
+      const allAssets = await this.library.list('panorama');
+      const assets = allAssets.filter(asset => this.regionFilter.matches(asset, `${asset.title} ${asset.description}`));
       if (this.destroyed || generation !== this.generation) return;
       this.assets.set(assets);
       if (assets.length === 0) {

@@ -1,4 +1,7 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
+import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
+import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
 import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
@@ -7,11 +10,14 @@ import { DEMO_QUESTION_SETS } from '../../data/demo-question-sets';
 
 @Component({
   selector: 'app-questions-page',
-  imports: [CatalogCard, RouterLink],
+  imports: [Reveal, CatalogCard, RouterLink, RegionFilter],
   templateUrl: './questions-page.html',
   styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-catalog.scss'],
 })
 export class QuestionsPage implements OnInit {
+  readonly regionFilter = new RegionDiscovery();
+  readonly filteredSets = computed(() => this.sets().filter(set => this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly showDemo = computed(() => this.regionFilter.matches(this.demo, this.demo.title));
   private readonly library = inject(QuestionLibraryService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);

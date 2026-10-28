@@ -1,5 +1,5 @@
 <main class="questions-page">
-  <section class="intro">
+  <section class="intro page-banner" appReveal>
     <div class="wrap intro-inner">
       <div>
         <span class="eyebrow">✦ GÓC LUYỆN TẬP</span>
@@ -14,7 +14,7 @@
       </svg>
     </div>
   </section>
-  <section class="wrap content" aria-label="Bộ câu hỏi">
+  <section class="wrap content page-panel--sage" [class.page-panel]="!activeSet()" appReveal aria-label="Bộ câu hỏi">
     @if (activeSet(); as set) {
       <button type="button" class="back" (click)="close()">← Chọn bộ câu hỏi khác</button>
       <div class="set-heading">
@@ -40,7 +40,7 @@
               }
             </div>
             @if (submitted()) {
-              <div class="feedback" [class.correct]="isCorrect(question)" role="status">
+              <div class="feedback" animate.enter="ui-feedback" [class.correct]="isCorrect(question)" role="status">
                 <strong>{{ isCorrect(question) ? 'Giỏi lắm, em trả lời đúng!' : !(selection()[question.id]?.length) ? 'Em chưa trả lời câu này.' : 'Mình cùng xem lại nhé!' }}</strong>
                 @if (!isCorrect(question)) { <span>Đáp án đúng: {{ correctAnswer(question) }}.</span> }
                 @if (question.explanation) { <span>{{ question.explanation }}</span> }
@@ -56,7 +56,7 @@
       @if (set.questions.length) {
         <div class="practice-actions">
           @if (submitted()) {
-            <div class="result" id="practice-result" tabindex="-1" role="status">
+            <div class="result" animate.enter="ui-enter" id="practice-result" tabindex="-1" role="status">
               <strong>Em làm đúng {{ score().correct }}/{{ score().total }} câu.</strong>
               @if (score().unanswered) { <span>{{ score().unanswered }} câu chưa trả lời được tính là chưa đúng.</span> }
             </div>
@@ -72,8 +72,10 @@
       @else if (error()) {
         <div class="status error" role="alert"><p>{{ error() }}</p><button type="button" (click)="load()">Thử tải lại</button></div>
       } @else if (sets().length === 0) { <p class="status">Chưa có bộ câu hỏi nào từ thư viện. Em có thể thử bài mẫu bên dưới.</p> }
+      <app-region-filter [filter]="regionFilter" />
+      @if (!loading() && !error() && regionFilter.value() && !filteredSets().length) { <p class="status" role="status">Chưa có bài kiểm tra phù hợp với vùng đất này. Em hãy thử vùng khác hoặc xóa bộ lọc nhé.</p> }
       <div class="set-grid">
-        @for (set of sets(); track set.id) {
+        @for (set of filteredSets(); track set.id) {
           <button type="button" appCatalogCard class="set-card catalog-card" (click)="open(set)">
             <span class="catalog-card-art" aria-hidden="true">
               <img src="/illustrations/tests.svg" alt="" loading="lazy" width="480" height="300" />
@@ -87,6 +89,7 @@
           </button>
         }
       </div>
+      @if (showDemo()) {
       <section class="demo-block" aria-labelledby="test-demo-title">
         <div class="demo-copy"><span class="eyebrow">BÀI TẬP MẪU</span><h3 id="test-demo-title">Thử trước một vòng nhé!</h3><p>Dữ liệu minh họa để làm quen cách trả lời; không phải bài học chính thức.</p></div>
         <div class="demo-grid">
@@ -103,6 +106,7 @@
           </button>
         </div>
       </section>
+      }
     }
   </section>
 </main>

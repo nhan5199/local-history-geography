@@ -116,8 +116,9 @@
 
 @if (!isCatalog) {
 <section class="hero" aria-labelledby="home-heading">
-  <div class="container hero-inner">
-    <div class="hero-copy" data-reveal>
+  <app-explorer-scene />
+  <div class="container hero-content">
+    <div class="hero-copy" appReveal>
       <span class="eyebrow"><span aria-hidden="true">✦</span> CÙNG KHÁM PHÁ ĐỒNG NAI</span>
       <h1 id="home-heading">Ba lô sẵn sàng,<br /><span>khám phá thôi!</span></h1>
       <div class="hero-actions">
@@ -125,29 +126,26 @@
         <a class="text-cta" routerLink="/map">Xem bản đồ <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <div class="hero-art" data-reveal>
-      <app-explorer-scene />
-    </div>
   </div>
 </section>
 
-<section class="adventure-section" aria-labelledby="adventure-heading">
+<section class="adventure-section page-panel" appReveal aria-labelledby="adventure-heading">
   <div class="container">
-    <div class="section-intro" data-reveal>
+    <div class="section-intro" appReveal>
       <h2 id="adventure-heading">Chọn một chuyến phiêu lưu <span>✦</span></h2>
     </div>
     <div class="adventure-grid">
-      <a class="adventure-card adventure-map" routerLink="/map" data-reveal
+      <a class="adventure-card adventure-map" routerLink="/map" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><svg viewBox="0 0 280 190" focusable="false"><use href="#lesson-art-mint" /></svg></span><span class="adventure-text"
           ><strong>Khám phá bản đồ</strong></span
         ><span class="adventure-arrow" aria-hidden="true">↗</span></a
       >
-      <a class="adventure-card adventure-books" routerLink="/books" data-reveal
+      <a class="adventure-card adventure-books" routerLink="/books" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><img src="/illustrations/books.svg" alt="" width="120" height="90" loading="lazy" /></span><span class="adventure-text"
           ><strong>Đọc sách cùng em</strong></span
         ><span class="adventure-arrow" aria-hidden="true">↗</span></a
       >
-      <a class="adventure-card adventure-panorama" routerLink="/panorama" data-reveal
+      <a class="adventure-card adventure-panorama" routerLink="/panorama" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><img src="/illustrations/panorama.svg" alt="" width="120" height="90" loading="lazy" /></span><span class="adventure-text"
           ><strong>Ngắm nhìn 360°</strong></span
         ><span class="adventure-arrow" aria-hidden="true">↗</span></a
@@ -156,23 +154,23 @@
   </div>
 </section>
 
-<section class="adventure-section" aria-labelledby="practice-heading">
+<section class="adventure-section page-panel page-panel--sage" appReveal aria-labelledby="practice-heading">
   <div class="container">
-    <div class="section-intro" data-reveal>
+    <div class="section-intro" appReveal>
       <h2 id="practice-heading">Học vui, nhớ lâu <span>★</span></h2>
     </div>
     <div class="adventure-grid">
-      <a class="adventure-card adventure-books" routerLink="/questions" data-reveal>
+      <a class="adventure-card adventure-books" routerLink="/questions" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/tests.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Câu hỏi ôn tập</strong></span>
         <span class="adventure-arrow" aria-hidden="true">↗</span>
       </a>
-      <a class="adventure-card adventure-panorama" routerLink="/games" data-reveal>
+      <a class="adventure-card adventure-panorama" routerLink="/games" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/games.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Sân chơi kiến thức</strong></span>
         <span class="adventure-arrow" aria-hidden="true">↗</span>
       </a>
-      <a class="adventure-card adventure-map" routerLink="/teacher" data-reveal>
+      <a class="adventure-card adventure-map" routerLink="/teacher" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/books.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Góc giáo viên</strong></span>
         <span class="adventure-arrow" aria-hidden="true">↗</span>
@@ -183,21 +181,38 @@
 
 }
 
-<section class="lesson-section" id="lessons" aria-labelledby="lessons-heading">
+@if (isCatalog) {
+  <header class="lesson-heading page-banner" appReveal aria-labelledby="lessons-heading">
+    <h1 id="lessons-heading" class="catalog-heading">Cùng khám phá bài học <span>✿</span></h1>
+    <span class="sample-pill">✦ 4 bài học mẫu</span>
+  </header>
+}
+
+<section class="lesson-section page-panel page-panel--lilac" id="lessons" appReveal aria-labelledby="lessons-heading">
   <div class="container">
-    <div class="lesson-heading" data-reveal>
-      <div>
-        @if (isCatalog) {
-          <h1 id="lessons-heading" class="catalog-heading">Cùng khám phá bài học <span>✿</span></h1>
-        } @else {
+    @if (!isCatalog) {
+      <div class="lesson-heading" appReveal>
+        <div>
           <h2 id="lessons-heading">Hôm nay mình học gì? <span>✿</span></h2>
           <a routerLink="/lessons">Xem tất cả bài học →</a>
-        }
+        </div>
+        <span class="sample-pill">✦ 4 bài học mẫu</span>
       </div>
-      <span class="sample-pill">✦ 4 bài học mẫu</span>
-    </div>
-    <div class="tools" data-reveal>
-      <div class="filters" aria-label="Chọn chủ đề bài học">
+    }
+    <div class="lesson-discovery" role="search" aria-label="Tìm và lọc bài học">
+      <div class="discovery-fields">
+        <label class="lesson-search">
+          <span>Tìm bài học</span>
+          <span class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+            <input #lessonSearch type="search" placeholder="Tên bài học, chủ đề…"
+              [value]="searchTerm()" (input)="setSearch($event)" />
+          </span>
+        </label>
+        <app-region-filter [filter]="regionFilter" [compact]="true" />
+      </div>
+      <div class="tools">
+      <div class="filters" role="group" aria-label="Chọn chủ đề bài học">
         @for (category of categories; track category) {
           <button
             type="button"
@@ -210,19 +225,17 @@
           </button>
         }
       </div>
-      <label class="search-box"
-        ><span class="visually-hidden">Tìm bài học</span><span aria-hidden="true">⌕</span
-        ><input
-          type="search"
-          placeholder="Tìm bài học..."
-          [value]="searchTerm()"
-          (input)="setSearch($event)"
-      /></label>
+      @if (hasFilters()) {
+        <button class="filter-button reset-filter" type="button" (click)="resetFilters(); lessonSearch.focus()">
+          Xóa bộ lọc <span aria-hidden="true">↻</span>
+        </button>
+      }
+      </div>
     </div>
-    <p class="result-count" aria-live="polite">{{ lessons().length }} bài học đang chờ em</p>
+    <p class="result-count" role="status"><strong>{{ lessons().length }}</strong> {{ hasFilters() ? 'bài học phù hợp' : 'bài học đang chờ em' }}</p>
     <div class="lesson-grid">
-      @for (lesson of lessons(); track lesson.id) {
-        <a appCatalogCard class="lesson-card catalog-card" [routerLink]="['/lessons', lesson.id]" data-reveal>
+      @for (lesson of lessons(); track lesson.id; let lessonIndex = $index) {
+        <a appCatalogCard [revealDelay]="lessonIndex * 45" class="lesson-card catalog-card" [routerLink]="['/lessons', lesson.id]" queryParamsHandling="preserve">
           <div [class]="'card-art catalog-card-art ' + lesson.color">
             <svg viewBox="0 0 280 190" aria-hidden="true" focusable="false">
               <use [attr.href]="'#lesson-art-' + lesson.color" />
@@ -238,11 +251,11 @@
           </div>
         </a>
       } @empty {
-        <div class="empty-state">
+        <div class="empty-state" animate.enter="ui-enter">
           <span aria-hidden="true">⌕</span>
           <h3>Chưa tìm thấy bài học</h3>
           <p>Thử từ khóa khác hoặc chọn một chủ đề nhé.</p>
-          <button class="filter-button" type="button" (click)="resetFilters()">Xem lại tất cả bài học ↻</button>
+          <button class="filter-button" type="button" (click)="resetFilters(); lessonSearch.focus()">Xem lại tất cả bài học ↻</button>
         </div>
       }
     </div>

@@ -5,7 +5,7 @@
   inset: 0;
   z-index: 20;
   padding: 0;
-  background: #f3f5f3;
+  background: transparent;
 }
 
 .map-card {
@@ -14,14 +14,14 @@
   border: 0;
   border-radius: 0;
   overflow: hidden;
-  background: #e9efed;
+  background: transparent;
 }
 
 .map-stage {
   position: relative;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 48% 46%, #f7f8f3 0, #e7eeeb 84%);
+  background: radial-gradient(circle at 48% 46%, #f7f8f3e6, #e7eeeb70 84%);
 }
 
 .map-stage::before {
@@ -73,9 +73,9 @@
 .search-control {
   position: absolute;
   z-index: 5;
-  top: clamp(.7rem, 2vw, 1.4rem);
+  top: max(calc(var(--header-clearance, 112px) + .75rem), 7rem);
   right: clamp(.7rem, 2vw, 1.4rem);
-  width: min(350px, calc(100% - 100px));
+  width: min(350px, calc(100% - 1.5rem));
   transition: opacity .16s ease, visibility .16s ease;
 }
 
@@ -86,7 +86,7 @@
   width: 100%;
   min-height: 46px;
   border: 1px solid #d2dbd6;
-  border-radius: .65rem;
+  border-radius: 16px;
   padding: 0 .75rem;
   background: #fff;
   box-shadow: 0 3px 16px #213d3330;
@@ -101,7 +101,7 @@
 .search-results {
   margin-top: .4rem;
   border: 1px solid #d9e2dc;
-  border-radius: .7rem;
+  border-radius: 18px;
   overflow: hidden;
   background: #fff;
   box-shadow: 0 12px 32px #203c3038;
@@ -143,7 +143,7 @@
 .selection-details {
   position: absolute;
   z-index: 3;
-  bottom: 10.5rem;
+  bottom: 11.5rem;
   left: clamp(.7rem, 2vw, 1.4rem);
   display: flex;
   align-items: start;
@@ -177,7 +177,7 @@
   box-shadow: 0 4px 16px #203c3033;
 }
 
-.zoom-tools button { width: 38px; height: 38px; border: 0; border-bottom: 1px solid #e7ece8; background: #fff; color: #29483e; font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.zoom-tools button { width: 44px; height: 44px; border: 0; border-bottom: 1px solid #e7ece8; background: #fff; color: #29483e; font: inherit; font-size: 1.35rem; line-height: 1; cursor: pointer; }
 .zoom-tools button:last-child { border-bottom: 0; }
 .zoom-tools button:hover:not(:disabled), .zoom-tools button:focus-visible { background: #eaf3ee; }
 .zoom-tools button:disabled { color: #b4c1ba; cursor: not-allowed; }
@@ -216,8 +216,4 @@
 @media (prefers-reduced-motion: reduce) {
   .region, .search-field, .region-item, .search-control { transition: none; }
   .search-results, .selection-details, .loader { animation: none; }
-}
-
-@media (max-width: 720px) {
-  .menu-open .search-control { visibility: hidden; opacity: 0; pointer-events: none; }
 }

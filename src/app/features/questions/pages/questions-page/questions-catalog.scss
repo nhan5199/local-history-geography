@@ -8,8 +8,10 @@
 
 .demo-block {
   margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid #bdcdb1;
+  padding: 1.5rem;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-reading-surface);
 }
 
 .demo-copy {

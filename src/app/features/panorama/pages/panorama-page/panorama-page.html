@@ -1,5 +1,5 @@
 <section class="panorama-page" aria-labelledby="panorama-title">
-  <div class="panorama-heading">
+  <div class="panorama-heading page-banner" appReveal>
     <div>
       <span class="eyebrow">Khám phá mọi hướng</span>
       <h1 id="panorama-title">Toàn cảnh 360°</h1>
@@ -8,6 +8,7 @@
     <span class="panorama-badge" aria-label="Góc nhìn tương tác 360 độ">360°</span>
   </div>
 
+  <app-region-filter [filter]="regionFilter" />
   <div #viewerFrame class="viewer-frame" [class.is-fullscreen]="fullscreen()">
     <div
       #viewerHost
@@ -27,7 +28,7 @@
         } @else if (loadState() === 'empty') {
           <span class="status-icon" aria-hidden="true">◌</span>
           <strong>Chưa có ảnh 360°</strong>
-          <span>Thư viện đang chờ những địa điểm đầu tiên. Hãy quay lại sau nhé.</span>
+          <span>{{ regionFilter.value() ? 'Chưa có ảnh toàn cảnh phù hợp với vùng đất này. Hãy thử vùng khác hoặc xóa bộ lọc nhé.' : 'Thư viện đang chờ những địa điểm đầu tiên. Hãy quay lại sau nhé.' }}</span>
           <button type="button" class="retry-button" (click)="retry()">Tải lại</button>
         } @else {
           <span class="status-icon" aria-hidden="true">◌</span>
@@ -65,7 +66,7 @@
   </div>
 
   @if (assets().length) {
-    <div class="panorama-list" aria-label="Các ảnh 360 độ có sẵn">
+    <div class="panorama-list page-panel" appReveal aria-label="Các ảnh 360 độ có sẵn">
       @for (asset of assets(); track asset.id) {
         <button type="button" appCatalogCard class="catalog-card" [class.active]="selected()?.id === asset.id" [attr.aria-pressed]="selected()?.id === asset.id" (click)="selectAsset(asset)">
           <span class="catalog-card-art" aria-hidden="true"><img src="/illustrations/panorama.svg" alt="" width="480" height="300" loading="lazy" decoding="async" /></span>

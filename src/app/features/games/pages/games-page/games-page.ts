@@ -1,7 +1,9 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
+import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
+import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { DEMO_QUESTION_SETS } from '../../../questions/data/demo-question-sets';
@@ -22,11 +24,14 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 @Component({
   selector: 'app-games-page',
-  imports: [CatalogCard, FormsModule, RouterLink],
+  imports: [Reveal, CatalogCard, FormsModule, RegionFilter],
   templateUrl: './games-page.html',
   styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss'],
 })
 export class GamesPage {
+  readonly regionFilter = new RegionDiscovery();
+  readonly filteredSets = computed(() => this.sets().filter(set => this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly filteredDemos = computed(() => this.demoSets.filter(set => this.regionFilter.matches(set, set.title)));
   private readonly library = inject(QuestionLibraryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);

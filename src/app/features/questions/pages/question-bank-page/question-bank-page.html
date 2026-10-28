@@ -1,5 +1,5 @@
 <main class="bank-page">
-  <header class="hero"><div class="wrap">
+  <header class="hero" appReveal><div class="wrap">
     <a routerLink="/teacher" class="back-link">← Trở về góc tạo câu hỏi</a>
     <span class="eyebrow">✦ DÀNH CHO THẦY CÔ</span>
     <h1>Ngân hàng câu hỏi</h1>
@@ -9,14 +9,14 @@
     @if (error()) { <p class="notice error" role="alert">{{ error() }} @if (loadError() && auth.isTeacher() && !loading()) { <button type="button" class="retry" (click)="load(true)">Thử tải lại</button> }</p> }
     @if (success()) { <p class="notice success" role="status">{{ success() }}</p> }
     @if (!auth.ready() && !error()) {
-      <p class="panel" role="status">Đang kiểm tra tài khoản giáo viên…</p>
+      <p class="panel" appReveal role="status">Đang kiểm tra tài khoản giáo viên…</p>
     } @else if (!auth.isTeacher()) {
-      <section class="panel" aria-labelledby="access-title"><h2 id="access-title">Cần tài khoản giáo viên</h2>
+      <section class="panel" appReveal aria-labelledby="access-title"><h2 id="access-title">Cần tài khoản giáo viên</h2>
         <p>{{ auth.user() ? 'Tài khoản này chưa được cấp quyền biên tập.' : 'Đăng nhập ở góc tạo câu hỏi để xem và tạo bài từ ngân hàng.' }}</p>
         <a class="action-link" routerLink="/teacher">Đến trang đăng nhập →</a>
       </section>
     } @else {
-      <section class="panel" aria-labelledby="bank-title">
+      <section class="panel" appReveal aria-labelledby="bank-title">
         <div class="panel-heading"><div><h2 id="bank-title">Chọn câu hỏi</h2><p>Tối đa 100 câu mỗi bài. Đổi bộ lọc sẽ bỏ chọn những câu không còn hiển thị.</p></div><a class="action-link" routerLink="/teacher">+ Nhập từ Excel</a></div>
         <div class="mode-switch" role="group" aria-label="Ngân hàng nội dung">
           <button type="button" [class.active]="mode() === 'questions'" [attr.aria-pressed]="mode() === 'questions'" [disabled]="publishing()" (click)="changeMode('questions')">Câu hỏi ôn tập</button>

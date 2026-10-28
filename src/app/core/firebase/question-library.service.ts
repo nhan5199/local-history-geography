@@ -3,6 +3,7 @@ import { RealtimeDatabaseService } from './realtime-database.service';
 import { TeacherAuthService } from './teacher-auth.service';
 import { PublicCatalogContext } from '../../shared/data-access/public-catalog-context';
 import type { BankQuestion, LearningQuestion, QuestionSet, QuestionType } from './question.models';
+import { readRegionIds } from '../../shared/data-access/region-tags';
 
 export type QuestionMode = QuestionSet['mode'];
 interface Catalog { sets: QuestionSet[]; occupied: Set<string> }
@@ -80,7 +81,7 @@ export function validateQuestionSet(id: string, value: unknown, mode: QuestionMo
   if (!questions.every(question => validateLearningQuestion(question, mode))) return null;
   if (new Set(questions.map(question => question.id)).size !== questions.length) return null;
   return { id, title: record['title'], mode, questions: questions.map(cleanQuestion),
-    createdAt: record['createdAt'], createdBy: record['createdBy'] };
+    createdAt: record['createdAt'], createdBy: record['createdBy'], regionIds: readRegionIds(record['regionIds']) };
 }
 
 export function validateBankQuestion(id: string, value: unknown, mode: QuestionMode): BankQuestion | null {

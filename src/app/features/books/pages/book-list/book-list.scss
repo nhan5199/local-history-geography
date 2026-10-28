@@ -1,3 +1,4 @@
+@use '../../../../../_ui' as ui;
 :host { display: block; }
 .books-page { min-height: 72vh; padding-bottom: 5rem; }
 .books-back { display: inline-block; margin: 1.6rem 0 2.2rem; color: #50766a; font-size: .85rem; font-weight: 800; text-decoration: none; }
@@ -13,3 +14,11 @@ h1 span { color: #d47850; }
 .book-copy p { color: #536a5a; font-size: .92rem; line-height: 1.6; margin-bottom: .5rem; overflow-wrap: anywhere; }
 .books-state { padding: 2rem; border: 1px solid #e3e8df; border-radius: .7rem; background: #fffefa; color: #547064; }
 .books-state button { border: 0; border-radius: .35rem; padding: .6rem 1rem; background: #285e4d; color: white; font-weight: 800; }
+
+// App-wide visual language; preserve page layout and answer states.
+
+h1, h2 { @include ui.heading; }
+.books-heading { max-width: none; padding: clamp(1.5rem, 4vw, 2.5rem); @include ui.banner; border-radius: var(--ui-radius); }
+.books-eyebrow, .book-kind { color: #91452f; font-size: .75rem; }
+.books-state { @include ui.surface; }
+.books-state button { @include ui.primary; }

@@ -1,3 +1,4 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TeacherAuthService } from '../../../../core/firebase/teacher-auth.service';
@@ -7,7 +8,7 @@ import { QUESTION_TYPE_LABELS, type LearningQuestion, type QuestionSet } from '.
 
 @Component({
   selector: 'app-teacher-page',
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './teacher-page.html',
   styleUrl: './teacher-page.scss',
 })

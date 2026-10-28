@@ -1,8 +1,8 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, signal, inject } from '@angular/core';
 import { PublicCatalogContext } from '../../../../shared/data-access/public-catalog-context';
 import { AreaPreview, PreviewAnchor, previewPlacement } from '../../components/area-preview/area-preview';
-import { MapMenu } from '../../components/map-menu/map-menu';
 import type { MapRegion } from '../../models/map-region';
+import { RegionDialog } from '../../components/region-dialog/region-dialog';
 
 interface MapData {
   viewBox: string;
@@ -52,7 +52,7 @@ function isMapData(value: unknown): value is MapData {
 
 @Component({
   selector: 'app-map-page',
-  imports: [AreaPreview, MapMenu],
+  imports: [AreaPreview, RegionDialog],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
@@ -60,10 +60,6 @@ export class MapPage implements OnInit, OnDestroy {
   private readonly publicContext = inject(PublicCatalogContext);
   @ViewChild('mapSvg') private mapSvg?: ElementRef<SVGSVGElement>;
   @ViewChild('mapStage') private mapStage?: ElementRef<HTMLDivElement>;
-  @ViewChild(MapMenu) private menu?: MapMenu;
-  @ViewChild('mapSearch') private mapSearch?: ElementRef<HTMLInputElement>;
-  readonly menuOpen = signal(false);
-  private searchFocusFrame?: number;
 
   readonly map = signal<MapData | null>(null);
   readonly loadState = signal<'loading' | 'ready' | 'error'>('loading');
@@ -73,7 +69,7 @@ export class MapPage implements OnInit, OnDestroy {
   readonly hoveredId = signal<string | null>(null);
   readonly previewAnchor = signal<PreviewAnchor | null>(null);
   readonly hoverPreview = computed(() => {
-    if (this.dragging() || this.showSearchResults() || this.menuOpen()) return null;
+    if (this.dragging() || this.showSearchResults()) return null;
     const anchor = this.previewAnchor();
     const region = this.map()?.regions.find(region => region.id === this.hoveredId());
     return anchor && region ? { region, ...previewPlacement(anchor) } : null;
@@ -114,14 +110,12 @@ export class MapPage implements OnInit, OnDestroy {
   ngOnInit(): void { this.loadMap(); }
 
   ngOnDestroy(): void {
-    if (this.searchFocusFrame !== undefined) cancelAnimationFrame(this.searchFocusFrame);
     this.request?.abort();
     this.stopAnimation();
     this.endDrag();
   }
 
   async loadMap(): Promise<void> {
-    this.menuOpen.set(false);
     this.hidePreview();
     this.request?.abort();
     const request = new AbortController();
@@ -155,44 +149,18 @@ export class MapPage implements OnInit, OnDestroy {
   @HostListener('document:pointerdown', ['$event'])
   onOutsidePointerDown(event: PointerEvent): void {
     if (!(event.target instanceof Element) || !event.target.closest('.search-control')) {
-      if (this.searchFocusFrame !== undefined) {
-        cancelAnimationFrame(this.searchFocusFrame);
-        this.searchFocusFrame = undefined;
-      }
       this.closeSearch();
     }
   }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.searchFocusFrame !== undefined) {
-      cancelAnimationFrame(this.searchFocusFrame);
-      this.searchFocusFrame = undefined;
-    }
-    if (this.menuOpen()) { this.menu?.close(true); return; }
     this.hidePreview();
     if (this.showSearchResults()) this.closeSearch();
     else this.closeSelection();
   }
 
   color(region: MapRegion): string { return this.regionColors().get(region.id) ?? '#c8bcde'; }
-
-  onMenuChange(open: boolean): void {
-    this.menuOpen.set(open);
-    if (open) { this.closeSearch(); this.hidePreview(); }
-  }
-
-  onMenuAction(action: 'reset' | 'search' | 'map'): void {
-    if (action === 'reset') this.resetView();
-    if (action === 'search') {
-      if (this.searchFocusFrame !== undefined) cancelAnimationFrame(this.searchFocusFrame);
-      this.searchFocusFrame = requestAnimationFrame(() => {
-        this.searchFocusFrame = undefined;
-        this.mapSearch?.nativeElement.focus();
-        this.openSearch();
-      });
-    }
-  }
 
   onRegionHover(region: MapRegion, event: PointerEvent): void {
     if (event.pointerType === 'touch' || this.pointer || this.dragging()) return;
@@ -221,6 +189,7 @@ export class MapPage implements OnInit, OnDestroy {
   selectRegion(region: MapRegion, event: Event): void {
     if (event.type === 'click' && performance.now() < this.suppressClickUntil) return;
     this.selectedRegion.set(region);
+    this.hidePreview();
     this.selectionTrigger = event.currentTarget as HTMLElement | SVGElement;
     this.closeSearch();
   }

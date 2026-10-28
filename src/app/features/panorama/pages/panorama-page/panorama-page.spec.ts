@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { MediaLibraryService, type MediaAsset } from '../../../../core/firebase/media-library.service';
 import { PanoramaPage } from './panorama-page';
 
@@ -25,6 +26,7 @@ function setupViewer() {
 }
 
 describe('PanoramaPage', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
   afterEach(() => {
     Reflect.deleteProperty(window, 'pannellum');
     Reflect.deleteProperty(document, 'fullscreenEnabled');

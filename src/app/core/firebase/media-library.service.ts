@@ -3,9 +3,11 @@ import { FirebaseStorageService } from './firebase-storage.service';
 import { RealtimeDatabaseService } from './realtime-database.service';
 import { useFirebaseEmulators } from './firebase-emulators';
 import { PublicCatalogContext } from '../../shared/data-access/public-catalog-context';
+import { readRegionIds } from '../../shared/data-access/region-tags';
 
 export type MediaKind = 'book' | 'panorama';
 export interface MediaAsset {
+  regionIds?: string[];
   id: string;
   kind: MediaKind;
   title: string;
@@ -38,7 +40,7 @@ export function validateMediaRecord(id: string, value: unknown, kind: MediaKind)
       (kind === 'book' && !record['storagePath'].endsWith('.pdf')) ||
       (kind === 'panorama' && record['storagePath'].endsWith('.pdf'))) return null;
   return { id, kind, title: record['title'], description: record['description'],
-    storagePath: record['storagePath'],
+    storagePath: record['storagePath'], regionIds: readRegionIds(record['regionIds']),
     attribution: typeof record['attribution'] === 'string' ? record['attribution'].slice(0,500) : undefined };
 }
 

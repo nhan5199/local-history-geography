@@ -1,11 +1,11 @@
 <section class="container books-page">
-  <a class="books-back" routerLink="/">← Trang chủ</a>
-  <header class="books-heading">
+  <header class="books-heading page-banner" appReveal>
     <span class="books-eyebrow">THƯ VIỆN KHÁM PHÁ</span>
     <h1>Mở một cuốn sách<span>.</span></h1>
     <p>Chọn tài liệu PDF để đọc và lật từng trang theo nhịp của bạn.</p>
   </header>
 
+  <section class="page-panel page-panel--sage" appReveal aria-label="Thư viện sách">
   @if (loading()) {
     <p class="books-state" role="status">Đang tải thư viện…</p>
   } @else if (error()) {
@@ -32,4 +32,5 @@
       }
     </div>
   }
+  </section>
 </section>

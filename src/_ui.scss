@@ -1,0 +1,35 @@
+// Shared surface language. Layout and functional states remain owned by each page.
+@mixin surface {
+  background: var(--ui-reading-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+}
+@mixin heading {
+  font-family: var(--ui-font);
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+}
+@mixin banner {
+  background: var(--ui-banner-surface);
+  border: 1px solid #ffffffe6;
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+@mixin primary {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px #a8402d20;
+  min-height: 48px;
+}
+@mixin secondary {
+  background: var(--ui-surface);
+  border: 1px solid #7c9284;
+  color: var(--storybook-ink);
+  border-radius: 14px;
+  min-height: 44px;
+}

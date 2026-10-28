@@ -17,10 +17,8 @@
       <div
         #mapStage
         class="map-stage"
-        [class.menu-open]="menuOpen()"
         (pointerleave)="hidePreview()"
       >
-        <app-map-menu (expandedChange)="onMenuChange($event)" (action)="onMenuAction($event)" />
         <div class="search-control">
           <label class="search-field">
             <span class="search-icon" aria-hidden="true">⌕</span>
@@ -125,21 +123,7 @@
         }
 
         @if (selectedRegion(); as region) {
-          <div class="selection-details" aria-live="polite">
-            <div class="selection-copy">
-              <span>{{ region.type }} · {{ region.id }}</span>
-              <strong>{{ region.name }}</strong>
-            </div>
-            <button
-              type="button"
-              class="selection-close dialog-close"
-              aria-label="Đóng thông tin"
-              title="Đóng"
-              (click)="closeSelection()"
-            >
-              ×
-            </button>
-          </div>
+          <app-region-dialog [region]="region" (closed)="closeSelection()" />
         }
 
         <div class="zoom-tools" role="group" aria-label="Điều chỉnh bản đồ">

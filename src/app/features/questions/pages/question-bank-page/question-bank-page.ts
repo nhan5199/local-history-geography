@@ -1,3 +1,4 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TeacherAuthService } from '../../../../core/firebase/teacher-auth.service';
@@ -8,7 +9,7 @@ type BankSort = 'newest' | 'oldest' | 'easiest' | 'hardest';
 
 @Component({
   selector: 'app-question-bank-page',
-  imports: [RouterLink],
+  imports: [Reveal, RouterLink],
   templateUrl: './question-bank-page.html',
   styleUrl: './question-bank-page.scss',
 })

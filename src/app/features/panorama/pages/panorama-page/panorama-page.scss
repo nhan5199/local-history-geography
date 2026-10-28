@@ -1,3 +1,4 @@
+@use '../../../../../_ui' as ui;
 :host { display: block; }
 
 .panorama-page { max-width: 1280px; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2rem) 4rem; }
@@ -34,3 +35,11 @@ h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 700px) { .panorama-badge { display: none; } .viewer-frame { height: min(68dvh, 520px); min-height: 340px; border-radius: .8rem; } .panorama-footer { display: block; } .viewer-hint { max-width: none; margin-top: 1rem; text-align: left; } .viewer-toolbar { right: .5rem; bottom: .5rem; } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+
+// App-wide visual language; preserve page layout and answer states.
+
+h1, h2 { @include ui.heading; }
+.panorama-heading { @include ui.banner; padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--ui-radius); }
+.viewer-toolbar button { min-width: 44px; min-height: 44px; }
+.eyebrow { color: #91452f; }
+.panorama-footer { @include ui.surface; padding: 1.25rem; }

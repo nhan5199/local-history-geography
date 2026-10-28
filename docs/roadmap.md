@@ -1,6 +1,6 @@
 # Educational website roadmap and work checklist
 
-Requested: 2026-10-23. Last updated: 2026-10-24 (Asia/Saigon).
+Requested: 2026-10-23. Last updated: 2026-10-28 (Asia/Saigon).
 
 This is the ongoing checklist for the owner's requested improvements. Completed
 follow-up implementation is recorded separately below; other tasks remain pending.
@@ -21,8 +21,83 @@ Keep student-facing copy in friendly Vietnamese and preserve the working map.
   the privacy, content, Firebase, and authorization rules in [AGENTS.md](../AGENTS.md).
   Listing a feature here does not provision paid services or deploy changes.
 
-Active task IDs: none. Latest completed scope: contextual Vietnamese Milo and
-larger illustrated activity tiles with shorter copy.
+Completed local follow-up: HOME-FULL-04 makes only the home opening full-screen
+with its menu over the scenery. Lower home sections and other pages retain
+PAGE-STACK-03's shared widths and gaps; explicit home buttons remain removed.
+CARD-MOTION-02's rounded content surfaces and native motion remain, alongside
+PAGE-SCENERY-01's bounded backgrounds. Checks are recorded below.
+Earlier UI-02, UI-03, UI-04 and UI-MOTION-02 acceptance remains
+separate; full learning/teacher flows and classroom feedback are not signed off.
+The managed Chrome connection is available again; the earlier connection failure
+is historical, not a current blocker.
+
+## Follow-up requested on 2026-10-28
+
+- [x] **UI-POLISH-05 — Navigation and lesson discovery.** Make overflowing
+  single-row navigation discoverable and keep its current destination visible.
+  Group lesson search, region and topic filters with a clear reset and result
+  count; support Vietnamese topic search. Use shorter, staggered card entrances
+  while preserving section reveals, reduced motion and immediate keyboard access.
+  Verified locally: focused/full tests, production build, desktop/phone/tablet
+  layouts, keyboard controls, filter/reset states and live reduced motion.
+
+- [x] **HOME-FULL-04 — Full-screen home opening.** Make only the home hero
+  edge to edge and at least one viewport tall, with its menu over the scenery.
+  Preserve inset lower sections and the aligned page stack on all other routes.
+  Verified responsive geometry, screenshots, keyboard navigation, route changes,
+  enlarged text, focused/full tests and production build locally; see log.
+
+- [x] **PAGE-STACK-03 — Equal-width page stack.** Put the menu, header banner
+  and content in normal document flow with a shared width and visible gaps.
+  Separate the lesson catalog banner from its content panel. Remove explicit
+  “Trang chủ” buttons/return links while preserving the brand's home link.
+  Verify initial load, route changes, narrow layouts, keyboard access and map
+  search. Verified locally against the supplied question-page screenshot.
+
+- [x] **CARD-MOTION-02 — Rounded sections, compact header and playful depth.**
+  Apply colored rounded catalog sections and inset banner cards; keep the brand
+  and navigation on one row, with a scrollable navigation strip on small screens.
+  Remove the visible motion toggle and upper-left map menu. Fix map search hit
+  testing, strengthen section scroll reveals, and add pointer-driven card depth
+  while preserving reduced motion, keyboard controls, viewers and learning flows.
+  Verified locally against the five supplied screenshot references; see log.
+
+## Follow-up requested on 2026-10-27
+
+- [x] **PAGE-SCENERY-01 — Section and region backgrounds.** Supersedes the
+  site-wide persistence in SITE-SCENE-01: confine the original landscape to the
+  first home section; use light backgrounds below it, distinct catalog scenery,
+  and sourced local photographs or clearly labeled nature illustrations for
+  every map region. Verify bounded depth motion, pause/reduced motion, route
+  changes, keyboard access and responsive rendering. Verified locally; see log
+  and the latest section in child-friendly-design.md.
+
+- [x] **SITE-SCENE-01 — Site-wide illustrated scenery.** Review the twelve supplied
+  design resources and experience reports; selectively apply suitable guidance.
+  Reuse the home landscape behind every route and the full catalog scroll area.
+  Remove tree/house/river pins, discovery prompts and counters. Keep readable
+  surfaces, native motion, persistent pause, keyboard access and reduced motion.
+  Verified responsive rendering and route/background behavior; see design notes.
+
+- [x] **HOME-3D-01 — Immersive illustrated home hero.** Stretch the home scene
+  across the background with shaded, independently moving depth layers. Overlay
+  readable copy and transparent buttons/navigation. The latest user request
+  supersedes the original discovery pins with a purely decorative view.
+  Verify desktop/phone/tablet, pointer/scroll depth, keyboard controls, pause,
+  reduced motion and route navigation. Verified locally in the reconnected managed
+  Chrome; preserve the rest of the app. No deployment was performed.
+
+- [x] **UI-MOTION-01 — App-wide UI and native motion implementation.** Refresh
+  shared tokens, navigation, home/catalog cards, reading/media surfaces, map and
+  region surfaces, Milo and teacher tools. Add progressive scroll reveals, native
+  feedback entrances, tactile controls and reduced-motion handling. Preserve
+  pre-existing region work, learning/viewer behavior and Firebase contracts.
+  Verified by 85 tests and a production build; rendered checks are listed below.
+- [ ] **UI-MOTION-02 — Finish rendered acceptance.** Complete tablet, live
+  reduced-motion, full keyboard/touch and long-content checks when the supplied
+  managed Chrome reconnects. The connection is restored and the new scenery checks
+  cover tablet, keyboard, reduced motion and enlarged text. Full learning/teacher
+  interaction acceptance and classroom feedback remain separate and pending.
 
 ## Follow-up requested on 2026-10-23
 
@@ -290,17 +365,26 @@ deployment. Update related feature documentation when its described behavior cha
 
 | Date | Task IDs | Work and evidence | State |
 | --- | --- | --- | --- |
+| 2026-10-28 | UI-POLISH-05 | Added bounded overflow arrows and active-route reveal to the single-row navigation. Grouped lesson search/region/topic controls, added an active-filter reset with focus restoration, Vietnamese topic search and a polite result count. Shortened interactive-card reveals to 320ms with bounded lesson stagger, preserving section motion and reduced-motion cleanup. Fixed the pointer search-container outline cascade; reused button/card styles and removed redundant rules to retain the 8 kB hard style cap. Focused tests: 14/14; final suite: 105/105 across 24 files with the existing temporary two-worker config. Production build passes: initial 547.28 kB, lesson stylesheet 7.97 kB; size and CommonJS warnings remain, unchanged thresholds. Managed Chrome: 16 home/lesson/question/map cases at 320/390/768/1440px have no horizontal page overflow, visible active destinations, contained filter inputs and uncovered map search. Native navigation arrows, Tab/Enter, skip-to-main, home-to-catalog, filter/empty/reset and pointer-versus-keyboard focus checked. Live reduced motion has zero running animations and immediate strip scrolling; 200% phone text with a long search has no horizontal overflow and a contained reset. Desktop/phone screenshots and baseline-relative changes reviewed; whitespace and local documentation links checked. See child-friendly-design.md for research and scope. | Local and tested; not committed or deployed. No Firebase writes. |
+| 2026-10-28 | Production deployment | Published the current working-tree production build to [local-history-geography.vercel.app](https://local-history-geography.vercel.app) using the existing Vercel project and an isolated Build Output API artifact; deployment dpl_6rBnTrSugxGAwbpmGrZeXv5TFohu is READY and owns the production alias. Build passed with existing size/CommonJS warnings; 100/100 tests across 24 files passed with the established two-worker config. All 59 live files match the compiled artifact; eight direct SPA routes return HTTP 200. Headless Chrome at 1440x1000 and 390x844 renders home, lessons and all 95 map regions with no page errors or horizontal overflow; desktop/phone screenshots reviewed. Git main matches origin at 417319081c557b3ef14fc2467646b386af6fab70. | Deployed and verified; source edits remain uncommitted. Firebase services/rules were unchanged. |
+| 2026-10-28 | HOME-FULL-04 | Scoped the absolute menu to home, made the home route frame full width, and sized the hero to a minimum full viewport with measured menu clearance for its copy. Retained inset lower panels and other pages' aligned stack. Managed Chrome: desktop 1440×1000, tablet 768×1024, phones 390×844 and 320×568 have edge-to-edge viewport-height scenery; short landscape 844×390 and 200% phone text grow without clipping or horizontal overflow. Desktop/phone screenshots reviewed. Native keyboard skip and hero-link activation, logo return, lower-section scenery bounds, lesson/question layouts and map search hit testing passed. Focused tests: 5/5; full suite: 100/100 across 24 files with existing temporary two-worker config. Production build passes, initial 542.98 kB, existing size/CommonJS warnings and unchanged thresholds. Reviewed scoped diff, whitespace and local documentation links. | Local and tested; not committed or deployed. |
+| 2026-10-28 | PAGE-STACK-03 | Replaced the absolute floating header with normal document flow. Added shared width/gutter/gap tokens and aligned routed pages, banners and content panels; separated the lesson catalog banner from its panel. Removed “Trang chủ” navigation/back/footer links and the book breadcrumb's home entry, preserving the logo's home link. Removed the games component's newly unused RouterLink import. Focused checks: 15 passed. Full suite: 100/100 tests across 24 files with a temporary two-worker config. Production build passes: initial 542.67 kB, existing size/CommonJS warnings and unchanged thresholds. Managed Chrome: all 18 home/catalog cases at 390/768/1440px had matching menu/banner/content widths and left edges, positive gaps, no explicit home buttons and no horizontal page overflow. Desktop widths were 1120px with 32px gaps; phone widths were 358px with 20px gaps (panorama's region filter has a 24px gap). Desktop/phone screenshots reviewed. At 320px and 200% text, question/lesson banners stayed clear and aligned; map search and zoom controls remained uncovered. Keyboard skip/logo navigation and native map search click/type passed. Scoped diff, whitespace and local documentation links checked. | Local and tested; not committed or deployed. |
+| 2026-10-28 | CARD-MOTION-02 | Added colored rounded catalog/home panels and inset 1120px banner cards, with the original scenery visible around the compact floating header. Removed the motion toggle and upper-left map menu. Moved map search below the header with a text-scaled minimum clearance; native click/type, accent-free filtering, keyboard selection and Escape work. Added 680ms section depth reveals, bounded mouse card tilt and illustration-only lighting; strengthened scene parallax and limited automatic scenery entrances to 4.8 seconds. Full suite: 100/100 tests across 24 files; temporary two-worker runner config. Final production build passes, initial 542.85 kB, with size/CommonJS warnings and unchanged thresholds. Managed Chrome: 24 route/viewport cases at 390/768/1440px, desktop/phone screenshots, 320px map at 200% text, horizontal keyboard navigation, skip link, live reduced motion, reveal completion, 3D transform and finite ambient checks, and a real panorama canvas. No page overflow in checked cases. Diff, whitespace and local documentation links reviewed. | Local and tested; not committed or deployed. |
+| 2026-10-27 | PAGE-SCENERY-01 | Bounded ExplorerScene to the home hero; added white/sage/lilac sections, five distinct catalog landscapes, unique illustrated fallbacks for all 95 map codes, and three locally bundled, credited Commons photos for Trị An, Nam Cát Tiên and Trấn Biên. Reused CSS depth with persistent pause, offscreen/hidden-tab suspension and reduced motion. Region artwork retains the boundary inset. Fixed native map-dialog close ordering so Escape restores region focus. Final full suite: 96/96 tests across 23 files using a temporary two-worker config. Production build passes: initial 542.69 kB, existing warning categories and unchanged thresholds. Managed Chrome: desktop/tablet/phone route layouts, image loading, hero bounds and light lower sections, offscreen pausing, keyboard skip/pause and region-dialog focus restoration, client navigation, live reduced motion, and 200% phone text; no horizontal overflow in checked cases. Reviewed desktop home/catalog/region and phone region screenshots. A screenshot operation stalled; the connection recovered and final interaction checks completed. Scoped whitespace validation passes. | Local and tested; not committed or deployed. |
+| 2026-10-27 | SITE-SCENE-01, HOME-3D-01 | Reviewed twelve supplied design repositories and limited experience reports; recorded selected guidance in child-friendly-design.md. Mounted one persistent CSS/SVG landscape in AppShell, removed scene discovery controls, extended readable translucent surfaces across routes/catalogs, retained pause across navigation, suspended scenery on the full-screen map, fixed the current-page skip link and 200% phone header reflow. Final full suite: 90/90 tests across 20 files. Production build passes: initial 535.97 kB; size/CommonJS warnings remain, with unchanged thresholds. Managed Chrome: 24 route/viewport checks at 390/768/1440px; reviewed screenshots, full-scroll backgrounds, keyboard skip/pause, live reduced motion, enlarged text, map dialog, real panorama canvas and PDF spread control. Baseline-relative independent review has no remaining findings; whitespace check passes. Physical-device/classroom and full teacher/player acceptance remain separate. | Local and tested; not committed or deployed. |
 | 2026-10-23 | DOC-01 | Recorded all requested workstreams, source-inspected foundations, individual acceptance checklists, and optional educational proposals. Added discovery links in README.md and AGENTS.md. Documentation checks: relative links/anchors, unique task IDs, checkbox/log structure, preserved pre-existing AGENTS.md edits, and whitespace validation. | Local documentation only; no feature implementation, runtime verification, commit, or deployment. |
 | 2026-10-23 | STRUCT-01 | Moved 32 files into feature page/data/utils/types/config folders; updated relative imports, lazy route imports, companion notes, this roadmap, and project-structure.md. Verified all move destinations and 11 documentation links; reviewed 23 supporting files and game/test/panorama class bodies for preserved behavior. All 61 tests pass across 14 files; production build passes with size/CommonJS warnings. Initial sandbox test compilation was blocked by filesystem access; validation succeeded with the required compiler access. | Local and tested; not committed or deployed. |
 | 2026-10-23 | CARD-01 | Updated lesson, game, test, book, and panorama catalog templates/styles; added the shared native CatalogCard component and four original SVG illustrations. Verified all 61 tests and production build; Chrome passed 10 desktop/phone catalog cases with no runtime exceptions, covering artwork, layout, hover/press, keyboard focus, Enter/Space, reduced motion, touch feedback, and game/test empty/error/disabled states. Reviewed desktop and phone screenshots. | Local and tested; not committed or deployed. |
 | 2026-10-23 | CAT-01 | Added `/lessons` using the existing lesson-list component with a focused catalog heading, home/main-navigation links, and detail return links; preserved home content, samples, and lesson URLs. Updated lesson routes, list template/styles/component/test, detail template, and app-shell navigation. All 62 tests pass, including catalog/detail/return routing; production build passes with size/CommonJS warnings. Chrome checks pass at 1440px and 390px with no runtime exceptions, including layout, keyboard, touch, animations, and reduced motion. | Local and tested; not committed or deployed. |
 | 2026-10-23 | PLAY-01 | Added ExplorerScene with three native discovery buttons and unique session counts; refreshed home art/activity cards, navigation, Vietnamese filters/reset, shared catalog styling and four original SVG assets. See child-friendly-design.md for researched references and motion rules. All 63 tests pass across 15 files; production build passes with size/CommonJS warnings. Ten catalog browser cases and three home interaction cases pass (1440/768/390px for home), including keyboard/touch, reduced motion and map navigation, with zero runtime exceptions. Reviewed rendered screenshots. | Local and tested; not committed or deployed. |
 | 2026-10-24 | MILO-01, PLAY-02 | Added normalized bilingual retrieval, current-page and follow-up context, source-section links, shared Vietnamese lesson passages, bounded public catalog metadata, Vietnamese chat/read-aloud and stale-reply cancellation. Simplified home text, enlarged illustrated activity tiles, added discovery stamps and finite Milo motion; OnPush limits unrelated rendering. All 81 tests pass across 18 files; production build passes with size/CommonJS warnings. Latest Chrome run passes two Milo desktop/phone cases and three home desktop/tablet/phone cases, with zero runtime exceptions; reviewed screenshots. Local observed reply times 106-119 ms include browser polling, not a production/device performance guarantee. Earlier browser timing checks had intermittent timeouts; latest cases completed successfully. | Local and tested; not committed or deployed. |
+| 2026-10-27 | UI-MOTION-01; UI-02/03 implementation, UI-04 partial | Refreshed styles.scss, shared Sass surfaces/catalog cards, app shell, home, lesson/detail, games/tests, media/reader, map/region, Milo and teacher/bank UI; added Reveal directive and four lifecycle/accessibility tests. Adapted lesson-search selector and obsolete compact-map assertions to preserve current region-search/dialog behavior, retaining zoom/drag checks and adding dialog link/close/focus assertions. Final full suite: 85/85 tests across 19 files; temporary maxWorkers=2 runner config used after initial worker startup timeouts. Final production build passes: initial 517.21 kB; warning budgets remain for initial/component styles and CommonJS PDF/360 viewers. Reviewed desktop home/lesson and phone lesson screenshots; checked 12 existing routes at 390px without horizontal page overflow and observed keyboard skip-link focus. Document links and whitespace checks pass. See child-friendly-design.md for exact scope and browser limitations. | Local implementation and automated checks complete; not committed or deployed. UI-MOTION-02 remains blocked by the managed Chrome connection. |
+| 2026-10-27 | HOME-3D-01 implementation; rendered acceptance pending | Replaced the framed ExplorerScene with full-width shaded SVG artwork in five CSS depth planes; added mouse/scroll depth, ambient movement, scene pause, offscreen/hidden-tab pausing, reduced motion and cleanup. Updated home projection/styles and home-only transparent shell navigation with measured header clearance. Retained discovery prompts, count and links. Full suite: 87/87 tests across 19 files; production build passes, initial 518.75 kB, with size/CommonJS warnings and unchanged thresholds. Desktop/phone development screenshots reviewed; phone prompt/button collision found and corrected. Final phone flow, tablet, live reduced-motion, enlarged-text and keyboard browser checks remain pending after the managed Chrome endpoint disconnected. See child-friendly-design.md for exact scope. | Local and automated-tested; not committed or deployed. Final rendered acceptance remains blocked. |
 
-Browser checks used local fixtures with Firebase requests isolated and an explicit
+The 2026-10-23/24 browser checks used local fixtures with Firebase requests isolated and an explicit
 panorama viewer double; they do not establish live Firebase behavior, spherical
 rendering, or PDF pagination. Existing player logic was preserved and unit-tested.
-Production build warnings remain for the initial bundle (504.11 kB against a
+Those builds warned for the initial bundle (504.11 kB against a
 500 kB warning budget), several component styles, and the two CommonJS viewers.
 
 Original feature-group tasks remain pending unless individually checked above.

@@ -8,6 +8,7 @@ export interface QuizQuestion {
 }
 
 export interface Lesson {
+  regionIds?: string[];
   id: string;
   category: LessonCategory;
   title: string;

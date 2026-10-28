@@ -1,3 +1,4 @@
+@use '../../../../../_ui' as ui;
 :host { display: block; }
 .lesson-page { padding-bottom: 5.5rem; }
 .crumbs { display: flex; gap: .7rem; padding: 1.7rem 0 2.5rem; color: #8a968e; font-size: .82rem; }.crumbs a { color: #55776b; font-weight: 700; text-decoration: none; }.crumbs a:hover { text-decoration: underline; }
@@ -14,3 +15,16 @@ h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; }.lesson-hero h1 { 
 .missing-lesson { text-align: center; padding: 7rem 1rem; }.missing-lesson > span { font-size: 4rem; color: #d8784f; }.missing-lesson h1 { font-size: 2.5rem; }.missing-lesson p { color: #748479; }.missing-lesson a { color: #2f6959; font-weight: 800; }
 @media (max-width: 991px) { .lesson-hero { padding: 2rem; margin-bottom: 2.5rem; }.hero-art { display: none; } }
 @media (max-width: 575px) { .crumbs { padding: 1.2rem 0 1.7rem; }.lesson-hero { padding: 1.5rem; }.reading-card, .quiz-box { padding: 1.3rem; }.answer-hint { display: block; margin: .7rem 0 0; } }
+
+// App-wide visual language; preserve page layout and answer states.
+
+h1, h2, h3 { @include ui.heading; }
+.lesson-hero { @include ui.banner; border-radius: var(--ui-radius); }
+.goals-box, .reading-card { @include ui.surface; }
+.quiz-box { background: var(--ui-sage); border-radius: var(--ui-radius); }
+.choice { min-height: 48px; border-radius: 12px; border-color: #819889; font-size: .95rem; }
+.check-button { @include ui.primary; }
+.secondary-button { @include ui.secondary; }
+.reading-card > p { color: var(--ui-muted); font-size: 1rem; }
+.category-label, .box-kicker { color: #91452f; font-size: .75rem; }
+.reading-heading, .missing-lesson { @include ui.surface; padding: 1.25rem; }

@@ -1,14 +1,13 @@
 <main class="games-page container">
-  <a class="back-link" routerLink="/">← Trang chủ</a>
-
   @if (!activeSet()) {
-    <header class="intro">
+    <header class="intro page-banner" appReveal>
       <span class="eyebrow">SÂN KHẤU KIẾN THỨC</span>
       <h1>Đến lượt bạn tỏa sáng!</h1>
       <p>Chọn một vòng chơi, khám phá Đồng Nai qua từng câu hỏi và ghi điểm theo cách của bạn.</p>
     </header>
-    <section aria-labelledby="game-catalog-title">
+    <section class="catalog-section page-panel page-panel--lilac" appReveal aria-labelledby="game-catalog-title">
       <h2 id="game-catalog-title" tabindex="-1">Vòng chơi của lớp mình</h2>
+      <app-region-filter [filter]="regionFilter" />
       @if (loading()) {
         <p class="catalog-message" role="status">Đang tải các vòng chơi…</p>
       } @else if (error()) {
@@ -19,8 +18,9 @@
       } @else if (sets().length === 0) {
         <p class="catalog-message">Thư viện chưa có vòng chơi nào. Hãy ghé lại sau nhé!</p>
       } @else {
+        @if (!filteredSets().length) { <p class="catalog-message" role="status">Chưa có trò chơi phù hợp với vùng đất này. Em hãy thử vùng khác hoặc xóa bộ lọc nhé.</p> }
         <div class="catalog-grid">
-          @for (set of sets(); track set.id) {
+          @for (set of filteredSets(); track set.id) {
             <button appCatalogCard class="game-card catalog-card" type="button" [disabled]="set.questions.length === 0" (click)="start(set)">
               <span class="catalog-card-art" aria-hidden="true">
                 <img src="/illustrations/games.svg" alt="" loading="lazy" width="480" height="300" />
@@ -36,12 +36,12 @@
         </div>
       }
     </section>
-    @if (demoSets.length) {
-      <section class="demo-section" aria-labelledby="demo-title">
+    @if (filteredDemos().length) {
+      <section class="demo-section" appReveal aria-labelledby="demo-title">
         <h2 id="demo-title">Chơi thử với câu hỏi mẫu</h2>
         <p>Đây là bộ câu hỏi minh họa cách chơi, không phải tài liệu học tập chính thức của Đồng Nai.</p>
         <div class="catalog-grid">
-          @for (set of demoSets; track set.id) {
+          @for (set of filteredDemos(); track set.id) {
             <button appCatalogCard class="game-card catalog-card" type="button" (click)="start(set)">
               <span class="catalog-card-art" aria-hidden="true">
                 <img src="/illustrations/games.svg" alt="" loading="lazy" width="480" height="300" />
@@ -58,7 +58,7 @@
       </section>
     }
   } @else {
-    <div class="stage" [class.is-finished]="finished()">
+    <div class="stage" animate.enter="ui-enter" [class.is-finished]="finished()">
       <div class="stage-lights" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span></div>
       <div class="stage-top">
         <button class="stage-back" type="button" (click)="backToCatalog()">← Chọn vòng khác</button>
@@ -79,7 +79,7 @@
       } @else if (question(); as current) {
         <div class="round-meta"><span>CÂU {{ index() + 1 }} / {{ rounds().length }}</span><span>{{ activeSet()!.title }}</span></div>
         <div class="progress-track" role="progressbar" [attr.aria-valuenow]="index() + 1" [attr.aria-valuemax]="rounds().length" aria-valuemin="1" aria-label="Tiến độ vòng chơi"><span [style.width.%]="progress() + 100 / rounds().length"></span></div>
-        <section class="question-panel" aria-labelledby="question-title">
+        <section class="question-panel" animate.enter="ui-enter" aria-labelledby="question-title">
           <span class="type-label">
             @switch (current.type) {
               @case ('single') { Chọn một đáp án }
@@ -149,7 +149,7 @@
           }
 
           @if (checked()) {
-            <div class="feedback" [class.incorrect]="!correct()" role="status" aria-live="polite">
+            <div class="feedback" animate.enter="ui-feedback" [class.incorrect]="!correct()" role="status" aria-live="polite">
               <strong>{{ correct() ? 'Chính xác! +10 điểm ⭐' : 'Bạn đã thử rất tốt! 🌱' }}</strong>
               @if (!correct()) { <p>Đáp án: {{ answerText(current) }}</p> }
               @if (current.explanation) { <p>{{ current.explanation }}</p> }

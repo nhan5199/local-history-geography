@@ -1,3 +1,4 @@
+import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -5,7 +6,7 @@ import { MediaLibraryService, type MediaAsset } from '../../../../core/firebase/
 
 @Component({
   selector: 'app-book-list',
-  imports: [CatalogCard, RouterLink],
+  imports: [Reveal, CatalogCard, RouterLink],
   templateUrl: './book-list.html',
   styleUrl: './book-list.scss',
 })
