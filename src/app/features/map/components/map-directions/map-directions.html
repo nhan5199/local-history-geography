@@ -1,0 +1,107 @@
+<div class="travel-modes" role="group" aria-label="Phương tiện">
+  @for (mode of modes; track mode) {
+    <button type="button" [attr.aria-pressed]="planner.travelMode() === mode" (click)="planner.setTravelMode(mode)">
+      @switch (mode) {
+        @case ('car') { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 2-5h12l2 5v7H4zM4 11h16M7 14h2m6 0h2M5 18v2m14-2v2"/></svg> }
+        @case ('bike') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="m6 16 5-8 4 8H6m5-8H8m10 8-3-10h3"/></svg> }
+        @case ('foot') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m6 12 4-4 3 .5 3 5h4M12 9l-2 7-4 5m5-7 4 3 1 4"/></svg> }
+      }
+      {{ travelModes[mode].label }}
+    </button>
+  }
+</div>
+
+<ol class="route-points">
+  @for (point of planner.points(); track $index; let index = $index; let last = $last) {
+    @let chosen = point === deviceOrigin ? deviceOrigin : point?.id;
+    @let label = index === 0 ? 'Điểm xuất phát' : last ? 'Điểm đến' : 'Điểm dừng ' + index;
+    <li>
+      <label [for]="'route-point-' + index">
+        <span class="point-letter">{{ pointLetter(index) }}</span>{{ label }}
+      </label>
+      <div class="stop-input">
+        <select #pointSelect [id]="'route-point-' + index" (change)="optionChanged(index, pointSelect.value)">
+          <option value="" [selected]="!chosen">Chọn địa điểm</option>
+          @if (index === 0) {
+            <option [value]="deviceOrigin" [selected]="chosen === deviceOrigin">Vị trí hiện tại</option>
+          }
+          @if (chosen === pinnedPoint) {
+            <option [value]="pinnedPoint" [selected]="true">Điểm đã ghim trên bản đồ</option>
+          }
+          @for (place of places; track place.id) {
+            <option [value]="place.id" [selected]="chosen === place.id">{{ place.name }}</option>
+          }
+        </select>
+        <button type="button" class="icon-button" [attr.aria-label]="'Chọn trên bản đồ · ' + label"
+          title="Chọn trên bản đồ" [attr.aria-pressed]="planner.picking() === index" (click)="pickPoint(index)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+        </button>
+        @if (index > 0 && planner.points().length > 2) {
+          <button type="button" class="icon-button" [attr.aria-label]="'Xóa ' + label.toLocaleLowerCase('vi')"
+            title="Xóa điểm" (click)="removeStop(index)">×</button>
+        }
+      </div>
+    </li>
+  }
+</ol>
+
+@if (planner.picking() !== null) {
+  <p role="status" class="route-hint">Chạm trên bản đồ hoặc dùng phím mũi tên để di chuyển, rồi nhấn Enter để chọn tâm bản đồ.</p>
+}
+
+<div class="route-tools">
+  <button type="button" class="secondary-button" [disabled]="planner.points().length >= maxPoints" (click)="addStop()">＋ Thêm điểm dừng</button>
+  <button type="button" class="text-button" (click)="reset()">Đặt lại</button>
+</div>
+@if (planner.points().length >= maxPoints) { <p class="route-hint">Đã chọn tối đa {{ maxPoints }} điểm.</p> }
+@if (planner.duplicate()) { <p class="route-hint" role="status">Hai điểm liền nhau cần khác vị trí.</p> }
+
+<p class="route-privacy" id="route-privacy">
+  @if (planner.points()[0] === deviceOrigin) {
+    Vị trí gần đúng được dùng khi em bấm Tìm đường và cấp quyền cho trình duyệt.
+  }
+  Các điểm được gửi tới FOSSGIS để tính tuyến. Dịch vụ lưu truy vấn.
+  <a href="https://routing.openstreetmap.de/about.html#privacy" target="_blank" rel="noopener noreferrer">Thông tin vị trí ↗</a>
+</p>
+<button type="button" class="find-route" [disabled]="!planner.canCalculate() || planner.busy()"
+  aria-describedby="route-privacy" (click)="planner.calculate()">Tìm đường</button>
+
+@let state = planner.state();
+@switch (state.kind) {
+  @case ('locating') { <p class="route-hint" role="status">Đang xác định vị trí…</p> }
+  @case ('routing') { <p class="route-hint" role="status">Đang tính tuyến đường…</p> }
+  @case ('error') { <p class="route-error" role="alert">{{ state.message }}</p> }
+}
+
+@if (planner.ready(); as result) {
+  <section class="route-result" aria-label="Kết quả đường đi">
+    <div class="route-summary" role="status">
+      <strong>{{ formatDuration(result.route.duration) }}</strong>
+      <span>{{ formatDistance(result.route.distance) }} · {{ travelModes[planner.travelMode()].label }}</span>
+      <small>Thời gian ước tính theo mạng đường.</small>
+    </div>
+    @if (result.route.largestSnapMeters > 250) {
+      <p class="route-hint">Tuyến kết nối tới đường gần nhất. Một ghim cách tuyến khoảng {{ formatDistance(result.route.largestSnapMeters) }}.</p>
+    }
+    @if (result.route.legs.length > 1) {
+      <details class="route-legs">
+        <summary>Xem từng chặng</summary>
+        <ol>
+          @for (leg of result.route.legs; track $index) {
+            <li>{{ pointLetter($index) }} → {{ pointLetter($index + 1) }} · {{ formatDistance(leg.distance) }} · {{ formatDuration(leg.duration) }}</li>
+          }
+        </ol>
+      </details>
+    }
+    <button type="button" class="secondary-button" (click)="viewMap.emit()">Xem tuyến trên bản đồ</button>
+  </section>
+}
+
+@if (planner.googleUrl(); as url) {
+  <a class="google-link" [href]="url" target="_blank" rel="noopener noreferrer">Mở đường đi trên Google Maps ↗</a>
+}
+<div class="route-credits">
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+  <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">OSRM · FOSSGIS</a>
+  <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Góp ý bản đồ ↗</a>
+</div>

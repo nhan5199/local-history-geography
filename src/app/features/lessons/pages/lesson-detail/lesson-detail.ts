@@ -2,7 +2,7 @@ import { Reveal } from '../../../../shared/directives/reveal';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { SAMPLE_LESSONS } from '../../data/sample-lessons';
+import { LESSONS } from '../../data/lesson-catalog';
 
 @Component({
   selector: 'app-lesson-detail',
@@ -13,7 +13,7 @@ import { SAMPLE_LESSONS } from '../../data/sample-lessons';
 export class LessonDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly routeParams = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
-  readonly lesson = computed(() => SAMPLE_LESSONS.find(item => item.id === this.routeParams().get('id')));
+  readonly lesson = computed(() => LESSONS.find(item => item.id === this.routeParams().get('id')));
   readonly answers = signal<Record<number, number>>({});
   readonly submitted = signal(false);
   readonly allAnswered = computed(() => this.lesson()?.quiz.every((_, index) => this.answers()[index] !== undefined) ?? false);
@@ -28,6 +28,10 @@ export class LessonDetail {
 
   choose(questionIndex: number, choiceIndex: number): void {
     if (!this.submitted()) this.answers.update(current => ({ ...current, [questionIndex]: choiceIndex }));
+  }
+
+  shortChoices(choices: string[]): boolean {
+    return choices.length === 4 && choices.every(choice => choice.length <= 40);
   }
 
   checkAnswers(): void {

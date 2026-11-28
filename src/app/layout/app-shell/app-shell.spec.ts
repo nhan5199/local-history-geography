@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { routes } from '../../app.routes';
 import { AppShell } from './app-shell';
-import { LessonList } from '../../features/lessons/pages/lesson-list/lesson-list';
 
 @Component({ template: '<h1>Trang học tập</h1>' })
 class ContentPage {}
@@ -11,23 +11,31 @@ describe('section and route scenery', () => {
   beforeEach(async () => {
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        viewBox: '0 0 900 900', sourceUrl: 'https://example.com/regions', updatedAt: '2026-04-30', boundaryDate: '2026-03-13',
+        regions: [{ id: '26041', name: 'Trấn Biên', type: 'Phường', cx: 150, cy: 150, path: 'M100 100h100v100h-100z' }],
+      }),
+    }));
     await TestBed.configureTestingModule({
       imports: [AppShell],
       providers: [provideRouter([
-        { path: '', component: LessonList },
         { path: 'lessons', component: ContentPage },
         { path: 'books', component: ContentPage },
         { path: 'regions/:regionId', component: ContentPage },
-        { path: 'map', component: ContentPage },
+        { path: 'teacher', component: ContentPage },
+        { path: 'panorama', component: ContentPage },
+        ...routes,
       ])],
     }).compileComponents();
   });
 
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('bounds the home landscape, removes the motion control, and changes scenery across catalogs', async () => {
+  it('keeps the introduction landscape bounded and changes scenery across catalogs', async () => {
     const fixture = TestBed.createComponent(AppShell);
-    await TestBed.inject(Router).navigateByUrl('/');
+    await TestBed.inject(Router).navigateByUrl('/about');
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
     const landscape = page.querySelector('.hero app-explorer-scene');
@@ -35,7 +43,7 @@ describe('section and route scenery', () => {
     expect(page.querySelector('.adventure-section app-explorer-scene')).toBeNull();
     expect(page.querySelector('.motion-toggle')).toBeNull();
     expect(page.querySelector('.site-header')?.textContent).not.toContain('Dừng chuyển động');
-    expect(page.querySelector('.main-nav a[href="/"]')).toBeNull();
+    expect(page.querySelector('.main-nav a[href="/"]')?.hasAttribute('aria-current')).toBe(false);
     expect(page.querySelector('.brand')?.getAttribute('href')).toBe('/');
     await TestBed.inject(Router).navigateByUrl('/lessons');
     await fixture.whenStable();
@@ -72,18 +80,34 @@ describe('section and route scenery', () => {
     expect(disconnect).toHaveBeenCalledOnce();
   });
 
-  it('removes scenery on the full-screen map and changes photos on region navigation', async () => {
+  it('opens the map on the root and preserves old map links while navigating to other sections', async () => {
     const fixture = TestBed.createComponent(AppShell);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    await TestBed.inject(Router).navigateByUrl('/map?region=test');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
     await fixture.whenStable();
+    expect(page.querySelector('app-map-page h1')?.textContent).toBe('Bản đồ Đồng Nai');
+    expect(page.querySelector('.main-nav a[aria-current="page"]')?.getAttribute('href')).toBe('/');
+    expect(page.querySelector('.main-nav a[href="/panorama"]')?.textContent).toContain('Góc 360°');
+    const login = page.querySelector<HTMLAnchorElement>('a.login-link')!;
+    expect(login.getAttribute('href')).toBe('/teacher');
+    login.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/teacher');
+    expect(login.getAttribute('aria-current')).toBe('page');
+    await router.navigateByUrl('/map?region=test#main-content');
+    await fixture.whenStable();
+    expect(router.url).toBe('/?region=test#main-content');
+    expect(page.querySelector('app-map-page')).not.toBeNull();
+    expect(page.querySelector('.main-nav a[aria-current="page"]')?.getAttribute('href')).toBe('/');
+    expect(fetch).toHaveBeenCalledOnce();
     expect(page.querySelector('app-explorer-scene')).toBeNull();
     expect(page.querySelector('.motion-toggle')).toBeNull();
-    await TestBed.inject(Router).navigateByUrl('/regions/26170');
+    await router.navigateByUrl('/regions/26170');
     await fixture.whenStable();
     expect(page.querySelector('.scenery-image')?.getAttribute('src')).toBe('/scenery/tri-an.jpg');
-    await TestBed.inject(Router).navigateByUrl('/regions/26122');
+    await router.navigateByUrl('/regions/26122');
     await fixture.whenStable();
     expect(page.querySelector('.scenery-image')?.getAttribute('src')).toBe('/scenery/cat-tien.jpg');
   });
@@ -122,6 +146,23 @@ describe('section and route scenery', () => {
     await fixture.whenStable();
     expect(previous.hidden).toBe(true);
     expect(next.hidden).toBe(true);
+  });
+
+  it('opens the mobile menu and returns focus to its toggle on Escape', async () => {
+    const fixture = TestBed.createComponent(AppShell);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const toggle = page.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    const firstLink = page.querySelector<HTMLAnchorElement>('.main-nav a')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    firstLink.focus();
+    firstLink.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
   });
 
   it('reveals the active destination after navigation without scrolling the page', async () => {

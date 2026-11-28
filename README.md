@@ -19,8 +19,10 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200. No student account is needed. The pages currently use
-bundled sample lessons, so they do not depend on database content being available.
+Open http://localhost:4200 for the Đồng Nai map. Students can explore and save
+local destinations, plan trips with multiple stops and open learning pages
+from the menu.
+The **Đăng nhập** link opens the teacher workspace. [Map guide](docs/dong-nai-map.md).
 
 The committed lockfile fixes the dependency versions. If npm 10 reports an
 `edgesOut` dependency-resolution error when changing packages, use

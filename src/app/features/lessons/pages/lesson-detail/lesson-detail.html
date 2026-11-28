@@ -4,53 +4,57 @@
       <nav class="crumbs" aria-label="Đường dẫn"><a routerLink="/lessons" queryParamsHandling="preserve">Bài học</a><span aria-hidden="true">›</span><span>{{ lesson.title }}</span></nav>
       <div class="lesson-hero row g-4 align-items-center" appReveal>
         <div class="col-lg-8">
-          <span class="category-label">{{ lesson.category }} · SAMPLE LESSON</span>
+          <span class="category-label">{{ lesson.category === 'History' ? 'Lịch sử' : 'Địa lý' }} · {{ lesson.source ? 'BÀI HỌC TỪ TÀI LIỆU' : 'BÀI HỌC MẪU' }}</span>
           <h1>{{ lesson.title }}<span>.</span></h1>
           <p>{{ lesson.subtitle }}</p>
-          <div class="lesson-meta"><span>◷ {{ lesson.duration }} minute lesson</span><span>✦ {{ lesson.level }}</span></div>
+          <div class="lesson-meta"><span>◷ {{ lesson.duration }} phút</span><span>✦ {{ lesson.level }}</span></div>
         </div>
         <div class="col-lg-4"><div class="hero-art" [class]="'hero-art ' + lesson.color" aria-hidden="true"><span>{{ lesson.illustration }}</span></div></div>
       </div>
 
       <div class="lesson-layout row g-4 g-lg-5">
         <aside class="col-lg-4">
-          <div class="goals-box" appReveal><span class="box-kicker">WHAT YOU'LL LEARN</span><h2>Little ideas to take with you</h2><ul>@for (goal of lesson.learningGoals; track goal) { <li><span aria-hidden="true">✓</span>{{ goal }}</li> }</ul></div>
-          <div class="sample-note"><span aria-hidden="true">✳</span><p>This is a sample lesson. Add verified local places, sources, and stories when you adapt it for your community.</p></div>
+          <div class="goals-box" appReveal><span class="box-kicker">MỤC TIÊU</span><h2>Em sẽ khám phá</h2><ul>@for (goal of lesson.learningGoals; track goal) { <li><span aria-hidden="true">✓</span>{{ goal }}</li> }</ul></div>
+          @if (lesson.source; as source) {
+            <div class="sample-note"><span aria-hidden="true">✳</span><div><p>Bài học do website biên soạn từ tài liệu được cung cấp, không phải bản phê duyệt chính thức. Tên địa danh theo bản nguồn; không dùng để xác định địa giới hiện nay.</p><p>{{ source.locator }}</p><a [routerLink]="['/books', source.bookId]">Đọc tài liệu nguồn →</a></div></div>
+          } @else {
+            <div class="sample-note"><span aria-hidden="true">✳</span><p>Bài học mẫu để luyện kĩ năng, chưa gắn với một địa điểm cụ thể.</p></div>
+          }
         </aside>
         <div class="col-lg-8">
-          <div class="reading-heading"><span class="box-kicker">LET'S EXPLORE</span><h2>The story starts here</h2></div>
+          <div class="reading-heading"><span class="box-kicker">CÙNG TÌM HIỂU</span><h2>Câu chuyện bắt đầu</h2></div>
           @for (section of lesson.sections; track section.heading; let sectionIndex = $index) {
-            <article class="reading-card" appReveal [id]="'section-' + sectionIndex"><span class="section-number">0{{ sectionIndex + 1 }}</span><h3>{{ section.heading }}</h3><p>{{ section.bodyVi ?? section.body }}</p><div class="try-box"><span aria-hidden="true">✎</span><div><strong>Try it yourself</strong><p>{{ section.tryItVi ?? section.tryIt }}</p></div></div></article>
+            <article class="reading-card" appReveal [id]="'section-' + sectionIndex"><span class="section-number">0{{ sectionIndex + 1 }}</span><h3>{{ section.heading }}</h3><p>{{ section.bodyVi ?? section.body }}</p><div class="try-box"><span aria-hidden="true">✎</span><div><strong>Em thử nhé</strong><p>{{ section.tryItVi ?? section.tryIt }}</p></div></div></article>
           }
 
           <section class="quiz-box" aria-labelledby="quiz-title">
-            <span class="box-kicker">QUICK CHECK</span><h2 id="quiz-title">What did you discover?</h2><p class="quiz-intro">Choose an answer for each question, then check what you learned.</p>
+            <span class="box-kicker">ÔN TẬP</span><h2 id="quiz-title">Em đã khám phá điều gì?</h2><p class="quiz-intro">Chọn đáp án cho mỗi câu. Em có thể sửa trước khi lưu bài làm.</p>
             @for (question of lesson.quiz; track question.prompt; let questionIndex = $index) {
               <fieldset class="question"><legend><span>0{{ questionIndex + 1 }}</span>{{ question.prompt }}</legend>
-                <div class="choices">
+                <div class="choices" [class.choices-grid]="shortChoices(question.choices)">
                   @for (choice of question.choices; track choice; let choiceIndex = $index) {
                     <button type="button" class="choice" [class.chosen]="answers()[questionIndex] === choiceIndex"
                       [class.correct]="submitted() && choiceIndex === question.answerIndex"
                       [class.incorrect]="submitted() && answers()[questionIndex] === choiceIndex && choiceIndex !== question.answerIndex"
                       [attr.aria-pressed]="answers()[questionIndex] === choiceIndex" [disabled]="submitted()"
-                      (click)="choose(questionIndex, choiceIndex)"><span class="choice-letter">{{ ['A', 'B', 'C'][choiceIndex] }}</span>{{ choice }}</button>
+                      (click)="choose(questionIndex, choiceIndex)"><span class="choice-letter">{{ ['A', 'B', 'C', 'D'][choiceIndex] }}</span>{{ choice }}</button>
                   }
                 </div>
                 @if (submitted()) { <p class="explanation">{{ question.explanation }}</p> }
               </fieldset>
             }
             @if (submitted()) {
-              <div class="quiz-result" animate.enter="ui-enter" role="status"><div><strong>You got {{ score() }} of {{ lesson.quiz.length }} right!</strong><p>{{ score() === lesson.quiz.length ? 'Wonderful work, explorer.' : 'Keep exploring and give it another go.' }}</p></div><button type="button" class="secondary-button" (click)="tryAgain()">Try again ↻</button></div>
+              <div class="quiz-result" animate.enter="ui-enter" role="status"><div><strong>Em trả lời đúng {{ score() }}/{{ lesson.quiz.length }} câu!</strong><p>{{ score() === lesson.quiz.length ? 'Em đã hoàn thành rất tốt!' : 'Cùng xem giải thích rồi thử lại nhé.' }}</p></div><button type="button" class="secondary-button" (click)="tryAgain()">Làm lại ↻</button></div>
             } @else {
-              <button type="button" class="check-button" [disabled]="!allAnswered()" (click)="checkAnswers()">Check answers <span aria-hidden="true">→</span></button>
-              @if (!allAnswered()) { <p class="answer-hint">Answer both questions to check your work.</p> }
+              <button type="button" class="check-button" [disabled]="!allAnswered()" (click)="checkAnswers()">Lưu bài làm <span aria-hidden="true">→</span></button>
+              @if (!allAnswered()) { <p class="answer-hint">Trả lời tất cả câu hỏi để lưu bài làm.</p> }
             }
           </section>
-          <a class="back-link" routerLink="/lessons" queryParamsHandling="preserve">← Back to all lessons</a>
+          <a class="back-link" routerLink="/lessons" queryParamsHandling="preserve">← Xem tất cả bài học</a>
         </div>
       </div>
     </div>
   </div>
 } @else {
-  <div class="container missing-lesson"><span aria-hidden="true">⌕</span><h1>We couldn't find that lesson.</h1><p>It may have moved. Head back and choose another path to explore.</p><a routerLink="/lessons">Browse lessons →</a></div>
+  <div class="container missing-lesson"><span aria-hidden="true">⌕</span><h1>Chưa tìm thấy bài học này.</h1><p>Em hãy trở lại danh sách và chọn một bài học khác nhé.</p><a routerLink="/lessons">Xem bài học →</a></div>
 }

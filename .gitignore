@@ -53,3 +53,8 @@ firebase-debug.*.log
 database-debug*.log
 
 .vercel
+
+# Owner curriculum binaries are archived in Firebase, not in the Git repository.
+/content/sources/*.pdf
+/content/sources/*.docx
+/content/books/*.pdf

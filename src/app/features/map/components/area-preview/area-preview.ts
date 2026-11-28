@@ -10,9 +10,9 @@ export interface PreviewAnchor {
   x: number; y: number; minX: number; minY: number; maxX: number; maxY: number;
 }
 
-export function previewPlacement(anchor: PreviewAnchor) {
-  const width = Math.min(260, Math.max(0, anchor.maxX - anchor.minX));
-  const height = Math.min(240, Math.max(0, anchor.maxY - anchor.minY));
+export function previewPlacement(anchor: PreviewAnchor, size = { width: 260, height: 240 }) {
+  const width = Math.min(size.width, Math.max(0, anchor.maxX - anchor.minX));
+  const height = Math.min(size.height, Math.max(0, anchor.maxY - anchor.minY));
   const x = anchor.x + width + 18 <= anchor.maxX ? anchor.x + 18 : anchor.x - width - 18;
   const y = anchor.y + height + 18 <= anchor.maxY ? anchor.y + 18 : anchor.y - height - 18;
   return { x: Math.max(anchor.minX, Math.min(anchor.maxX - width, x)),

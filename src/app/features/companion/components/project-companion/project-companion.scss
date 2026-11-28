@@ -1,4 +1,4 @@
-:host { font-family: 'Trebuchet MS', Arial, sans-serif; color: #203b3a; }
+:host { font-family: var(--ui-font); color: #203b3a; }
 .companion { position: fixed; z-index: 1040; right: max(1rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); max-width: calc(100vw - 2rem); }
 .on-left { right: auto; left: max(1rem, env(safe-area-inset-left)); }
 button { cursor: pointer; }

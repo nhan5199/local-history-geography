@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, ViewChild, inject, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SITE_NAME } from '../../../../shared/site-name';
 
 @Component({
   selector: 'app-map-menu',
@@ -8,6 +9,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './map-menu.scss',
 })
 export class MapMenu {
+  protected readonly siteName = SITE_NAME;
   @ViewChild('toggleButton') private toggleButton?: ElementRef<HTMLButtonElement>;
   private readonly host = inject(ElementRef<HTMLElement>);
   readonly expanded = signal(false);

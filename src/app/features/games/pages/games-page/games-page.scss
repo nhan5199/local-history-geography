@@ -6,7 +6,7 @@
 .intro { max-width: 48rem; margin-bottom: 2.7rem; }
 .eyebrow { color: #aa613d; font-size: .75rem; font-weight: 900; letter-spacing: .14em; }
 h1, h2, h3, p { margin-top: 0; }
-h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; }
+h1, h2, h3 { font-family: var(--ui-font); }
 .intro h1 { margin: .6rem 0 1rem; font-size: clamp(2.7rem, 6vw, 5rem); line-height: 1.06; letter-spacing: -.05em; }
 .intro p, .demo-section p { color: #5a7067; line-height: 1.6; }
 h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }

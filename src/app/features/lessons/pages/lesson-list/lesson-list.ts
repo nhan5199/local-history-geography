@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { LessonCategory } from '../../models/lesson';
-import { SAMPLE_LESSONS } from '../../data/sample-lessons';
+import { LESSONS } from '../../data/lesson-catalog';
 import { RegionDiscovery, normalizeRegionText } from '../../../../shared/data-access/region-discovery';
 import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
 import { ExplorerScene } from '../../components/explorer-scene/explorer-scene';
@@ -25,6 +25,7 @@ type CategoryFilter = 'All lessons' | LessonCategory;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonList {
+  readonly curriculumCount = LESSONS.filter(lesson => lesson.source).length;
   readonly regionFilter = new RegionDiscovery();
   readonly isCatalog = inject(ActivatedRoute).snapshot.data['catalog'] === true;
   readonly categoryLabels: Record<CategoryFilter, string> = { 'All lessons': 'Tất cả', History: 'Lịch sử', Geography: 'Địa lý' };
@@ -36,7 +37,7 @@ export class LessonList {
   readonly lessons = computed(() => {
     const category = this.activeCategory();
     const query = normalizeRegionText(this.searchTerm());
-    return SAMPLE_LESSONS.filter(
+    return LESSONS.filter(
       (lesson) =>
         (category === 'All lessons' || lesson.category === category) &&
         this.regionFilter.matches(lesson, `${lesson.title} ${lesson.subtitle} ${lesson.sections.map(section => section.bodyVi ?? section.body).join(' ')}`) &&

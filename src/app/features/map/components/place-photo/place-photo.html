@@ -1,0 +1,12 @@
+@if (photo(); as photo) {
+  <figure>
+    <img class="place-photo" [class.portrait]="photo.portrait" [src]="photo.src" [alt]="photo.alt"
+      [style.object-position]="photo.objectPosition" decoding="async" (error)="hideFailedPhoto($event)" />
+    @if (showCredit()) {
+      <figcaption>
+        Ảnh thu nhỏ · <a [href]="photo.sourceUrl" target="_blank" rel="noopener noreferrer">{{ photo.author }}</a> ·
+        <a [href]="photo.licenseUrl" target="_blank" rel="noopener noreferrer">{{ photo.license }}</a>
+      </figcaption>
+    }
+  </figure>
+}

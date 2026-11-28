@@ -1,0 +1,291 @@
+[
+  {
+    "key": "lop-2",
+    "title": "Lớp 2 · Khám phá Cù lao Phố và Bửu Long",
+    "questions": [
+      {
+        "id": "s2-river",
+        "type": "fill",
+        "prompt": "Hai nhánh sông nào bao bọc Cù lao Phố? Điền tên sông: ___.",
+        "options": [],
+        "answers": [
+          "Đồng Nai"
+        ],
+        "explanation": "Nguồn: lớp 2, Chủ đề 1, Hoạt động 1. Hai nhánh sông Đồng Nai bao bọc Cù lao Phố.",
+        "difficulty": 1
+      },
+      {
+        "id": "s2-stone",
+        "type": "order",
+        "prompt": "Xếp các bước chế tác đá theo tài liệu.",
+        "options": [
+          "Tạo hình",
+          "Chọn đá",
+          "Hoàn thiện",
+          "Chia khối đá"
+        ],
+        "answers": [
+          "Chọn đá",
+          "Chia khối đá",
+          "Tạo hình",
+          "Hoàn thiện"
+        ],
+        "explanation": "Nguồn: lớp 2, Chủ đề 3, Hoạt động 1. Chỉ thực hành bằng thẻ giấy.",
+        "difficulty": 1
+      },
+      {
+        "id": "s2-port",
+        "type": "yesno",
+        "prompt": "Cù lao Phố từng là nơi tàu thuyền đến buôn bán.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answers": [
+          "true"
+        ],
+        "explanation": "Nguồn: lớp 2, Chủ đề 1, Hoạt động 1: Cù lao Phố từng là thương cảng.",
+        "difficulty": 1
+      },
+      {
+        "id": "s2-material",
+        "type": "single",
+        "prompt": "Người thợ Bửu Long dùng nguyên liệu nào để điêu khắc đá?",
+        "options": [
+          "Bột mì",
+          "Đá tảng, đá phiến",
+          "Vải",
+          "Lá chuối"
+        ],
+        "answers": [
+          "Đá tảng, đá phiến"
+        ],
+        "explanation": "Nguồn: lớp 2, Chủ đề 3, Hoạt động 1.",
+        "difficulty": 1
+      }
+    ],
+    "mode": "game",
+    "createdAt": 1793466000000,
+    "createdBy": "curriculum-2026-11",
+    "published": true
+  },
+  {
+    "key": "lop-3",
+    "title": "Lớp 3 · Sợi dệt và hạt ca cao",
+    "questions": [
+      {
+        "id": "s3-pair",
+        "type": "match",
+        "prompt": "Ghép địa danh với sản phẩm được giới thiệu trong tài liệu.",
+        "options": [
+          "Tà Lài",
+          "Định Quán"
+        ],
+        "answers": [
+          "Thổ cẩm",
+          "Bột ca cao"
+        ],
+        "explanation": "Nguồn: lớp 3, Chủ đề 3–4, trang PDF 31–42.",
+        "difficulty": 1
+      },
+      {
+        "id": "s3-cacao",
+        "type": "order",
+        "prompt": "Xếp các công đoạn đầu tiên, sau khi đã thu hoạch trái ca cao.",
+        "options": [
+          "Phơi khô",
+          "Lấy hạt",
+          "Tách vỏ trái",
+          "Ủ lên men"
+        ],
+        "answers": [
+          "Tách vỏ trái",
+          "Lấy hạt",
+          "Ủ lên men",
+          "Phơi khô"
+        ],
+        "explanation": "Nguồn: lớp 3, trang PDF 39–41. Sau đó còn các bước chế biến khác để thành bột.",
+        "difficulty": 1
+      },
+      {
+        "id": "s3-weaving",
+        "type": "multiple",
+        "prompt": "Chọn hai sản phẩm thổ cẩm được nhắc trong tài liệu.",
+        "options": [
+          "Khăn",
+          "Túi xách",
+          "Bia đá",
+          "Lưỡi cày"
+        ],
+        "answers": [
+          "Khăn",
+          "Túi xách"
+        ],
+        "explanation": "Nguồn: lớp 3, trang PDF 33. Sản phẩm có chăn, váy, khăn, túi xách, ví và vòng đeo tay.",
+        "difficulty": 1
+      },
+      {
+        "id": "s3-seed",
+        "type": "fill",
+        "prompt": "Bột ca cao được làm từ ___ ca cao.",
+        "options": [],
+        "answers": [
+          "hạt"
+        ],
+        "explanation": "Nguồn: lớp 3, trang PDF 39. Hạt là nguyên liệu chính.",
+        "difficulty": 1
+      }
+    ],
+    "mode": "game",
+    "createdAt": 1793466000000,
+    "createdBy": "curriculum-2026-11",
+    "published": true
+  },
+  {
+    "key": "lop-4",
+    "title": "Lớp 4 · Người bạn của rừng",
+    "questions": [
+      {
+        "id": "s4-park",
+        "type": "single",
+        "prompt": "Tên nào có trong mục Sinh vật của tài liệu lớp 4?",
+        "options": [
+          "Vườn Quốc gia Cát Tiên",
+          "Bắc Cực",
+          "Sa mạc Sahara",
+          "Dãy Andes"
+        ],
+        "answers": [
+          "Vườn Quốc gia Cát Tiên"
+        ],
+        "explanation": "Nguồn: lớp 4, trang PDF 11.",
+        "difficulty": 1
+      },
+      {
+        "id": "s4-core",
+        "type": "multiple",
+        "prompt": "Chọn hai nơi bảo tồn được giới thiệu trong trang sách.",
+        "options": [
+          "Vườn Quốc gia Cát Tiên",
+          "Khu Bảo tồn Thiên nhiên – Văn hóa Đồng Nai",
+          "Sân bóng",
+          "Nhà ga"
+        ],
+        "answers": [
+          "Vườn Quốc gia Cát Tiên",
+          "Khu Bảo tồn Thiên nhiên – Văn hóa Đồng Nai"
+        ],
+        "explanation": "Nguồn: lớp 4, trang PDF 11.",
+        "difficulty": 1
+      },
+      {
+        "id": "s4-care",
+        "type": "yesno",
+        "prompt": "Khi tham quan rừng, em nên đuổi bắt động vật để chụp ảnh.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answers": [
+          "false"
+        ],
+        "explanation": "Hoạt động mở rộng của website từ chủ đề bảo tồn: quan sát từ xa và theo hướng dẫn của người lớn.",
+        "difficulty": 1
+      },
+      {
+        "id": "s4-action",
+        "type": "single",
+        "prompt": "Việc nào thể hiện sự quan tâm đến môi trường?",
+        "options": [
+          "Bỏ rác đúng nơi",
+          "Bẻ cành",
+          "Viết lên cây",
+          "Bỏ rác xuống suối"
+        ],
+        "answers": [
+          "Bỏ rác đúng nơi"
+        ],
+        "explanation": "Hoạt động mở rộng của website: giữ nơi tham quan sạch và tôn trọng sinh vật.",
+        "difficulty": 1
+      }
+    ],
+    "mode": "game",
+    "createdAt": 1793466000000,
+    "createdBy": "curriculum-2026-11",
+    "published": true
+  },
+  {
+    "key": "lop-5",
+    "title": "Lớp 5 · Đôi tay làm nên sản phẩm",
+    "questions": [
+      {
+        "id": "s5-pair",
+        "type": "match",
+        "prompt": "Ghép tên sản phẩm với địa danh trong tài liệu.",
+        "options": [
+          "Gang",
+          "Lưới cá",
+          "Trống"
+        ],
+        "answers": [
+          "Thạnh Phú",
+          "Định Quán",
+          "Long Khánh"
+        ],
+        "explanation": "Nguồn: lớp 5, trang PDF 39. Đây là các tên gọi trong bản tài liệu nguồn.",
+        "difficulty": 1
+      },
+      {
+        "id": "s5-bamboo",
+        "type": "multiple",
+        "prompt": "Chọn hai sản phẩm có thể làm từ mây, tre, lá theo tài liệu.",
+        "options": [
+          "Bàn",
+          "Ghế",
+          "Động cơ máy bay",
+          "Ống kính"
+        ],
+        "answers": [
+          "Bàn",
+          "Ghế"
+        ],
+        "explanation": "Nguồn: lớp 5, trang PDF 42. Còn có các vật dụng trang trí.",
+        "difficulty": 1
+      },
+      {
+        "id": "s5-care",
+        "type": "yesno",
+        "prompt": "Đan và vá lưới cần sự tỉ mỉ, cẩn thận.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answers": [
+          "true"
+        ],
+        "explanation": "Nguồn: lớp 5, trang PDF 42. Sự khéo léo giúp bảo đảm chất lượng tấm lưới.",
+        "difficulty": 1
+      },
+      {
+        "id": "s5-nets",
+        "type": "single",
+        "prompt": "Nghề nào tạo ra dụng cụ đánh bắt thủy sản được giới thiệu trong bài?",
+        "options": [
+          "Đan lưới cá",
+          "Dệt khăn",
+          "Làm trống",
+          "Điêu khắc đá"
+        ],
+        "answers": [
+          "Đan lưới cá"
+        ],
+        "explanation": "Nguồn: lớp 5, Chủ đề 5, trang PDF 42.",
+        "difficulty": 1
+      }
+    ],
+    "mode": "game",
+    "createdAt": 1793466000000,
+    "createdBy": "curriculum-2026-11",
+    "published": true
+  }
+]

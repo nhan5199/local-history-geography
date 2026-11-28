@@ -1,166 +1,231 @@
-<section class="map-page" aria-labelledby="map-title">
-  <h1 id="map-title" class="visually-hidden">Bản đồ Đồng Nai</h1>
+<section class="map-card" aria-labelledby="map-title">
+  <div class="map-intro">
+    <h1 id="map-title">Bản đồ Đồng Nai</h1>
+    @if (loadState() === 'ready') {
+      <div class="search-control" role="search" aria-label="Tìm trên bản đồ">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+          <span class="visually-hidden">Tìm địa điểm, xã hoặc phường</span>
+          <input
+            #mapSearch
+            type="search"
+            autocomplete="off"
+            placeholder="Tìm địa điểm, xã hoặc phường"
+            [value]="query()"
+            [attr.aria-controls]="showSearchResults() ? 'map-search-results' : null"
+            (focus)="openSearch()"
+            (click)="openSearch()"
+            (input)="setQuery($event)"
+            (keydown)="onSearchKeydown($event)"
+          />
+        </label>
+        @if (showSearchResults()) {
+          <div id="map-search-results" class="search-results">
+            @for (place of filteredPlaces(); track place.id) {
+              <button type="button" class="region-item place-result" (click)="showSearchPlace(place)">
+                <span class="region-swatch" [style.background]="topics[place.topic].color" aria-hidden="true"></span>
+                <span class="region-name">{{ place.name }}</span>
+                <span class="region-type">{{ topics[place.topic].label }}</span>
+              </button>
+            }
+            @for (region of filteredRegions(); track region.id) {
+              <button type="button" class="region-item" (click)="focusRegion(region, $event)">
+                <span class="region-swatch" [style.background]="color(region)" aria-hidden="true"></span>
+                <span class="region-name">{{ region.name }}</span>
+                <span class="region-type">{{ region.type }}</span>
+              </button>
+            }
+            @if (!filteredPlaces().length && !filteredRegions().length) {
+              <p class="empty-results" role="status">Không tìm thấy địa danh</p>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
 
-  @if (loadState() === 'error') {
-    <div class="status-panel" role="alert">
-      <h2>Chưa tải được bản đồ</h2>
-      <p>Hãy kiểm tra kết nối rồi thử lại.</p>
-      <button type="button" class="primary-button" (click)="loadMap()">Thử lại</button>
-    </div>
-  } @else if (loadState() === 'loading') {
-    <div class="status-panel" role="status">
-      <span class="loader" aria-hidden="true"></span>
-      Đang tải bản đồ Đồng Nai…
-    </div>
-  } @else {
-    <div class="map-card">
-      <div
-        #mapStage
-        class="map-stage"
-        (pointerleave)="hidePreview()"
+  @if (loadState() === 'ready') {
+    <app-map-discovery (frame)="frameCoordinates($event)" (viewMap)="viewRouteMap()"
+      (hoverPlace)="previewPlaceOnPointer($event.place, $event.pointer)" (leavePlace)="leavePlacePreview()" />
+  }
+
+  <div #mapStage class="map-stage" (pointerleave)="hidePreview()">
+    @if (loadState() === 'error') {
+      <div class="status-panel" role="alert">
+        <h2>Chưa tải được bản đồ</h2>
+        <p>Hãy kiểm tra kết nối rồi thử lại.</p>
+        <button type="button" class="primary-button" (click)="loadMap()">Thử lại</button>
+      </div>
+    } @else if (loadState() !== 'ready') {
+      <div class="status-panel" role="status">
+        <span class="loader" aria-hidden="true"></span>
+        Đang tải bản đồ Đồng Nai…
+      </div>
+    } @else {
+      <div class="compass" title="Hướng Bắc" aria-hidden="true">
+        <span>B</span><svg viewBox="0 0 20 22"><path d="M10 2 3 19l7-4 7 4Z"/></svg>
+      </div>
+      <button type="button" class="locate-button" [class.located]="devicePin()" [disabled]="location.locating()"
+        (click)="findMyLocation()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2" class="locate-center"/></svg>
+        Vị trí của tôi
+      </button>
+      <div class="zoom-tools" role="group" aria-label="Điều chỉnh bản đồ">
+        <button type="button" aria-label="Phóng to" title="Phóng to" [disabled]="zoom() >= 8" (click)="zoomIn()">+</button>
+        <button type="button" aria-label="Thu nhỏ" title="Thu nhỏ" [disabled]="zoom() <= minimumZoom()" (click)="zoomOut()">−</button>
+        <button type="button" aria-label="Xem toàn bản đồ" title="Xem toàn bản đồ" (click)="resetView()">⌖</button>
+      </div>
+      <div class="map-notices">
+        @if (location.locating() || location.error()) {
+          <div class="map-callout" role="status">{{ location.locating() ? 'Đang xác định vị trí…' : location.error() }}</div>
+        }
+        @if (planner.picking() !== null) {
+          <div class="map-callout" aria-hidden="true">Chọn điểm {{ pointLetter(planner.picking() ?? 0) }} trên bản đồ</div>
+        } @else if (planner.ready(); as result) {
+          <div class="map-callout" aria-hidden="true">
+            <strong>{{ formatDuration(result.route.duration) }}</strong>
+            <span>{{ formatDistance(result.route.distance) }}</span>
+          </div>
+        }
+      </div>
+
+      <svg
+        #mapSvg
+        class="regions-map"
+        [class.dragging]="dragging()"
+        [class.picking]="planner.picking() !== null"
+        [attr.viewBox]="viewBox()"
+        tabindex="0"
+        role="group"
+        aria-label="Bản đồ các phường và xã Đồng Nai"
+        (click)="pickMapPoint($event)"
+        (keydown)="onMapKeydown($event)"
+        (pointerdown)="onMapPointerDown($event)"
+        (pointermove)="onMapPointerMove($event)"
+        (pointerup)="onMapPointerUp($event)"
+        (pointercancel)="onMapPointerUp($event)"
+        (lostpointercapture)="onMapPointerUp($event)"
+        (wheel)="onMapWheel($event)"
       >
-        <div class="search-control">
-          <label class="search-field">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <span class="visually-hidden">Tìm phường hoặc xã</span>
-            <input
-              #mapSearch
-              type="search"
-              autocomplete="off"
-              placeholder="Tìm phường, xã Đồng Nai"
-              [value]="query()"
-              [attr.aria-expanded]="showSearchResults()"
-              aria-controls="map-search-results"
-              (focus)="openSearch()"
-              (click)="openSearch()"
-              (input)="setQuery($event)"
-            />
-          </label>
-          @if (showSearchResults()) {
-            <div id="map-search-results" class="search-results">
-              <div class="region-list">
-                @for (region of filteredRegions(); track region.id) {
-                  <button
-                    type="button"
-                    class="region-item"
-                    [class.selected]="selectedRegion()?.id === region.id"
-                    (click)="focusRegion(region, $event)"
-                  >
-                    <span
-                      class="region-swatch"
-                      [style.background]="color(region)"
-                      aria-hidden="true"
-                    ></span>
-                    <span class="region-name">{{ region.name }}</span>
-                    <span class="region-type">{{ region.type }}</span>
-                  </button>
-                } @empty {
-                  <p class="empty-results">Không tìm thấy địa danh</p>
-                }
-              </div>
-            </div>
-          }
-        </div>
-
-        <svg
-          #mapSvg
-          class="regions-map"
-          [class.dragging]="dragging()"
-          [attr.viewBox]="viewBox()"
-          tabindex="0"
-          role="group"
-          aria-label="Bản đồ các phường và xã Đồng Nai"
-          (keydown)="onMapKeydown($event)"
-          (pointerdown)="onMapPointerDown($event)"
-          (pointermove)="onMapPointerMove($event)"
-          (pointerup)="onMapPointerUp($event)"
-          (pointercancel)="onMapPointerUp($event)"
-          (lostpointercapture)="onMapPointerUp($event)"
-          (wheel)="onMapWheel($event)"
-        >
-          @for (region of map()?.regions; track region.id) {
-            <path
-              class="region"
-              [attr.d]="region.path"
-              [attr.fill]="color(region)"
-              fill-rule="evenodd"
-              tabindex="0"
-              role="button"
-              [attr.aria-label]="region.type + ' ' + region.name + ', mã ' + region.id"
-              [attr.aria-describedby]="
-                hoverPreview()?.region?.id === region.id ? 'map-area-preview' : null
-              "
-              (pointerenter)="onRegionHover(region, $event)"
-              (pointermove)="onRegionHover(region, $event)"
-              (pointerleave)="hidePreview()"
-              (focus)="focusedId.set(region.id)"
-              (blur)="focusedId.set(null)"
-              (click)="selectRegion(region, $event)"
-              (keydown)="onRegionKeydown($event, region)"
-            />
-          }
-          @if (activeRegion(); as active) {
-            <path
-              class="region-highlight"
-              [attr.d]="active.path"
-              [attr.fill]="color(active)"
-              fill-rule="evenodd"
-              [attr.transform]="highlightTransform(active)"
-              aria-hidden="true"
-            />
-          }
-        </svg>
-
-        @if (hoverPreview(); as preview) {
-          <app-area-preview
-            [region]="preview.region"
-            [color]="color(preview.region)"
-            [style.left.px]="preview.x"
-            [style.top.px]="preview.y"
-            [style.width.px]="preview.width"
-            [style.height.px]="preview.height"
+        @for (region of map()?.regions; track region.id) {
+          <path
+            class="region"
+            [attr.d]="region.path"
+            [attr.fill]="color(region)"
+            fill-rule="evenodd"
+            tabindex="0"
+            role="button"
+            [attr.aria-label]="region.type + ' ' + region.name + ', mã ' + region.id"
+            [attr.aria-describedby]="hoverPreview()?.region?.id === region.id ? 'map-area-preview' : null"
+            (pointerenter)="onRegionHover(region, $event)"
+            (pointermove)="onRegionHover(region, $event)"
+            (pointerleave)="leaveRegionPreview()"
+            (focus)="focusedId.set(region.id)"
+            (blur)="focusedId.set(null)"
+            (click)="selectRegion(region, $event)"
+            (keydown)="onRegionKeydown($event, region)"
           />
         }
-
-        @if (selectedRegion(); as region) {
-          <app-region-dialog [region]="region" (closed)="closeSelection()" />
+        @if (activeRegion(); as active) {
+          <path
+            class="region-highlight"
+            [attr.d]="active.path"
+            [attr.fill]="color(active)"
+            fill-rule="evenodd"
+            [attr.transform]="highlightTransform(active)"
+            aria-hidden="true"
+          />
         }
+        @if (routeLine(); as road) {
+          <polyline class="road-outline" [attr.points]="road" aria-hidden="true" />
+          <polyline class="road-route" [attr.points]="road" aria-hidden="true" />
+        }
+        @for (marker of placeMarkers(); track marker.id) {
+          @let place = marker.places[0];
+          @let count = marker.places.length;
+          @let label = count > 1 ? count + ' địa điểm gần nhau' : place.name + ', ' + topics[place.topic].label;
+          <g
+            class="map-pin"
+            [class.active]="count === 1 && discovery()?.chosenPlace()?.id === place.id"
+            [class.place-cluster]="count > 1"
+            [attr.data-place-count]="count"
+            [style.--topic]="count > 1 ? '#405c51' : topics[place.topic].color"
+            [attr.transform]="pinTransform(marker.position)"
+            [attr.aria-label]="label"
+            [attr.aria-describedby]="count === 1 && placePreview()?.place?.id === place.id ? 'map-place-preview' : null"
+            tabindex="0"
+            role="button"
+            (pointerenter)="count === 1 && previewPlaceOnPointer(place, $event)"
+            (pointerleave)="leavePlacePreview()"
+            (focus)="count === 1 && previewPlaceOnFocus(place, $event)"
+            (blur)="hidePreview()"
+            (click)="selectPin(marker, $event)"
+            (keydown)="onPinKeydown(marker, $event)"
+          >
+            <circle class="pin-target" r="22" />
+            <circle class="pin-disc" r="15" />
+            @if (count > 1) {
+              <title>{{ label }}</title>
+              <text class="pin-badge" text-anchor="middle" y="5" aria-hidden="true">{{ count }}</text>
+            } @else {
+              <g class="pin-icon" aria-hidden="true">
+                @switch (place.topic) {
+                  @case ('nature') { <path d="M-7 5 0-7l7 12zM0 5v4" /> }
+                  @case ('history') { <circle r="7" /><path d="M0-4v4l3 2" /> }
+                  @case ('culture') { <path d="m-8-3 8-5 8 5zM-5-3v8M0-3v8m5-8v8M-8 6H8" /> }
+                  @case ('recreation') { <path d="M-8 4q4-5 8 0t8 0M-8 8q4-5 8 0t8 0M0 0v-7m0 0 5 3-5 2" /> }
+                }
+              </g>
+            }
+          </g>
+        }
+        @for (marker of routeMarkers(); track marker.index) {
+          @if (marker.point.id !== deviceOrigin || !deviceStartsRoute()) {
+            <g class="route-pin" [attr.transform]="pinTransform(marker.position)" role="img"
+              [attr.aria-label]="'Điểm ' + pointLetter(marker.index) + ', ' + marker.point.name">
+              <circle class="pin-disc" r="15" />
+              <text class="pin-badge" text-anchor="middle" y="5" aria-hidden="true">{{ pointLetter(marker.index) }}</text>
+            </g>
+          }
+        }
+        @if (devicePin(); as position) {
+          <g class="device-pin" [class.route-pin]="deviceStartsRoute()" [attr.transform]="pinTransform(position)" role="img"
+            [attr.aria-label]="deviceStartsRoute() ? 'Điểm A, vị trí hiện tại của em' : 'Vị trí hiện tại của em'">
+            <path d="M-7-10H7L0 1Z" fill="#5a4495" />
+            <circle cy="-19" r="17" fill="#fff4c7" stroke="#5a4495" stroke-width="2.5" />
+            <image [attr.href]="miloImage" x="-14" y="-33" width="28" height="27" />
+            @if (deviceStartsRoute()) {
+              <circle cx="15" cy="-30" r="9" fill="#493c88" stroke="#fff" stroke-width="1.5" />
+              <text x="15" y="-25" class="pin-badge" text-anchor="middle" aria-hidden="true">A</text>
+            }
+          </g>
+        }
+      </svg>
 
-        <div class="zoom-tools" role="group" aria-label="Điều chỉnh bản đồ">
-          <button
-            type="button"
-            aria-label="Phóng to"
-            title="Phóng to"
-            [disabled]="zoom() >= 8"
-            (click)="zoomIn()"
-          >
-            +
-          </button>
-          <button
-            type="button"
-            aria-label="Thu nhỏ"
-            title="Thu nhỏ"
-            [disabled]="zoom() <= 1"
-            (click)="zoomOut()"
-          >
-            −
-          </button>
-          <button
-            type="button"
-            class="reset"
-            aria-label="Xem toàn bản đồ"
-            title="Xem toàn bản đồ"
-            (click)="resetView()"
-          >
-            ⌖
-          </button>
-        </div>
-
-        <div class="map-attribution">
-          <span>Ranh giới tham khảo</span>
-          <a [href]="map()?.sourceUrl" target="_blank" rel="noopener noreferrer">Nguồn dữ liệu</a>
-        </div>
+      @if (hoverPreview(); as preview) {
+        <app-area-preview
+          [region]="preview.region"
+          [color]="color(preview.region)"
+          [style.left.px]="preview.x"
+          [style.top.px]="preview.y"
+          [style.width.px]="preview.width"
+          [style.height.px]="preview.height"
+        />
+      }
+      @if (placePreview(); as preview) {
+        <app-place-preview [place]="preview.place" [style.left.px]="preview.x" [style.top.px]="preview.y"
+          [style.width.px]="preview.width" [style.max-height.px]="preview.height"
+          [class.compact]="preview.height < 235" [style.--place-photo-height]="preview.photoHeight + 'px'"
+          (pointerenter)="keepPlacePreview()" (pointerleave)="leavePlacePreview()" />
+      }
+      @if (selectedRegion(); as region) {
+        <app-region-dialog [region]="region" (closed)="closeSelection()" />
+      }
+      <div class="map-attribution">
+        <span>Ranh giới và ghim tham khảo</span>
+        <a [href]="map()?.sourceUrl" target="_blank" rel="noopener noreferrer">Nguồn ranh giới ↗</a>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
       </div>
-    </div>
-  }
+    }
+  </div>
 </section>

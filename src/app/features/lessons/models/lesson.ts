@@ -8,6 +8,7 @@ export interface QuizQuestion {
 }
 
 export interface Lesson {
+  source?: { id: string; bookId: string; locator: string };
   regionIds?: string[];
   id: string;
   category: LessonCategory;

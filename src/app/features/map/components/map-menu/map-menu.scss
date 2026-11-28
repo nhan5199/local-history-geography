@@ -88,17 +88,10 @@ svg {
   transition-delay: 40ms;
 }
 .menu-brand {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-}
-.menu-brand span {
-  display: block;
-  margin-top: 2px;
-  color: #9698a4;
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0;
+  line-height: 1.25;
+  white-space: normal;
 }
 .menu-items {
   display: grid;

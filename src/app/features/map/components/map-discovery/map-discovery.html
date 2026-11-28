@@ -1,0 +1,75 @@
+<div class="tool-tabs" role="group" aria-label="Công cụ khám phá">
+  <button type="button" [attr.aria-pressed]="mode() === 'places'" (click)="setMode('places')">Địa điểm</button>
+  <button type="button" [attr.aria-pressed]="mode() === 'directions'" (click)="setMode('directions')">Đường đi</button>
+</div>
+
+@if (mode() === 'places') {
+  <div class="topic-filters" role="group" aria-label="Lọc địa điểm">
+    <button type="button" [attr.aria-pressed]="filter() === 'all'" (click)="setFilter('all')">Tất cả</button>
+    @for (topic of filters; track topic) {
+      <button type="button" [attr.aria-pressed]="filter() === topic" (click)="setFilter(topic)">
+        <span class="topic-dot" [style.--topic]="topics[topic].color" aria-hidden="true"></span>
+        {{ topics[topic].label }}
+      </button>
+    }
+    <button type="button" [attr.aria-pressed]="filter() === 'saved'" (click)="setFilter('saved')">Đã lưu</button>
+  </div>
+}
+
+@if (nearby()) {
+  <div class="detail-header nearby-header">
+    <h2 id="nearby-title" tabindex="-1">{{ listedPlaces().length }} địa điểm gần nhau</h2>
+    <button type="button" class="text-button" (click)="closeNearby()">Đóng</button>
+  </div>
+}
+
+@if (mode() === 'places' && chosenPlace(); as place) {
+  <article class="place-detail" [style.--topic]="topics[place.topic].color" aria-labelledby="place-title">
+    <div class="detail-header">
+      <span class="topic-label"><span class="topic-dot" aria-hidden="true"></span>{{ topics[place.topic].label }}</span>
+      <button type="button" class="text-button" (click)="closePlace()">Đóng</button>
+    </div>
+    <h2 id="place-title" tabindex="-1">{{ place.name }}</h2>
+    <app-place-photo [place]="place" [showCredit]="true" />
+    <p>{{ place.description }}</p>
+    @if (placeDistance(); as distance) {
+      <p class="place-distance">Cách em {{ distance }} · đường chim bay</p>
+    }
+    <div class="place-actions">
+      <button type="button" class="directions-link" (click)="openDirections(place)">Đường đi</button>
+      <button type="button" class="save-place" [attr.aria-pressed]="savedPlaces().has(place.id)" (click)="toggleSaved(place)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+        {{ savedPlaces().has(place.id) ? 'Đã lưu' : 'Lưu địa điểm' }}
+      </button>
+    </div>
+    @if (temporarySave()) { <p role="status">Có thể xem địa điểm đã lưu trong phiên này.</p> }
+    <div class="place-links">
+      <a [routerLink]="['/regions', place.regionId]">Khám phá vùng đất</a>
+      <a [href]="googleMapsUrl(place)" target="_blank" rel="noopener noreferrer" aria-label="Mở địa điểm trên Google Maps (tab mới)">Google Maps ↗</a>
+    </div>
+    <a class="source-link" [href]="place.source.url" target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="'Nguồn ' + place.source.name + ' (tab mới)'">Nguồn · {{ place.source.name }} ↗</a>
+  </article>
+}
+
+@if (mode() === 'places' || nearby()) {
+  <ul class="discovery-list">
+    @for (place of listedPlaces(); track place.id) {
+      <li>
+        <button #placeButton type="button" class="place-row" [class.current]="place.id === chosenPlace()?.id"
+          [style.--topic]="topics[place.topic].color" (click)="selectMarker(place, placeButton)"
+          (pointerenter)="hoverPlace.emit({ place, pointer: $event })" (pointerleave)="leavePlace.emit()">
+          <span class="place-dot" aria-hidden="true"></span>
+          <span><strong>{{ place.name }}</strong><small>{{ topics[place.topic].label }}</small></span>
+          <span class="forward-arrow" aria-hidden="true">{{ mode() === 'places' ? '→' : '+' }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="empty-places">Chọn một địa điểm rồi bấm Lưu địa điểm để mở lại ở đây.</li>
+    }
+  </ul>
+}
+
+@if (mode() === 'directions') {
+  <app-map-directions (viewMap)="viewMap.emit()" (resetView)="frame.emit([])" />
+}

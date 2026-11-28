@@ -184,7 +184,7 @@
 @if (isCatalog) {
   <header class="lesson-heading page-banner" appReveal aria-labelledby="lessons-heading">
     <h1 id="lessons-heading" class="catalog-heading">Cùng khám phá bài học <span>✿</span></h1>
-    <span class="sample-pill">✦ 4 bài học mẫu</span>
+    <span class="sample-pill">✦ {{ curriculumCount }} bài từ tài liệu · 4 bài mẫu</span>
   </header>
 }
 
@@ -196,7 +196,7 @@
           <h2 id="lessons-heading">Hôm nay mình học gì? <span>✿</span></h2>
           <a routerLink="/lessons">Xem tất cả bài học →</a>
         </div>
-        <span class="sample-pill">✦ 4 bài học mẫu</span>
+        <span class="sample-pill">✦ {{ curriculumCount }} bài từ tài liệu · 4 bài mẫu</span>
       </div>
     }
     <div class="lesson-discovery" role="search" aria-label="Tìm và lọc bài học">

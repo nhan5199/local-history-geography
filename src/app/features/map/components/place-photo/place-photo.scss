@@ -1,0 +1,11 @@
+:host { display: block; }
+:host(:empty) { display: none; }
+figure { margin: var(--place-photo-margin-top, 0) 0 0; }
+.place-photo {
+  display: block; width: 100%; height: var(--place-photo-height, 8rem);
+  border-radius: var(--place-photo-radius, .65rem);
+  object-fit: cover; background: #dce9df;
+}
+.place-photo.portrait { object-fit: contain; }
+figcaption { padding-top: .2rem; color: var(--ui-muted); font-size: .72rem; }
+figcaption a { color: var(--storybook-ink); text-underline-offset: .15em; }

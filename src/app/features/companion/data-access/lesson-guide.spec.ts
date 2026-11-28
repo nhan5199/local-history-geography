@@ -43,9 +43,9 @@ describe('Milo content retrieval', () => {
   });
   it('uses updated public metadata without querying or keeping deleted entries', async () => {
     const catalog = TestBed.inject(PublicCatalogContext);
-    catalog.replace('books', [{ id: 'rung', title: 'Rừng xanh quanh em', description: 'Sách ảnh về cây xanh.' }]);
-    expect((await guide.answer('Rừng xanh quanh em')).sources[0].url).toBe('/books/rung');
+    catalog.replace('books', [{ id: 'tem', title: 'Bộ sưu tập tem bưu chính', description: 'Sách ảnh về tem bưu chính.' }]);
+    expect((await guide.answer('Bộ sưu tập tem bưu chính')).sources[0].url).toBe('/books/tem');
     catalog.replace('books', []);
-    expect((await guide.answer('Rừng xanh quanh em')).sources).toEqual([]);
+    expect((await guide.answer('Bộ sưu tập tem bưu chính')).sources).toEqual([]);
   });
 });

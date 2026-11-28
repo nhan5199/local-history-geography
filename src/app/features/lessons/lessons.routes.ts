@@ -1,21 +1,21 @@
 import type { Routes } from '@angular/router';
+import { SITE_NAME } from '../../shared/site-name';
 
 export const LESSON_ROUTES: Routes = [
   {
-    path: '',
-    pathMatch: 'full',
+    path: 'about',
     loadComponent: () => import('./pages/lesson-list/lesson-list').then(module => module.LessonList),
-    title: 'Đồng Nai ơi! · Cùng khám phá quê hương',
+    title: `Giới thiệu · ${SITE_NAME}`,
   },
   {
     path: 'lessons',
     loadComponent: () => import('./pages/lesson-list/lesson-list').then(module => module.LessonList),
     data: { catalog: true },
-    title: 'Bài học · Đồng Nai ơi!',
+    title: `Bài học · ${SITE_NAME}`,
   },
   {
     path: 'lessons/:id',
     loadComponent: () => import('./pages/lesson-detail/lesson-detail').then(module => module.LessonDetail),
-    title: 'Lesson · Our Place',
+    title: `Bài học · ${SITE_NAME}`,
   },
 ];

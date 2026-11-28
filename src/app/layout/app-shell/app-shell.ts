@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { ProjectCompanion } from '../../features/companion/components/project-companion/project-companion';
 import { ExplorerScene } from '../../features/lessons/components/explorer-scene/explorer-scene';
 import { routeScenery } from '../../shared/data-access/page-scenery';
+import { SITE_NAME } from '../../shared/site-name';
 
 @Component({
   selector: 'app-shell',
@@ -14,7 +15,9 @@ import { routeScenery } from '../../shared/data-access/page-scenery';
   host: { '[class.pointer-input]': 'pointerInput()' },
 })
 export class AppShell {
+  protected readonly siteName = SITE_NAME;
   readonly pointerInput = signal(false);
+  protected readonly mobileMenuOpen = signal(false);
   readonly navOverflow = signal(false);
   readonly canScrollBack = signal(false);
   readonly canScrollForward = signal(false);
@@ -67,12 +70,22 @@ export class AppShell {
     });
   }
 
-  @HostListener('document:pointerdown')
-  onPointerInput(): void { this.pointerInput.set(true); }
+  closeMobileMenu(restoreFocus = false): void {
+    if (!this.mobileMenuOpen()) return;
+    this.mobileMenuOpen.set(false);
+    if (restoreFocus) this.element.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
+  }
+
+  @HostListener('document:pointerdown', ['$event'])
+  onPointerInput(event: PointerEvent): void {
+    this.pointerInput.set(true);
+    if (event.target instanceof Element && !event.target.closest('.header-inner')) this.closeMobileMenu();
+  }
 
   @HostListener('document:keydown', ['$event'])
   onKeyboardInput(event: KeyboardEvent): void {
     if (event.key === 'Tab') this.pointerInput.set(false);
+    if (event.key === 'Escape') this.closeMobileMenu(true);
   }
 
   private readonly router = inject(Router);
@@ -82,8 +95,8 @@ export class AppShell {
   ), { initialValue: this.router.url });
   readonly mainContentLink = computed(() => `${this.currentUrl().split('#')[0]}#main-content`);
   private readonly currentPath = computed(() => this.currentUrl().split(/[?#]/)[0]);
-  readonly isMap = computed(() => this.currentPath() === '/map');
-  readonly isHome = computed(() => this.currentPath() === '/');
+  readonly isMap = computed(() => this.currentPath() === '/');
+  readonly isIntroduction = computed(() => this.currentPath() === '/about');
   readonly scenery = computed(() => routeScenery(this.currentUrl()));
   // The lesson helper must not cover page corners or immersive viewer controls.
   readonly showCompanion = computed(() => !/^\/(panorama|games|teacher|questions|books\/[^/?#]+)(?:[/?#]|$)/.test(this.currentUrl()));

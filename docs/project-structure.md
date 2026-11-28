@@ -98,7 +98,7 @@ subscriptions, file uploads/downloads, and an account-free local emulator setup.
 | `features/lessons/data` | Bundled sample lessons |
 | `features/lessons/data-access` | Lesson-specific database queries |
 | `features/companion` | Floating character, lesson passage retrieval, and browser read-aloud |
-| `features/map` | Interactive Đồng Nai SVG map, search, zoom, and region previews at `/map` |
+| `features/map` | Đồng Nai map at `/`, with region and landmark previews, a location marker and route planning |
 | `features/games/pages`, `features/questions/pages` | Game/test catalogs, players, teacher imports, and question-bank pages |
 | `features/books/pages`, `features/panorama/pages` | PDF library/reader and spherical 360° viewer |
 | Feature `data`, `utils`, `types`, `config` folders | Sample data, pure helpers, third-party declarations, and feature configuration |
@@ -118,10 +118,10 @@ attribute selector preserves native links/buttons and applies common card styles
 without adding a wrapper or increasing the initial global stylesheet. Page
 styles own their specific content and layout.
 
-Root routing lazy-loads the lessons feature. Feature routing lazy-loads its pages.
-The existing URLs stay `/` for the library and `/lessons/:id` for a lesson.
-The `/map` route separately lazy-loads the Đồng Nai map; geometry is fetched from
-`public/maps/dong-nai.json`. See [map data and interaction notes](dong-nai-map.md).
+Root routing lazy-loads the Đồng Nai map at `/` and redirects `/map` there.
+The lessons feature owns `/about`, `/lessons` and `/lessons/:id`. The map and
+region-aware pages share boundary data loaded from `public/maps/dong-nai.json`.
+[Map data and interaction notes](dong-nai-map.md).
 
 ## Adding code
 

@@ -31,7 +31,7 @@ export class ProjectCompanion implements OnDestroy {
   readonly messages = signal<GuideMessage[]>([this.welcome()]);
   readonly prompts = computed(() => this.currentUrl().startsWith('/lessons/')
     ? ['Bài này nói gì?', 'Cho em ví dụ', 'Nước mưa chảy đi đâu?']
-    : this.currentUrl().startsWith('/map') ? ['Mở bản đồ', 'Chú giải bản đồ là gì?', 'Mở góc 360°']
+    : this.currentUrl().split(/[?#]/)[0] === '/' ? ['Tìm địa điểm thế nào?', 'Tìm đường đi thế nào?', 'Mở góc 360°']
     : ['Chú giải bản đồ là gì?', 'Nước mưa chảy đi đâu?', 'Mở trò chơi']);
   readonly suggestions = computed(() => this.messages().at(-1)?.suggestions ?? this.prompts());
   private readonly questionInput = viewChild<ElementRef<HTMLInputElement>>('questionInput');

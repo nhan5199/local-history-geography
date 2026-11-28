@@ -4,7 +4,7 @@
 .reader-crumbs a, .reader-links a { color: #4b7566; font-weight: 800; text-decoration: none; }
 .reader-crumbs a:hover, .reader-links a:hover { text-decoration: underline; }
 .reader-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.3rem; }
-.reader-heading h1, .reader-message h1, .reader-message h2 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.05em; }
+.reader-heading h1, .reader-message h1, .reader-message h2 { font-family: var(--ui-font); letter-spacing: -.05em; }
 .reader-heading h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.08; margin: .5rem 0; }
 .reader-heading p { max-width: 52rem; color: #657b6c; font-size: .94rem; line-height: 1.5; margin: 0; }
 .reader-eyebrow { color: #b9704e; font-size: .7rem; font-weight: 900; letter-spacing: .16em; }
@@ -19,7 +19,7 @@
 .reader-stage-status { position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 90%; margin: 0; padding: .8rem 1.1rem; border-radius: .5rem; background: #fffefa; color: #416b54; font-size: .85rem; font-weight: 800; box-shadow: 0 4px 18px #305b4420; }
 .book-mount { width: 100%; min-height: 620px; }
 .book-paper { position: relative; display: grid; place-items: center; overflow: hidden; background: #fffefa; box-shadow: inset 0 0 0 1px #e5e5dc; }
-.book-paper-placeholder { color: #a3aaa1; font-family: Georgia, 'Times New Roman', serif; font-size: .9rem; }
+.book-paper-placeholder { color: #a3aaa1; font-family: var(--ui-font); font-size: .9rem; }
 .book-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fffefa; }
 .reader-controls { display: flex; align-items: center; justify-content: center; gap: clamp(.4rem, 2vw, 1.5rem); padding: .9rem; margin: .2rem auto 0; }
 .reader-controls button, .reader-message button { border: 0; border-radius: .4rem; background: #285b4d; color: white; font-size: .82rem; font-weight: 800; padding: .65rem .9rem; }

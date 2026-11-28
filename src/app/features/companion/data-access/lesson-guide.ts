@@ -29,11 +29,11 @@ export class LessonGuide {
     if (/\b(ai xay|ai lap|thanh lap|nam nao|bao nhieu dan|dien tich|who built|who founded|what year|when was|population)\b/.test(query)) {
       return say('Milo chưa có nguồn trên trang để xác nhận tên, số liệu hoặc mốc thời gian đó. Em có thể hỏi giáo viên hoặc xem tài liệu đã được kiểm chứng.');
     }
-    const { SAMPLE_LESSONS } = await import('../../lessons/data/sample-lessons');
-    const lessons: GuidePassage[] = SAMPLE_LESSONS.flatMap(lesson => lesson.sections.map((section, index) => ({
+    const { LESSONS } = await import('../../lessons/data/lesson-catalog');
+    const lessons: GuidePassage[] = LESSONS.flatMap(lesson => lesson.sections.map((section, index) => ({
       key: `${lesson.id}:${index}`, title: lesson.title, url: `/lessons/${lesson.id}#section-${index}`,
       text: section.bodyVi ?? section.body, example: section.tryItVi ?? section.tryIt,
-      keywords: `${lesson.title} ${lesson.category} ${section.heading} ${section.body}`, sample: true,
+      keywords: `${lesson.title} ${lesson.category} ${section.heading} ${section.body}`, sample: !lesson.source,
     })));
     const catalogs: GuidePassage[] = this.catalog.entries().map(entry => ({
       key: `catalog:${entry.kind}:${entry.id}`, title: entry.title, text: entry.description || 'Chọn thẻ này trong thư viện để khám phá.',

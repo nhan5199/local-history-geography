@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import type { MapRegion } from '../models/map-region';
 
 export interface MapData {
@@ -29,7 +29,9 @@ export function isMapData(value: unknown): value is MapData {
 
 @Injectable({ providedIn: 'root' })
 export class RegionCatalog {
-  readonly regions = signal<MapRegion[]>([]);
+  private readonly data = signal<MapData | null>(null);
+  readonly map = this.data.asReadonly();
+  readonly regions = computed(() => this.map()?.regions ?? []);
   readonly state = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
   private pending?: Promise<void>;
 
@@ -42,7 +44,7 @@ export class RegionCatalog {
         if (!response.ok) throw new Error('Map unavailable');
         const data: unknown = await response.json();
         if (!isMapData(data)) throw new Error('Invalid map');
-        this.regions.set(data.regions);
+        this.data.set(data);
         this.state.set('ready');
       } catch {
         this.state.set('error');
