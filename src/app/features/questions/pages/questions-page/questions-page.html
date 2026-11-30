@@ -25,9 +25,7 @@
         <article class="question-card" [attr.aria-labelledby]="'question-' + index">
           <div class="question-top"><span class="number">{{ index + 1 }}</span><span class="type">{{ labels[question.type] }}</span></div>
           <h3 [id]="'question-' + index">{{ question.prompt }}</h3>
-          @if (question.chapter || question.topic) { <p class="hint">{{ question.chapter }} · {{ question.topic }}</p> }
           @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
-          @if (question.source) { <p class="hint">Nguồn: {{ question.source }}</p> }
           @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
             <p class="hint">{{ question.type === 'multiple' ? 'Em có thể chọn nhiều đáp án.' : 'Chọn một đáp án.' }}</p>
             <div class="options" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" [attr.aria-labelledby]="'question-' + index">
