@@ -48,6 +48,13 @@
   </footer>
 </div>
 
+@if (showScrollTop()) {
+  <button type="button" class="scroll-top" (click)="scrollToTop()" aria-label="Lên đầu trang">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 12 6-6 6 6M12 6v14" /></svg>
+    <span>Lên đầu trang</span>
+  </button>
+}
+
 @defer (on idle) {
   @if (showCompanion()) {
     <app-project-companion />

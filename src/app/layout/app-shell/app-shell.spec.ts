@@ -33,6 +33,43 @@ describe('section and route scenery', () => {
 
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
+  it('offers a top button after scrolling, restores top navigation focus and hides again at the top', async () => {
+    vi.stubGlobal('scrollY', 0);
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(AppShell);
+    await TestBed.inject(Router).navigateByUrl('/lessons');
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.scroll-top')).toBeNull();
+    vi.stubGlobal('scrollY', 650); window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    const button = page.querySelector<HTMLButtonElement>('.scroll-top')!;
+    expect(button.getAttribute('aria-label')).toBe('Lên đầu trang');
+    button.click();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(document.activeElement).toBe(page.querySelector('.brand'));
+    vi.stubGlobal('scrollY', 0); window.dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
+    expect(page.querySelector('.scroll-top')).toBeNull();
+    fixture.destroy();
+    vi.stubGlobal('scrollY', 650); window.dispatchEvent(new Event('scroll'));
+    expect(fixture.componentInstance.scrolledDown()).toBe(false);
+  });
+
+  it('uses immediate scrolling for reduced motion and avoids covering immersive viewer controls', async () => {
+    vi.stubGlobal('scrollY', 650);
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(AppShell);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/lessons'); await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.scroll-top')!.click();
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+    await router.navigateByUrl('/panorama'); await fixture.whenStable();
+    expect(page.querySelector('.scroll-top')).toBeNull();
+  });
+
   it('keeps the introduction landscape bounded and changes scenery across catalogs', async () => {
     const fixture = TestBed.createComponent(AppShell);
     await TestBed.inject(Router).navigateByUrl('/about');

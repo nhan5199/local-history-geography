@@ -21,6 +21,7 @@ export class AppShell {
   readonly navOverflow = signal(false);
   readonly canScrollBack = signal(false);
   readonly canScrollForward = signal(false);
+  readonly scrolledDown = signal(false);
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   constructor() {
@@ -36,7 +37,13 @@ export class AppShell {
       const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
       observer?.observe(header);
       observer?.observe(nav);
-      destroyRef.onDestroy(() => observer?.disconnect());
+      const updateScroll = () => this.scrolledDown.set(window.scrollY > 400);
+      updateScroll();
+      window.addEventListener('scroll', updateScroll, { passive: true });
+      destroyRef.onDestroy(() => {
+        observer?.disconnect();
+        window.removeEventListener('scroll', updateScroll);
+      });
     });
     afterRenderEffect(() => {
       this.currentPath();
@@ -70,6 +77,12 @@ export class AppShell {
     });
   }
 
+  scrollToTop(): void {
+    this.element.querySelector<HTMLAnchorElement>('.brand')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0,
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
   closeMobileMenu(restoreFocus = false): void {
     if (!this.mobileMenuOpen()) return;
     this.mobileMenuOpen.set(false);
@@ -97,6 +110,8 @@ export class AppShell {
   private readonly currentPath = computed(() => this.currentUrl().split(/[?#]/)[0]);
   readonly isMap = computed(() => this.currentPath() === '/');
   readonly isIntroduction = computed(() => this.currentPath() === '/about');
+  readonly showScrollTop = computed(() => this.scrolledDown() && !this.isMap() &&
+    !/^\/(panorama|books\/[^/?#]+)(?:[/?#]|$)/.test(this.currentPath()));
   readonly scenery = computed(() => routeScenery(this.currentUrl()));
   // The lesson helper must not cover page corners or immersive viewer controls.
   readonly showCompanion = computed(() => !/^\/(panorama|games|teacher|questions|books\/[^/?#]+)(?:[/?#]|$)/.test(this.currentUrl()));
