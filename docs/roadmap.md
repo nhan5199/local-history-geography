@@ -8,10 +8,21 @@ Keep student-facing copy in friendly Vietnamese and preserve the working map.
 
 ## How to track work
 
+- [x] **UI-TOP-17 — Return to page top.** Show a keyboard-accessible top button
+  on long pages, away from Milo and immersive viewer controls. Respect reduced
+  motion and clean up scroll listeners. Verified on production Chrome with
+  pointer/Enter, restored focus, reduced motion and a 390 px viewport.
+
+- [x] **TEST-SORT-16 — Student test ordering.** Add Vietnamese/numeric title
+  ordering A–Z/Z–A and creation time newest/oldest. Retain ordering and visible
+  subject/curriculum selections when returning from a test. Regression tests
+  and production Chrome checks pass for all four modes and restored filters.
+
 - [x] **TEST-GEO10-15 — Geography 10 question sets.** Extract the supplied Word
   outline into sets by lesson, chapter and original semester exam. Add curriculum
   filters and essay responses with side-by-side reference answers for self comparison,
-  excluded from automatic grading. Verified locally; [acceptance and evidence](geography10-question-sets.md).
+  excluded from automatic grading. All 64 sets and 420 bank questions published;
+  verified locally and on production. [Acceptance and evidence](geography10-question-sets.md).
 
 - Read the relevant section before starting a related task. Keep task IDs stable.
 - `[ ]` means acceptance is still pending, including partially implemented work.
@@ -376,6 +387,7 @@ deployment. Update related feature documentation when its described behavior cha
 
 | Date | Task IDs | Work and evidence | State |
 | --- | --- | --- | --- |
+| 2026-11-30 | TEST-GEO10-15; TEST-SORT-16; UI-TOP-17 | Published all 64 Geography 10 sets and 420 private bank questions atomically, preserving the previous seven sets. Scoped question rules only; private bank and unbounded/101-item queries remain denied. Verified all published questions against source and idempotent retry. Added four sort modes and corrected visible filter restoration. Added accessible return-to-top with reduced motion. Final 206/206 Angular tests, 5/5 publisher tests, 91 emulator rule checks and production build passed. Final production artifact matches 84 file hashes and 10 SPA routes. Owner Chrome verified all ordering modes, 64 geography cards, filter restoration, opening focus, top-button pointer/Enter and reduced motion at 390 px without horizontal overflow. [Evidence](geography10-question-sets.md). | Production source 888afcc, deployment dpl_Ct64LE1utUYCAQ3gM81TsXJVewyJ on the existing custom domain. Verified for GitHub push with nhan5199; unrelated working changes remain separate. |
 | 2026-11-30 | TEST-GEO10-15; Git publication | Owner completed Git Credential Manager authentication for nhan5199. Set the GitHub credential username only in this repository. Pushed all four pending commits, including verified Geography 10 commit 40e8956, to origin/main; a fresh remote read matched full SHA 40e8956c0a0b53a118690a3503a0296b8589f1db. Application source is unchanged from the 202-test/build verification above. | GitHub push succeeded. Prior 403 blocker resolved for Git CLI. Firebase UI/rules/content deployment was not performed in this follow-up. |
 | 2026-11-30 | TEST-GEO10-15; student acceptance and Git release | Exercised all 64 shipped sets with real-data DOM checks for correct/wrong/unanswered answers, editable choices, full essay references and retry reset. Native owner Chrome with Firebase emulators completed Bài 40 (4/4, then mixed 1/4), semester exam 01 (16/16 plus two essays), and the largest 54-question chapter (blank 0/42 plus 12 unscored essays). Found and fixed suppressed scrolling when opening, submitting or retrying a long test; verified original scenario after removing preventScroll. Checked keyboard and 200% zoom/450 CSS px layout. Final 202/202 tests (27 files), production build and 91 emulator rule checks passed; existing warnings remain. Independent security/data review found no consequential issue. [Evidence](geography10-question-sets.md). | Verified locally for commit. Push blocked: Git CLI GoergeNguyen HTTP 403 and nhan5199 GitHub integration lacks Git object write access. No production writes or deployment. |
 | 2026-11-29 | TEST-GEO10-15 | Extracted all 420 source questions and answers into 64 reusable sets (40 lessons, 14 chapters/general, 10 semester exams); preserved tables and flagged 21 missing SGK dependencies. Added teacher source preview, essay self comparison, curriculum filters, Excel and Firebase validation, 100-slot bounded catalogs. Final 138/138 tests (26 files), production build, 91 emulator rule checks, real teacher import → bank/test persistence → student submission/reset on emulator, desktop/phone screenshots, keyboard and reduced motion passed. Independent app/rules review found and verified a fix for sparse essay answer indices. Existing bundle/style/CommonJS warnings remain. [Evidence](geography10-question-sets.md). | Local and tested; not committed or deployed; no production content writes. |

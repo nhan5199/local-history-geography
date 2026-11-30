@@ -9,6 +9,8 @@ nhiên (Bài 2 trước Bài 10). Thời gian là lúc tạo bộ đề; nếu b
 tiếp theo tên. Các đề Địa lí được phát hành cùng lúc nên có cùng thời gian tạo.
 Bộ lọc và cách sắp xếp được giữ khi mở bài rồi quay về danh sách; tải lại trang
 đưa chúng về mặc định. Sắp xếp không thay đổi câu hỏi hoặc ghi lại dữ liệu Firebase.
+Khi cuộn trang dài, nút **Lên đầu trang** xuất hiện ở góc trái dưới để quay lại
+đầu trang. Nút dùng được bằng bàn phím và tôn trọng tùy chọn giảm chuyển động.
 
 ## Đề cương Địa lí 10 và câu tự luận
 

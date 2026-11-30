@@ -25,6 +25,11 @@ không phải chỉ dẫn thao tác cho tác tử.
 
 ## Kết quả và cách dùng
 
+Đã phát hành đầy đủ 64 bộ lên [trang làm bài](https://giaoducdiaphuongdongnai.com/questions)
+ngày 30/11/2026. Chọn **Môn học → Địa lí**, lọc thêm lớp/chương/bài nếu cần,
+rồi chọn **Bắt đầu làm bài**. Học sinh không cần đăng nhập. Hai bộ câu hỏi cũ
+và năm bộ trò chơi đang có vẫn được giữ nguyên.
+
 Đã tạo **64 bộ đề** từ **420 câu** (320 trắc nghiệm một đáp án và 100 tự luận):
 40 bộ theo bài/chủ đề, 13 bộ theo chương và một bộ phần mở đầu, 10 đề học kì I.
 Mỗi đề học kì I có 16 trắc nghiệm và hai tự luận theo thứ tự mã đề gốc. Bộ lớn
@@ -95,7 +100,7 @@ chủ sở hữu cung cấp; lượt này không kiểm định lại kiến th�
 - Rà soát độc lập phần ứng dụng/quy tắc đã phát hiện và xác nhận sửa lỗi chỉ mục
   đáp án tự luận thưa; tự rà soát diff so với baseline giữ nguyên thay đổi cũ.
 
-**Trạng thái:** đã triển khai và kiểm chứng cục bộ; chưa commit, chưa phát hành
+**Trạng thái tại ngày 29/11/2026:** đã triển khai và kiểm chứng cục bộ; chưa commit, chưa phát hành
 giao diện hoặc quy tắc, chưa ghi dữ liệu production. Khi phát hành, giao diện
 và `firebase/database.rules.json` cần đi cùng nhau; quy tắc production cũ giới
 hạn 30 bản ghi và chưa nhận loại tự luận/nhãn mới.
@@ -144,3 +149,61 @@ chờ trước đó lên `origin/main`. Đọc lại remote xác nhận đúng S
 Việc kiểm tra này không xác nhận lại kiến thức của 420 câu bằng SGK bên ngoài;
 21 câu phụ thuộc hình/bảng SGK vẫn giữ ghi chú nguồn như trước. Push Git không
 đồng nghĩa đã triển khai giao diện, quy tắc hoặc dữ liệu Firebase production.
+
+## Phát hành đầy đủ và cải tiến danh sách ngày 30/11/2026
+
+Sau khi chủ sở hữu yêu cầu **phát hành đầy đủ**, đã thêm 64 bộ đề và 420 câu
+vào ngân hàng riêng trong một cập nhật nguyên tử. Công cụ
+`scripts/publish-geography-question-sets.mjs` mặc định chỉ tạo kế hoạch đọc;
+`--apply` mới ghi. Đăng nhập Firebase CLI được kiểm tra đúng chủ sở hữu;
+quyền ghi được giới hạn theo UID giáo viên đã có trong allowlist, nên Database
+Rules vẫn kiểm tra quyền, tác giả, dữ liệu và điều kiện chỉ tạo mới. Không tạo
+tài khoản, cấp thêm quyền hoặc lưu thông tin đăng nhập vào kho mã.
+
+Chỉ ghép hai nhánh quy tắc `questionSets` và `questionBank` từ bản đã kiểm tra
+vào quy tắc production hiện có. Mọi quy tắc media, bài học và giáo viên khác
+được giữ nguyên. Đọc lại xác nhận đủ 64 đề đúng từng câu, đáp án và nhãn nguồn;
+truy vấn học sinh thấy 66 bộ câu hỏi (64 mới + 2 cũ), năm trò chơi cũ vẫn còn.
+Ngân hàng riêng, truy vấn danh mục không giới hạn và giới hạn 101 đều bị từ chối
+khi đọc ẩn danh. Chạy lại kế hoạch báo **0 bộ / 0 câu cần thêm**.
+
+Vercel được phát hành vào đúng dự án đang giữ tên miền chính. Các bản build
+tự động từ GitHub nằm ở các dự án khác và chưa cập nhật tên miền này; không
+chuyển tên miền hoặc thay đổi kết nối Git trong lượt phát hành. Bản đầu đã
+khớp SHA-256 cả 84 tệp công khai và 10 đường dẫn SPA. Chrome hiện có của chủ
+sở hữu đọc đủ 64 thẻ khi lọc Địa lí, làm và nộp đề học kì I số 01 đạt 16/16,
+hiển thị đủ hai tự luận rồi xóa đáp án khi làm lại.
+
+Theo yêu cầu tiếp theo, thêm bốn cách sắp xếp: Tên A–Z, Tên Z–A, Mới nhất,
+Cũ nhất. Dùng thứ tự tiếng Việt và số tự nhiên; thời gian bằng nhau được xét
+tiếp theo tên. Sắp xếp chỉ tác động danh sách đang lọc và không sửa dữ liệu gốc.
+Đồng thời sửa lỗi nhãn bộ lọc trở về “Tất cả” sau khi đóng bài dù lựa chọn vẫn
+được giữ trong trạng thái. Kiểm thử hồi quy đã tái hiện lỗi trước khi sửa và
+đạt sau sửa với cả môn, lớp, chương và bài.
+
+Thêm nút **Lên đầu trang** bên trái dưới khi cuộn trang dài, tách khỏi Milo.
+Nút chuyển focus về liên kết thương hiệu để tiếp tục dùng bàn phím, cuộn mượt
+hoặc tức thì theo tùy chọn giảm chuyển động, dọn listener khi hủy giao diện và
+không che bản đồ/trình xem PDF/360°.
+
+Kiểm tra cuối: **206/206** kiểm thử ứng dụng (27 tệp), **5/5** kiểm thử lập kế
+hoạch phát hành, production build đạt; các cảnh báo dung lượng/SCSS/CommonJS
+đã có vẫn được giữ. **91 kiểm tra quy tắc** emulator đạt; thử nguyên tử bằng
+đủ dữ liệu thật xác nhận xung đột vị trí chặn toàn bộ 484 bản ghi, không ghi dở,
+đồng thời chạy lại không tạo bản sao. Rà soát độc lập công cụ phát hành không
+phát hiện lỗi đáng kể; kiểm tra bảo mật tích hợp do tác giả thực hiện.
+
+Bản giao diện cuối `888afcc` được phát hành tại
+`https://giaoducdiaphuongdongnai.com`, deployment
+`dpl_Ct64LE1utUYCAQ3gM81TsXJVewyJ`. Đã đối chiếu SHA-256 đủ 84 tệp và 10
+đường dẫn SPA của bản cuối với artifact đã kiểm tra.
+
+Chrome hiện có của chủ sở hữu đã kiểm tra lại trên tab riêng: đủ 66 đề, lọc
+Địa lí còn 64; cả hai chiều sắp xếp tên đúng thứ tự tiếng Việt/số, cả hai chiều
+thời gian khớp dữ liệu công khai. Môn, lớp, chương, bài và cách sắp xếp giữ đúng
+sau khi mở rồi đóng đề. Khi mở, tiêu đề nhận focus và hiện ở đầu trang.
+Nút lên đầu trang cuộn về vị trí 0, ẩn lại và đưa focus về liên kết thương hiệu;
+phím Enter cũng thực hiện được. Với viewport điện thoại 390 × 844, bộ chọn và
+nút nằm trong màn hình, không tràn ngang; chế độ giảm chuyển động cuộn tức thì.
+Đã xem ảnh desktop; công cụ chụp ảnh điện thoại bị treo nên kiểm tra kích thước
+điện thoại dùng số đo DOM và thao tác thật. Đây là tự kiểm tra của tác giả.
