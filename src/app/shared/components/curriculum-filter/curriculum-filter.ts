@@ -7,17 +7,17 @@ import { curriculumOptions, matchesCurriculum } from '../../../core/firebase/que
   template: `
     @if (grades().length || chapters().length || topics().length) {
       <div class="curriculum-filter" role="group" aria-label="Lọc lớp, chương và chủ đề">
-        <label>Lớp<select [disabled]="disabled()" [value]="grade()" (change)="changeGrade($any($event.target).value)">
-          <option value="">Tất cả lớp</option>
-          @for (item of grades(); track item) { <option [value]="item">{{ item }}</option> }
+        <label>Lớp<select [disabled]="disabled()" (change)="changeGrade($any($event.target).value)">
+          <option value="" [selected]="!grade()">Tất cả lớp</option>
+          @for (item of grades(); track item) { <option [value]="item" [selected]="item === grade()">{{ item }}</option> }
         </select></label>
-        <label>Chương<select [disabled]="disabled()" [value]="chapter()" (change)="changeChapter($any($event.target).value)">
-          <option value="">Tất cả chương</option>
-          @for (item of chapters(); track item) { <option [value]="item">{{ item }}</option> }
+        <label>Chương<select [disabled]="disabled()" (change)="changeChapter($any($event.target).value)">
+          <option value="" [selected]="!chapter()">Tất cả chương</option>
+          @for (item of chapters(); track item) { <option [value]="item" [selected]="item === chapter()">{{ item }}</option> }
         </select></label>
-        <label>Chủ đề / Bài<select [disabled]="disabled()" [value]="topic()" (change)="topic.set($any($event.target).value)">
-          <option value="">Tất cả chủ đề</option>
-          @for (item of topics(); track item) { <option [value]="item">{{ item }}</option> }
+        <label>Chủ đề / Bài<select [disabled]="disabled()" (change)="topic.set($any($event.target).value)">
+          <option value="" [selected]="!topic()">Tất cả chủ đề</option>
+          @for (item of topics(); track item) { <option [value]="item" [selected]="item === topic()">{{ item }}</option> }
         </select></label>
         @if (grade() || chapter() || topic()) { <button type="button" [disabled]="disabled()" (click)="reset()">Xóa lọc chương, chủ đề ×</button> }
       </div>

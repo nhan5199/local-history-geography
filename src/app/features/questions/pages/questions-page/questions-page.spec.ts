@@ -17,6 +17,54 @@ async function createPage(list: () => Promise<QuestionSet[]>) {
 }
 
 describe('QuestionsPage', () => {
+  it('sorts filtered tests by Vietnamese numeric title or creation time and retains the order after closing a test', async () => {
+    const question = { id: 'q', type: 'single' as const, prompt: 'A?', options: ['A', 'B'], answers: ['A'], explanation: '', subject: 'Địa lí' };
+    const set = (id: string, title: string, createdAt: number, subject = 'Địa lí'): QuestionSet =>
+      ({ id, title, createdAt, createdBy: 'teacher', mode: 'questions', questions: [{ ...question, subject }] });
+    const sets = [set('ten', 'Bài 10. Khí hậu', 10), set('two', 'Bài 2. Bản đồ', 30), set('one', 'Bài 1. Địa lí', 20), set('math', 'Toán', 40, 'Toán')];
+    const { fixture, page } = await createPage(() => Promise.resolve(sets));
+    const titles = () => [...page.querySelectorAll('.set-card .catalog-card-title')].map(item => item.textContent!.trim());
+    expect(titles()).toEqual(['Bài 1. Địa lí', 'Bài 2. Bản đồ', 'Bài 10. Khí hậu', 'Toán']);
+    const subject = page.querySelector<HTMLSelectElement>('app-subject-filter select')!;
+    subject.value = 'subject:địa lí'; subject.dispatchEvent(new Event('change')); await fixture.whenStable();
+    for (const [value, expected] of [
+      ['title-asc', ['Bài 1. Địa lí', 'Bài 2. Bản đồ', 'Bài 10. Khí hậu']],
+      ['title-desc', ['Bài 10. Khí hậu', 'Bài 2. Bản đồ', 'Bài 1. Địa lí']],
+      ['newest', ['Bài 2. Bản đồ', 'Bài 1. Địa lí', 'Bài 10. Khí hậu']],
+      ['oldest', ['Bài 10. Khí hậu', 'Bài 1. Địa lí', 'Bài 2. Bản đồ']],
+    ] as const) {
+      const select = page.querySelector<HTMLSelectElement>('#question-sort')!;
+      select.value = value; select.dispatchEvent(new Event('change')); await fixture.whenStable();
+      expect(titles()).toEqual(expected);
+    }
+    expect(sets.map(item => item.id)).toEqual(['ten', 'two', 'one', 'math']);
+    page.querySelector<HTMLButtonElement>('.set-card')!.click(); await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('.back')!.click(); await fixture.whenStable();
+    expect(page.querySelector<HTMLSelectElement>('#question-sort')!.value).toBe('oldest');
+    expect(titles()).toEqual(['Bài 10. Khí hậu', 'Bài 1. Địa lí', 'Bài 2. Bản đồ']);
+  });
+
+  it('keeps the displayed subject and curriculum selections when returning from a test', async () => {
+    const question = { id: 'q', type: 'single' as const, prompt: 'A?', options: ['A', 'B'], answers: ['A'], explanation: '', subject: 'Địa lí', grade: '10', chapter: 'Chương 1', topic: 'Bài 1' };
+    const set: QuestionSet = { id: 'geo', title: 'Địa lí', mode: 'questions', createdAt: 1, createdBy: 'teacher', questions: [question] };
+    const { fixture, page } = await createPage(() => Promise.resolve([set]));
+    const select = async (selector: string, value: string) => {
+      const input = page.querySelector<HTMLSelectElement>(selector)!;
+      input.value = value; input.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    await select('app-subject-filter select', 'subject:địa lí');
+    await select('app-curriculum-filter select:nth-of-type(1)', '10');
+    await select('app-curriculum-filter label:nth-of-type(2) select', 'Chương 1');
+    await select('app-curriculum-filter label:nth-of-type(3) select', 'Bài 1');
+    page.querySelector<HTMLButtonElement>('.set-card')!.click(); await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('.back')!.click(); await fixture.whenStable();
+    expect(page.querySelector<HTMLSelectElement>('app-subject-filter select')!.value).toBe('subject:địa lí');
+    expect([...page.querySelectorAll<HTMLSelectElement>('app-curriculum-filter select')].map(input => input.value))
+      .toEqual(['10', 'Chương 1', 'Bài 1']);
+    expect(page.querySelectorAll('.set-card')).toHaveLength(1);
+  });
+
   it('shows essay answers beside the submitted response, excludes them from scores, and resets both kinds of answer', async () => {
     const set: QuestionSet = { id: 'mixed-essay', title: 'Địa lí 10', mode: 'questions', createdAt: 1, createdBy: 'teacher', questions: [
       { id: 'mc', type: 'single', prompt: 'Chọn A', options: ['A', 'B'], answers: ['A'], explanation: '' },

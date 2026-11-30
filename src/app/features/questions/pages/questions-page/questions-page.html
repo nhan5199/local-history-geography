@@ -97,6 +97,15 @@
       <app-region-filter [filter]="regionFilter" />
       <app-subject-filter [questions]="subjectQuestions()" [value]="subject()" (valueChange)="changeSubject($event)" />
       <app-curriculum-filter [questions]="curriculumQuestions()" [(grade)]="grade" [(chapter)]="chapter" [(topic)]="topic" />
+      <div class="catalog-order">
+        <label for="question-sort">Sắp xếp</label>
+        <select id="question-sort" (change)="changeSort($any($event.target).value)">
+          <option value="title-asc" [selected]="sortOrder() === 'title-asc'">Tên A–Z</option>
+          <option value="title-desc" [selected]="sortOrder() === 'title-desc'">Tên Z–A</option>
+          <option value="newest" [selected]="sortOrder() === 'newest'">Mới nhất</option>
+          <option value="oldest" [selected]="sortOrder() === 'oldest'">Cũ nhất</option>
+        </select>
+      </div>
       @if (grade() || chapter() || topic()) { <p class="hint">Bộ lọc tìm đề có chứa lớp, chương và chủ đề đã chọn; khi mở vẫn giữ toàn bộ câu trong đề.</p> }
       @if (!loading() && !error() && (regionFilter.value() || subject() || grade() || chapter() || topic()) && !filteredSets().length) { <p class="status" role="status">Chưa có bài kiểm tra phù hợp với bộ lọc hiện tại. Em hãy thử môn học, chương, chủ đề khác hoặc xóa bộ lọc nhé.</p> }
       <div class="set-grid">

@@ -7,10 +7,10 @@ import { subjectOptions } from '../../../core/firebase/question-subjects';
   template: `
     <div class="subject-filter">
       <label>Môn học
-        <select [value]="value()" (change)="value.set($any($event.target).value)">
-          <option value="">Tất cả môn học</option>
+        <select (change)="value.set($any($event.target).value)">
+          <option value="" [selected]="!value()">Tất cả môn học</option>
           @for (subject of options(); track subject.value) {
-            <option [value]="subject.value">{{ subject.label }}</option>
+            <option [value]="subject.value" [selected]="subject.value === value()">{{ subject.label }}</option>
           }
         </select>
       </label>

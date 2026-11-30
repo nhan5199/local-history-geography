@@ -1,5 +1,15 @@
 # Bộ câu hỏi giáo viên
 
+## Tìm và sắp xếp bài kiểm tra
+
+Vào `/questions`, chọn môn **Địa lí** để xem 64 bộ đã phát hành. Có thể lọc thêm
+lớp, chương và bài/chủ đề. Mục **Sắp xếp** có bốn lựa chọn: **Tên A–Z**, **Tên
+Z–A**, **Mới nhất**, **Cũ nhất**. Tên được xếp theo tiếng Việt và thứ tự số tự
+nhiên (Bài 2 trước Bài 10). Thời gian là lúc tạo bộ đề; nếu bằng nhau thì xếp
+tiếp theo tên. Các đề Địa lí được phát hành cùng lúc nên có cùng thời gian tạo.
+Bộ lọc và cách sắp xếp được giữ khi mở bài rồi quay về danh sách; tải lại trang
+đưa chúng về mặc định. Sắp xếp không thay đổi câu hỏi hoặc ghi lại dữ liệu Firebase.
+
 ## Đề cương Địa lí 10 và câu tự luận
 
 Đã chuẩn bị 64 bộ từ tài liệu Word của chủ sở hữu: 40 bộ theo bài, 14 bộ theo

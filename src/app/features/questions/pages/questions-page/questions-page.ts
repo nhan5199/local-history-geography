@@ -24,10 +24,22 @@ export class QuestionsPage implements OnInit {
   readonly grade = signal('');
   readonly chapter = signal('');
   readonly topic = signal('');
+  readonly sortOrder = signal('title-asc');
+  private readonly titleComparer = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
   readonly subjectQuestions = computed(() => [...this.sets(), this.demo].flatMap(set => set.questions));
   readonly curriculumQuestions = computed(() => this.subjectQuestions().filter(question => !this.subject() || subjectValue(question) === this.subject()));
   readonly setSubjectLabel = setSubjectLabel;
-  readonly filteredSets = computed(() => this.sets().filter(set => this.matchesFilters(set) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly filteredSets = computed(() => this.sets()
+    .filter(set => this.matchesFilters(set) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`))
+    .sort((a, b) => {
+      const titleOrder = this.titleComparer.compare(a.title, b.title) || a.id.localeCompare(b.id);
+      switch (this.sortOrder()) {
+        case 'title-desc': return -titleOrder;
+        case 'newest': return b.createdAt - a.createdAt || titleOrder;
+        case 'oldest': return a.createdAt - b.createdAt || titleOrder;
+        default: return titleOrder;
+      }
+    }));
   readonly showDemo = computed(() => this.matchesFilters(this.demo) && this.regionFilter.matches(this.demo, this.demo.title));
   private readonly library = inject(QuestionLibraryService);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -54,6 +66,10 @@ export class QuestionsPage implements OnInit {
   changeSubject(value: string): void {
     this.subject.set(value);
     this.grade.set(''); this.chapter.set(''); this.topic.set('');
+  }
+
+  changeSort(value: string): void {
+    if (['title-asc', 'title-desc', 'newest', 'oldest'].includes(value)) this.sortOrder.set(value);
   }
 
   private matchesFilters(set: QuestionSet): boolean {
