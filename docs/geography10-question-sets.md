@@ -133,8 +133,14 @@ trên emulator đạt. Rà soát độc lập phần quyền truy cập, kiểm 
 đề không phát hiện lỗi đáng kể; không có rà soát độc lập giao diện. Không ghi
 Firebase production hoặc triển khai trong lượt này.
 
-GitHub hiện chặn push: Git CLI dùng `GoergeNguyen` bị HTTP 403; kết nối GitHub
+GitHub ban đầu chặn push: Git CLI dùng `GoergeNguyen` bị HTTP 403; kết nối GitHub
 đúng `nhan5199` cũng trả `Resource not accessible by integration` khi tạo Git
-blob. Có thể commit cục bộ; cần khôi phục quyền ghi trước khi push. Việc kiểm
-tra này không xác nhận lại kiến thức của 420 câu bằng SGK bên ngoài; 21 câu
-phụ thuộc hình/bảng SGK vẫn giữ ghi chú nguồn như trước.
+blob. Sau khi chủ sở hữu xác thực Git Credential Manager bằng tài khoản
+`nhan5199` ngày 30/11/2026, đã push commit bộ đề `40e8956` cùng ba commit đang
+chờ trước đó lên `origin/main`. Đọc lại remote xác nhận đúng SHA đầy đủ
+`40e8956c0a0b53a118690a3503a0296b8589f1db`. Repo này chọn riêng tài khoản
+`nhan5199`; không đổi tài khoản Git cho các repo khác.
+
+Việc kiểm tra này không xác nhận lại kiến thức của 420 câu bằng SGK bên ngoài;
+21 câu phụ thuộc hình/bảng SGK vẫn giữ ghi chú nguồn như trước. Push Git không
+đồng nghĩa đã triển khai giao diện, quy tắc hoặc dữ liệu Firebase production.
