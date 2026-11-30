@@ -19,6 +19,7 @@ chương/phần mở đầu và 10 đề học kì I, dùng chung 420 câu (320 
 100 tự luận). Giáo viên nạp danh sách tại `/teacher`, chọn bộ, xem trước rồi
 chủ động lưu ngân hàng hoặc tạo bài. Nhãn lớp, chương, chủ đề và nguồn đi cùng
 câu hỏi; ngân hàng và trang học sinh có bộ lọc tương ứng.
+Trong bài làm của học sinh, mỗi câu không hiển thị dòng chương/bài hoặc nguồn.
 
 Sau khi học sinh lưu bài, tự luận hiển thị câu trả lời cạnh đáp án để tự so
 sánh, xếp dọc trên điện thoại. Tự luận không chấm đúng/sai, không tính vào điểm
