@@ -8,6 +8,7 @@
     <section class="catalog-section page-panel page-panel--lilac" appReveal aria-labelledby="game-catalog-title">
       <h2 id="game-catalog-title" tabindex="-1">Vòng chơi của lớp mình</h2>
       <app-region-filter [filter]="regionFilter" />
+      <app-subject-filter [questions]="subjectQuestions()" [(value)]="subject" />
       @if (loading()) {
         <p class="catalog-message" role="status">Đang tải các vòng chơi…</p>
       } @else if (error()) {
@@ -18,7 +19,7 @@
       } @else if (sets().length === 0) {
         <p class="catalog-message">Thư viện chưa có vòng chơi nào. Hãy ghé lại sau nhé!</p>
       } @else {
-        @if (!filteredSets().length) { <p class="catalog-message" role="status">Chưa có trò chơi phù hợp với vùng đất này. Em hãy thử vùng khác hoặc xóa bộ lọc nhé.</p> }
+        @if (!filteredSets().length) { <p class="catalog-message" role="status">Chưa có trò chơi phù hợp với bộ lọc hiện tại. Em hãy thử môn học, vùng đất khác hoặc xóa bộ lọc nhé.</p> }
         <div class="catalog-grid">
           @for (set of filteredSets(); track set.id) {
             <button appCatalogCard class="game-card catalog-card" type="button" [disabled]="set.questions.length === 0" (click)="start(set)">
@@ -28,7 +29,7 @@
               <span class="catalog-card-content">
                 <span class="catalog-card-kicker">Vòng chơi của lớp</span>
                 <span class="catalog-card-title">{{ set.title }}</span>
-                <span class="catalog-card-meta">{{ set.questions.length }} câu hỏi · Cùng khám phá kiến thức</span>
+                <span class="catalog-card-meta">{{ set.questions.length }} câu hỏi · {{ setSubjectLabel(set) }}</span>
                 <span class="catalog-card-cta">{{ set.questions.length ? 'Bắt đầu chơi' : 'Chưa có câu hỏi' }} <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
               </span>
             </button>

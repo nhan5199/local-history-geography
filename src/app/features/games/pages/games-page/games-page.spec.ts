@@ -52,6 +52,28 @@ describe('GamesPage interactions', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows only games for the selected subject and restores the full catalog on reset', async () => {
+    // Catalog transitions schedule Angular rendering; a synchronous frame mock re-enters it.
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0));
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+    const { fixture, component, page } = await open(makeQuestion('single', ['A', 'B'], ['A']));
+    const maths = makeSet({ ...makeQuestion('single', ['1', '2'], ['2']), subject: 'Toán' });
+    component.sets.set([maths, { ...maths, id: 'language', title: 'Tiếng Việt', questions: [{ ...maths.questions[0], subject: 'Tiếng Việt' }] }]);
+    component.backToCatalog();
+    fixture.detectChanges();
+    const select = page.querySelector<HTMLSelectElement>('app-subject-filter select')!;
+    select.value = 'subject:toán';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.filteredSets().map(set => set.id)).toEqual(['test']);
+    expect(page.querySelector('.catalog-section .catalog-card-meta')?.textContent).toContain('Toán');
+    expect(component.filteredDemos()).toEqual([]);
+    page.querySelector<HTMLButtonElement>('app-subject-filter button')!.click();
+    fixture.detectChanges();
+    expect(component.filteredSets()).toHaveLength(2);
+    expect(component.filteredDemos().length).toBeGreaterThan(0);
+  });
+
   it('reorders on pointer release and supports focused keyboard movement', async () => {
     const { fixture, component, page } = await open(makeQuestion('order', ['Một', 'Hai', 'Ba'], ['Một', 'Hai', 'Ba']));
     const before = [...component.ordered()];

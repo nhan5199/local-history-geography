@@ -1,0 +1,9452 @@
+{
+  "schemaVersion": 1,
+  "sourceFilename": "De_cuong_Dia_li_10_KNTT_da_doi_chieu_SGK_va_Chuyen_de.docx",
+  "sourceSha256": "97af6033f63b3432d152bfa2f7f22e68dc8d16a451534d87ff575e18d3091454",
+  "extraction": "Python stdlib zipfile and ElementTree; original OOXML body order; no generated questions or inferred answers",
+  "counts": {
+    "questions": 420,
+    "single": 320,
+    "essay": 100,
+    "lessons": 40,
+    "chaptersIncludingGeneral": 14,
+    "sets": 64,
+    "topicSets": 40,
+    "chapterSets": 14,
+    "semesterSets": 10,
+    "sourceBodyTables": 196,
+    "sourceParagraphsIncludingTables": 2817,
+    "sourceQuestionParagraphs": 420,
+    "questionDataTables": 7,
+    "questionDataCells": 133,
+    "answerMappings": 420,
+    "questionsWithSourceDependencies": 21
+  },
+  "maximumLengths": {
+    "prompt": 495,
+    "explanation": 142,
+    "context": 297,
+    "chapter": 74,
+    "topic": 150,
+    "source": 121,
+    "option": 63,
+    "answer": 472
+  },
+  "lessons": [
+    {
+      "number": 1,
+      "topic": "Bài 1. Môn Địa lí với định hướng nghề nghiệp",
+      "chapter": "MỘT SỐ VẤN ĐỀ CHUNG",
+      "sgk": "SGK trang 5–6",
+      "questionIds": [
+        "geo10-b01-c01",
+        "geo10-b01-c02",
+        "geo10-b01-c03",
+        "geo10-b01-c04",
+        "geo10-b01-tn01",
+        "geo10-b01-tn02",
+        "geo10-b01-tn03",
+        "geo10-b01-tn04",
+        "geo10-b01-tn05",
+        "geo10-b01-tn06",
+        "geo10-b01-tn07",
+        "geo10-b01-tn08",
+        "geo10-b01-c05",
+        "geo10-b01-c06"
+      ],
+      "single": 12,
+      "essay": 2
+    },
+    {
+      "number": 2,
+      "topic": "Bài 2. Một số phương pháp biểu hiện các đối tượng địa lí trên bản đồ",
+      "chapter": "CHƯƠNG 1  ·  SỬ DỤNG BẢN ĐỒ",
+      "sgk": "SGK trang 7–11",
+      "questionIds": [
+        "geo10-b02-c01",
+        "geo10-b02-c02",
+        "geo10-b02-c03",
+        "geo10-b02-c04",
+        "geo10-b02-tn01",
+        "geo10-b02-tn02",
+        "geo10-b02-tn03",
+        "geo10-b02-tn04",
+        "geo10-b02-tn05",
+        "geo10-b02-tn06",
+        "geo10-b02-tn07",
+        "geo10-b02-tn08",
+        "geo10-b02-c05",
+        "geo10-b02-c06"
+      ],
+      "single": 12,
+      "essay": 2
+    },
+    {
+      "number": 3,
+      "topic": "Bài 3. Sử dụng bản đồ trong học tập và đời sống, một số ứng dụng của GPS và bản đồ số trong đời sống",
+      "chapter": "CHƯƠNG 1  ·  SỬ DỤNG BẢN ĐỒ",
+      "sgk": "SGK trang 12–14",
+      "questionIds": [
+        "geo10-b03-c01",
+        "geo10-b03-c02",
+        "geo10-b03-c03",
+        "geo10-b03-c04",
+        "geo10-b03-tn01",
+        "geo10-b03-tn02",
+        "geo10-b03-tn03",
+        "geo10-b03-tn04",
+        "geo10-b03-tn05",
+        "geo10-b03-tn06",
+        "geo10-b03-tn07",
+        "geo10-b03-tn08",
+        "geo10-b03-c05",
+        "geo10-b03-c06",
+        "geo10-b03-tl01"
+      ],
+      "single": 12,
+      "essay": 3
+    },
+    {
+      "number": 4,
+      "topic": "Bài 4. Sự hình thành Trái Đất, vỏ Trái Đất và vật liệu cấu tạo vỏ Trái Đất",
+      "chapter": "CHƯƠNG 2  ·  TRÁI ĐẤT",
+      "sgk": "SGK trang 15–16",
+      "questionIds": [
+        "geo10-b04-c01",
+        "geo10-b04-c02",
+        "geo10-b04-c03",
+        "geo10-b04-c04",
+        "geo10-b04-tn01",
+        "geo10-b04-tn02",
+        "geo10-b04-tn03",
+        "geo10-b04-tn04",
+        "geo10-b04-tn05",
+        "geo10-b04-tn06",
+        "geo10-b04-tn07",
+        "geo10-b04-tn08",
+        "geo10-b04-c05",
+        "geo10-b04-c06"
+      ],
+      "single": 12,
+      "essay": 2
+    },
+    {
+      "number": 5,
+      "topic": "Bài 5. Hệ quả địa lí các chuyển động của Trái Đất",
+      "chapter": "CHƯƠNG 2  ·  TRÁI ĐẤT",
+      "sgk": "SGK trang 17–20",
+      "questionIds": [
+        "geo10-b05-c01",
+        "geo10-b05-c02",
+        "geo10-b05-c03",
+        "geo10-b05-c04",
+        "geo10-b05-tn01",
+        "geo10-b05-tn02",
+        "geo10-b05-tn03",
+        "geo10-b05-tn04",
+        "geo10-b05-tn05",
+        "geo10-b05-tn06",
+        "geo10-b05-tn07",
+        "geo10-b05-tn08",
+        "geo10-b05-c05",
+        "geo10-b05-c06",
+        "geo10-b05-tl01",
+        "geo10-b05-tl02"
+      ],
+      "single": 12,
+      "essay": 4
+    },
+    {
+      "number": 6,
+      "topic": "Bài 6. Thạch quyển, thuyết kiến tạo mảng",
+      "chapter": "CHƯƠNG 3  ·  THẠCH QUYỂN",
+      "sgk": "SGK trang 21–23",
+      "questionIds": [
+        "geo10-b06-c01",
+        "geo10-b06-c02",
+        "geo10-b06-c03",
+        "geo10-b06-c04",
+        "geo10-b06-tn01",
+        "geo10-b06-tn02",
+        "geo10-b06-tn03",
+        "geo10-b06-tn04",
+        "geo10-b06-tn05",
+        "geo10-b06-tn06",
+        "geo10-b06-tn07",
+        "geo10-b06-c05",
+        "geo10-b06-c06"
+      ],
+      "single": 11,
+      "essay": 2
+    },
+    {
+      "number": 7,
+      "topic": "Bài 7. Nội lực và ngoại lực",
+      "chapter": "CHƯƠNG 3  ·  THẠCH QUYỂN",
+      "sgk": "SGK trang 24–26",
+      "questionIds": [
+        "geo10-b07-c01",
+        "geo10-b07-c02",
+        "geo10-b07-c03",
+        "geo10-b07-c04",
+        "geo10-b07-tn01",
+        "geo10-b07-tn02",
+        "geo10-b07-tn03",
+        "geo10-b07-tn04",
+        "geo10-b07-tn05",
+        "geo10-b07-tn06",
+        "geo10-b07-tn07",
+        "geo10-b07-c05",
+        "geo10-b07-c06",
+        "geo10-b07-tl01",
+        "geo10-b07-tl02"
+      ],
+      "single": 11,
+      "essay": 4
+    },
+    {
+      "number": 8,
+      "topic": "Bài 8. Thực hành – Sự phân bố các vành đai động đất, núi lửa",
+      "chapter": "CHƯƠNG 3  ·  THẠCH QUYỂN",
+      "sgk": "SGK trang 27",
+      "questionIds": [
+        "geo10-b08-c01",
+        "geo10-b08-c02",
+        "geo10-b08-c03",
+        "geo10-b08-c04",
+        "geo10-b08-tn01",
+        "geo10-b08-tn02",
+        "geo10-b08-tn03",
+        "geo10-b08-tn04",
+        "geo10-b08-tn05",
+        "geo10-b08-tn06",
+        "geo10-b08-c05",
+        "geo10-b08-c06",
+        "geo10-b08-tl01"
+      ],
+      "single": 10,
+      "essay": 3
+    },
+    {
+      "number": 9,
+      "topic": "Bài 9. Khí quyển, các yếu tố khí hậu",
+      "chapter": "CHƯƠNG 4  ·  KHÍ QUYỂN",
+      "sgk": "SGK trang 28–34",
+      "questionIds": [
+        "geo10-b09-c01",
+        "geo10-b09-c02",
+        "geo10-b09-c03",
+        "geo10-b09-c04",
+        "geo10-b09-tn01",
+        "geo10-b09-tn02",
+        "geo10-b09-tn03",
+        "geo10-b09-tn04",
+        "geo10-b09-tn05",
+        "geo10-b09-tn06",
+        "geo10-b09-tn07",
+        "geo10-b09-tn08",
+        "geo10-b09-tn09",
+        "geo10-b09-tn10",
+        "geo10-b09-tn11",
+        "geo10-b09-tn12",
+        "geo10-b09-tn13",
+        "geo10-b09-tn14",
+        "geo10-b09-tn15",
+        "geo10-b09-tn16",
+        "geo10-b09-tn17",
+        "geo10-b09-tn18",
+        "geo10-b09-tn19",
+        "geo10-b09-c05",
+        "geo10-b09-c06",
+        "geo10-b09-tl01",
+        "geo10-b09-tl02",
+        "geo10-b09-tl03"
+      ],
+      "single": 23,
+      "essay": 5
+    },
+    {
+      "number": 10,
+      "topic": "Bài 10. Thực hành – Đọc bản đồ các đới và các kiểu khí hậu trên Trái Đất, phân tích biểu đồ một số kiểu khí hậu",
+      "chapter": "CHƯƠNG 4  ·  KHÍ QUYỂN",
+      "sgk": "SGK trang 35–36",
+      "questionIds": [
+        "geo10-b10-c01",
+        "geo10-b10-c02",
+        "geo10-b10-c03",
+        "geo10-b10-c04",
+        "geo10-b10-tn01",
+        "geo10-b10-tn02",
+        "geo10-b10-tn03",
+        "geo10-b10-tn04",
+        "geo10-b10-tn05",
+        "geo10-b10-tn06",
+        "geo10-b10-tn07",
+        "geo10-b10-tn08",
+        "geo10-b10-tn09",
+        "geo10-b10-tn10",
+        "geo10-b10-tn11",
+        "geo10-b10-c05",
+        "geo10-b10-c06",
+        "geo10-b10-tl01"
+      ],
+      "single": 15,
+      "essay": 3
+    },
+    {
+      "number": 11,
+      "topic": "Bài 11. Thuỷ quyển, nước trên lục địa",
+      "chapter": "CHƯƠNG 5  ·  THUỶ QUYỂN",
+      "sgk": "SGK trang 37–40",
+      "questionIds": [
+        "geo10-b11-c01",
+        "geo10-b11-c02",
+        "geo10-b11-c03",
+        "geo10-b11-c04",
+        "geo10-b11-tn01",
+        "geo10-b11-tn02",
+        "geo10-b11-tn03",
+        "geo10-b11-tn04",
+        "geo10-b11-tn05",
+        "geo10-b11-tn06",
+        "geo10-b11-tn07",
+        "geo10-b11-tn08",
+        "geo10-b11-tn09",
+        "geo10-b11-tn10",
+        "geo10-b11-c05",
+        "geo10-b11-c06",
+        "geo10-b11-tl01",
+        "geo10-b11-tl02"
+      ],
+      "single": 14,
+      "essay": 4
+    },
+    {
+      "number": 12,
+      "topic": "Bài 12. Nước biển và đại dương",
+      "chapter": "CHƯƠNG 5  ·  THUỶ QUYỂN",
+      "sgk": "SGK trang 41–43",
+      "questionIds": [
+        "geo10-b12-c01",
+        "geo10-b12-c02",
+        "geo10-b12-c03",
+        "geo10-b12-c04",
+        "geo10-b12-tn01",
+        "geo10-b12-tn02",
+        "geo10-b12-tn03",
+        "geo10-b12-tn04",
+        "geo10-b12-tn05",
+        "geo10-b12-tn06",
+        "geo10-b12-tn07",
+        "geo10-b12-tn08",
+        "geo10-b12-tn09",
+        "geo10-b12-tn10",
+        "geo10-b12-c05",
+        "geo10-b12-c06",
+        "geo10-b12-tl01",
+        "geo10-b12-tl02"
+      ],
+      "single": 14,
+      "essay": 4
+    },
+    {
+      "number": 13,
+      "topic": "Bài 13. Thực hành – Phân tích chế độ nước của sông Hồng",
+      "chapter": "CHƯƠNG 5  ·  THUỶ QUYỂN",
+      "sgk": "SGK trang 44",
+      "questionIds": [
+        "geo10-b13-c01",
+        "geo10-b13-c02",
+        "geo10-b13-c03",
+        "geo10-b13-c04",
+        "geo10-b13-tn01",
+        "geo10-b13-tn02",
+        "geo10-b13-tn03",
+        "geo10-b13-tn04",
+        "geo10-b13-tn05",
+        "geo10-b13-tn06",
+        "geo10-b13-tn07",
+        "geo10-b13-tn08",
+        "geo10-b13-tn09",
+        "geo10-b13-tn10",
+        "geo10-b13-c05",
+        "geo10-b13-c06",
+        "geo10-b13-tl01",
+        "geo10-b13-tl02"
+      ],
+      "single": 14,
+      "essay": 4
+    },
+    {
+      "number": 14,
+      "topic": "Bài 14. Đất trên Trái Đất",
+      "chapter": "CHƯƠNG 6  ·  SINH QUYỂN",
+      "sgk": "SGK trang 45–46",
+      "questionIds": [
+        "geo10-b14-c01",
+        "geo10-b14-c02",
+        "geo10-b14-c03",
+        "geo10-b14-c04",
+        "geo10-b14-tn01",
+        "geo10-b14-tn02",
+        "geo10-b14-tn03",
+        "geo10-b14-tn04",
+        "geo10-b14-tn05",
+        "geo10-b14-tn06",
+        "geo10-b14-tn07",
+        "geo10-b14-c05",
+        "geo10-b14-c06",
+        "geo10-b14-tl01"
+      ],
+      "single": 11,
+      "essay": 3
+    },
+    {
+      "number": 15,
+      "topic": "Bài 15. Sinh quyển",
+      "chapter": "CHƯƠNG 6  ·  SINH QUYỂN",
+      "sgk": "SGK trang 47–48",
+      "questionIds": [
+        "geo10-b15-c01",
+        "geo10-b15-c02",
+        "geo10-b15-c03",
+        "geo10-b15-c04",
+        "geo10-b15-tn01",
+        "geo10-b15-tn02",
+        "geo10-b15-tn03",
+        "geo10-b15-tn04",
+        "geo10-b15-tn05",
+        "geo10-b15-tn06",
+        "geo10-b15-tn07",
+        "geo10-b15-c05",
+        "geo10-b15-c06"
+      ],
+      "single": 11,
+      "essay": 2
+    },
+    {
+      "number": 16,
+      "topic": "Bài 16. Thực hành – Tìm hiểu sự phân bố đất và sinh vật trên Trái Đất",
+      "chapter": "CHƯƠNG 6  ·  SINH QUYỂN",
+      "sgk": "SGK trang 49–50",
+      "questionIds": [
+        "geo10-b16-c01",
+        "geo10-b16-c02",
+        "geo10-b16-c03",
+        "geo10-b16-c04",
+        "geo10-b16-tn01",
+        "geo10-b16-tn02",
+        "geo10-b16-tn03",
+        "geo10-b16-tn04",
+        "geo10-b16-tn05",
+        "geo10-b16-tn06",
+        "geo10-b16-c05",
+        "geo10-b16-c06",
+        "geo10-b16-tl01"
+      ],
+      "single": 10,
+      "essay": 3
+    },
+    {
+      "number": 17,
+      "topic": "Bài 17. Vỏ địa lí, quy luật thống nhất và hoàn chỉnh của vỏ địa lí",
+      "chapter": "CHƯƠNG 7  ·  MỘT SỐ QUY LUẬT CỦA VỎ ĐỊA LÍ",
+      "sgk": "SGK trang 51–52",
+      "questionIds": [
+        "geo10-b17-c01",
+        "geo10-b17-c02",
+        "geo10-b17-c03",
+        "geo10-b17-c04",
+        "geo10-b17-tn01",
+        "geo10-b17-tn02",
+        "geo10-b17-tn03",
+        "geo10-b17-tn04",
+        "geo10-b17-tn05",
+        "geo10-b17-tn06",
+        "geo10-b17-tn07",
+        "geo10-b17-tn08",
+        "geo10-b17-tn09",
+        "geo10-b17-tn10",
+        "geo10-b17-c05",
+        "geo10-b17-c06",
+        "geo10-b17-tl01"
+      ],
+      "single": 14,
+      "essay": 3
+    },
+    {
+      "number": 18,
+      "topic": "Bài 18. Quy luật địa đới và quy luật phi địa đới",
+      "chapter": "CHƯƠNG 7  ·  MỘT SỐ QUY LUẬT CỦA VỎ ĐỊA LÍ",
+      "sgk": "SGK trang 53–54",
+      "questionIds": [
+        "geo10-b18-c01",
+        "geo10-b18-c02",
+        "geo10-b18-c03",
+        "geo10-b18-c04",
+        "geo10-b18-tn01",
+        "geo10-b18-tn02",
+        "geo10-b18-tn03",
+        "geo10-b18-tn04",
+        "geo10-b18-tn05",
+        "geo10-b18-tn06",
+        "geo10-b18-tn07",
+        "geo10-b18-tn08",
+        "geo10-b18-tn09",
+        "geo10-b18-tn10",
+        "geo10-b18-c05",
+        "geo10-b18-c06",
+        "geo10-b18-tl01"
+      ],
+      "single": 14,
+      "essay": 3
+    },
+    {
+      "number": 19,
+      "topic": "Bài 19. Quy mô dân số, gia tăng dân số và cơ cấu dân số thế giới",
+      "chapter": "CHƯƠNG 8  ·  ĐỊA LÍ DÂN CƯ",
+      "sgk": "SGK trang 55–59",
+      "questionIds": [
+        "geo10-b19-c01",
+        "geo10-b19-c02",
+        "geo10-b19-c03",
+        "geo10-b19-c04",
+        "geo10-b19-c05",
+        "geo10-b19-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 20,
+      "topic": "Bài 20. Phân bố dân cư và đô thị hoá trên thế giới",
+      "chapter": "CHƯƠNG 8  ·  ĐỊA LÍ DÂN CƯ",
+      "sgk": "SGK trang 60–62",
+      "questionIds": [
+        "geo10-b20-c01",
+        "geo10-b20-c02",
+        "geo10-b20-c03",
+        "geo10-b20-c04",
+        "geo10-b20-c05",
+        "geo10-b20-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 21,
+      "topic": "Bài 21. Các nguồn lực phát triển kinh tế",
+      "chapter": "CHƯƠNG 9  ·  CÁC NGUỒN LỰC, MỘT SỐ TIÊU CHÍ ĐÁNH GIÁ SỰ PHÁT TRIỂN KINH TẾ",
+      "sgk": "SGK trang 63–64",
+      "questionIds": [
+        "geo10-b21-c01",
+        "geo10-b21-c02",
+        "geo10-b21-c03",
+        "geo10-b21-c04",
+        "geo10-b21-c05",
+        "geo10-b21-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 22,
+      "topic": "Bài 22. Cơ cấu kinh tế, tổng sản phẩm trong nước và tổng thu nhập quốc gia",
+      "chapter": "CHƯƠNG 9  ·  CÁC NGUỒN LỰC, MỘT SỐ TIÊU CHÍ ĐÁNH GIÁ SỰ PHÁT TRIỂN KINH TẾ",
+      "sgk": "SGK trang 65–66",
+      "questionIds": [
+        "geo10-b22-c01",
+        "geo10-b22-c02",
+        "geo10-b22-c03",
+        "geo10-b22-c04",
+        "geo10-b22-c05",
+        "geo10-b22-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 23,
+      "topic": "Bài 23. Vai trò, đặc điểm, các nhân tố ảnh hưởng tới sự phát triển và phân bố nông nghiệp, lâm nghiệp, thuỷ sản",
+      "chapter": "CHƯƠNG 10  ·  ĐỊA LÍ NGÀNH NÔNG NGHIỆP, LÂM NGHIỆP, THUỶ SẢN",
+      "sgk": "SGK trang 67–68",
+      "questionIds": [
+        "geo10-b23-c01",
+        "geo10-b23-c02",
+        "geo10-b23-c03",
+        "geo10-b23-c04",
+        "geo10-b23-c05",
+        "geo10-b23-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 24,
+      "topic": "Bài 24. Địa lí ngành nông nghiệp",
+      "chapter": "CHƯƠNG 10  ·  ĐỊA LÍ NGÀNH NÔNG NGHIỆP, LÂM NGHIỆP, THUỶ SẢN",
+      "sgk": "SGK trang 69–72",
+      "questionIds": [
+        "geo10-b24-c01",
+        "geo10-b24-c02",
+        "geo10-b24-c03",
+        "geo10-b24-c04",
+        "geo10-b24-c05",
+        "geo10-b24-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 25,
+      "topic": "Bài 25. Địa lí ngành lâm nghiệp và ngành thuỷ sản",
+      "chapter": "CHƯƠNG 10  ·  ĐỊA LÍ NGÀNH NÔNG NGHIỆP, LÂM NGHIỆP, THUỶ SẢN",
+      "sgk": "SGK trang 73–75",
+      "questionIds": [
+        "geo10-b25-c01",
+        "geo10-b25-c02",
+        "geo10-b25-c03",
+        "geo10-b25-c04",
+        "geo10-b25-c05",
+        "geo10-b25-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 26,
+      "topic": "Bài 26. Tổ chức lãnh thổ nông nghiệp, một số vấn đề phát triển nông nghiệp hiện đại trên thế giới và định hướng phát triển nông nghiệp trong tương lai",
+      "chapter": "CHƯƠNG 10  ·  ĐỊA LÍ NGÀNH NÔNG NGHIỆP, LÂM NGHIỆP, THUỶ SẢN",
+      "sgk": "SGK trang 76–77",
+      "questionIds": [
+        "geo10-b26-c01",
+        "geo10-b26-c02",
+        "geo10-b26-c03",
+        "geo10-b26-c04",
+        "geo10-b26-c05",
+        "geo10-b26-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 27,
+      "topic": "Bài 27. Thực hành – Vẽ và nhận xét biểu đồ về sản lượng lương thực của thế giới",
+      "chapter": "CHƯƠNG 10  ·  ĐỊA LÍ NGÀNH NÔNG NGHIỆP, LÂM NGHIỆP, THUỶ SẢN",
+      "sgk": "SGK trang 78",
+      "questionIds": [
+        "geo10-b27-c01",
+        "geo10-b27-c02",
+        "geo10-b27-c03",
+        "geo10-b27-c04",
+        "geo10-b27-c05",
+        "geo10-b27-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 28,
+      "topic": "Bài 28. Vai trò, đặc điểm, cơ cấu ngành công nghiệp, các nhân tố ảnh hưởng tới sự phát triển và phân bố công nghiệp",
+      "chapter": "CHƯƠNG 11  ·  ĐỊA LÍ NGÀNH CÔNG NGHIỆP",
+      "sgk": "SGK trang 79–80",
+      "questionIds": [
+        "geo10-b28-c01",
+        "geo10-b28-c02",
+        "geo10-b28-c03",
+        "geo10-b28-c04",
+        "geo10-b28-c05",
+        "geo10-b28-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 29,
+      "topic": "Bài 29. Địa lí một số ngành công nghiệp",
+      "chapter": "CHƯƠNG 11  ·  ĐỊA LÍ NGÀNH CÔNG NGHIỆP",
+      "sgk": "SGK trang 81–85",
+      "questionIds": [
+        "geo10-b29-c01",
+        "geo10-b29-c02",
+        "geo10-b29-c03",
+        "geo10-b29-c04",
+        "geo10-b29-c05",
+        "geo10-b29-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 30,
+      "topic": "Bài 30. Tổ chức lãnh thổ công nghiệp",
+      "chapter": "CHƯƠNG 11  ·  ĐỊA LÍ NGÀNH CÔNG NGHIỆP",
+      "sgk": "SGK trang 86–87",
+      "questionIds": [
+        "geo10-b30-c01",
+        "geo10-b30-c02",
+        "geo10-b30-c03",
+        "geo10-b30-c04",
+        "geo10-b30-c05",
+        "geo10-b30-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 31,
+      "topic": "Bài 31. Tác động của công nghiệp đối với môi trường, phát triển năng lượng tái tạo, định hướng phát triển công nghiệp trong tương lai",
+      "chapter": "CHƯƠNG 11  ·  ĐỊA LÍ NGÀNH CÔNG NGHIỆP",
+      "sgk": "SGK trang 88–89",
+      "questionIds": [
+        "geo10-b31-c01",
+        "geo10-b31-c02",
+        "geo10-b31-c03",
+        "geo10-b31-c04",
+        "geo10-b31-c05",
+        "geo10-b31-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 32,
+      "topic": "Bài 32. Thực hành – Viết báo cáo tìm hiểu một vấn đề về công nghiệp",
+      "chapter": "CHƯƠNG 11  ·  ĐỊA LÍ NGÀNH CÔNG NGHIỆP",
+      "sgk": "SGK trang 90",
+      "questionIds": [
+        "geo10-b32-c01",
+        "geo10-b32-c02",
+        "geo10-b32-c03",
+        "geo10-b32-c04",
+        "geo10-b32-c05",
+        "geo10-b32-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 33,
+      "topic": "Bài 33. Cơ cấu, vai trò, đặc điểm, các nhân tố ảnh hưởng đến sự phát triển và phân bố dịch vụ",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 91–92",
+      "questionIds": [
+        "geo10-b33-c01",
+        "geo10-b33-c02",
+        "geo10-b33-c03",
+        "geo10-b33-c04",
+        "geo10-b33-c05",
+        "geo10-b33-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 34,
+      "topic": "Bài 34. Địa lí ngành giao thông vận tải",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 93–97",
+      "questionIds": [
+        "geo10-b34-c01",
+        "geo10-b34-c02",
+        "geo10-b34-c03",
+        "geo10-b34-c04",
+        "geo10-b34-c05",
+        "geo10-b34-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 35,
+      "topic": "Bài 35. Địa lí ngành bưu chính viễn thông",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 98–100",
+      "questionIds": [
+        "geo10-b35-c01",
+        "geo10-b35-c02",
+        "geo10-b35-c03",
+        "geo10-b35-c04",
+        "geo10-b35-c05",
+        "geo10-b35-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 36,
+      "topic": "Bài 36. Địa lí ngành du lịch",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 101–102",
+      "questionIds": [
+        "geo10-b36-c01",
+        "geo10-b36-c02",
+        "geo10-b36-c03",
+        "geo10-b36-c04",
+        "geo10-b36-c05",
+        "geo10-b36-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 37,
+      "topic": "Bài 37. Địa lí ngành thương mại và ngành tài chính ngân hàng",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 103–106",
+      "questionIds": [
+        "geo10-b37-c01",
+        "geo10-b37-c02",
+        "geo10-b37-c03",
+        "geo10-b37-c04",
+        "geo10-b37-c05",
+        "geo10-b37-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 38,
+      "topic": "Bài 38. Thực hành – Viết báo cáo tìm hiểu về một ngành dịch vụ",
+      "chapter": "CHƯƠNG 12  ·  ĐỊA LÍ NGÀNH DỊCH VỤ",
+      "sgk": "SGK trang 107",
+      "questionIds": [
+        "geo10-b38-c01",
+        "geo10-b38-c02",
+        "geo10-b38-c03",
+        "geo10-b38-c04",
+        "geo10-b38-c05",
+        "geo10-b38-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 39,
+      "topic": "Bài 39. Môi trường và tài nguyên thiên nhiên",
+      "chapter": "CHƯƠNG 13  ·  PHÁT TRIỂN BỀN VỮNG VÀ TĂNG TRƯỞNG XANH",
+      "sgk": "SGK trang 108–110",
+      "questionIds": [
+        "geo10-b39-c01",
+        "geo10-b39-c02",
+        "geo10-b39-c03",
+        "geo10-b39-c04",
+        "geo10-b39-c05",
+        "geo10-b39-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    },
+    {
+      "number": 40,
+      "topic": "Bài 40. Phát triển bền vững và tăng trưởng xanh",
+      "chapter": "CHƯƠNG 13  ·  PHÁT TRIỂN BỀN VỮNG VÀ TĂNG TRƯỞNG XANH",
+      "sgk": "SGK trang 111–112",
+      "questionIds": [
+        "geo10-b40-c01",
+        "geo10-b40-c02",
+        "geo10-b40-c03",
+        "geo10-b40-c04",
+        "geo10-b40-c05",
+        "geo10-b40-c06"
+      ],
+      "single": 4,
+      "essay": 2
+    }
+  ],
+  "answerMappings": [
+    {
+      "questionId": "geo10-b01-c01",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        28,
+        29
+      ],
+      "answerBlocks": [
+        1397
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-c02",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        30,
+        31,
+        32
+      ],
+      "answerBlocks": [
+        1398
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-c03",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        33,
+        34,
+        35
+      ],
+      "answerBlocks": [
+        1399
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-c04",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        36,
+        37,
+        38
+      ],
+      "answerBlocks": [
+        1400
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn01",
+      "lesson": 1,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        40,
+        41
+      ],
+      "answerBlocks": [
+        1404
+      ],
+      "answerLabel": "B",
+      "exam": [
+        2,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn02",
+      "lesson": 1,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        42,
+        43
+      ],
+      "answerBlocks": [
+        1405
+      ],
+      "answerLabel": "D",
+      "exam": [
+        4,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn03",
+      "lesson": 1,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        44,
+        45
+      ],
+      "answerBlocks": [
+        1406
+      ],
+      "answerLabel": "A",
+      "exam": [
+        5,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn04",
+      "lesson": 1,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        46,
+        47
+      ],
+      "answerBlocks": [
+        1407
+      ],
+      "answerLabel": "B",
+      "exam": [
+        6,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn05",
+      "lesson": 1,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        48,
+        49
+      ],
+      "answerBlocks": [
+        1408
+      ],
+      "answerLabel": "C",
+      "exam": [
+        7,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn06",
+      "lesson": 1,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        50,
+        51
+      ],
+      "answerBlocks": [
+        1409
+      ],
+      "answerLabel": "A",
+      "exam": [
+        8,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn07",
+      "lesson": 1,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        52,
+        53
+      ],
+      "answerBlocks": [
+        1410
+      ],
+      "answerLabel": "D",
+      "exam": [
+        9,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-tn08",
+      "lesson": 1,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        54,
+        55
+      ],
+      "answerBlocks": [
+        1411
+      ],
+      "answerLabel": "A",
+      "exam": [
+        10,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-c05",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        57
+      ],
+      "answerBlocks": [
+        1401
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b01-c06",
+      "lesson": 1,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        58
+      ],
+      "answerBlocks": [
+        1402
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c01",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        67,
+        68,
+        69
+      ],
+      "answerBlocks": [
+        1415
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c02",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        70,
+        71,
+        72
+      ],
+      "answerBlocks": [
+        1416
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c03",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        73,
+        74,
+        75
+      ],
+      "answerBlocks": [
+        1417
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c04",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        76,
+        77,
+        78
+      ],
+      "answerBlocks": [
+        1418
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn01",
+      "lesson": 2,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        80,
+        81
+      ],
+      "answerBlocks": [
+        1422
+      ],
+      "answerLabel": "C",
+      "exam": [
+        1,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn02",
+      "lesson": 2,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        82,
+        83
+      ],
+      "answerBlocks": [
+        1423
+      ],
+      "answerLabel": "A",
+      "exam": [
+        3,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn03",
+      "lesson": 2,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        84,
+        85
+      ],
+      "answerBlocks": [
+        1424
+      ],
+      "answerLabel": "A",
+      "exam": [
+        4,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn04",
+      "lesson": 2,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        86,
+        87
+      ],
+      "answerBlocks": [
+        1425
+      ],
+      "answerLabel": "A",
+      "exam": [
+        5,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn05",
+      "lesson": 2,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        88,
+        89
+      ],
+      "answerBlocks": [
+        1426
+      ],
+      "answerLabel": "C",
+      "exam": [
+        6,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn06",
+      "lesson": 2,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        90,
+        91
+      ],
+      "answerBlocks": [
+        1427
+      ],
+      "answerLabel": "B",
+      "exam": [
+        8,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn07",
+      "lesson": 2,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        92,
+        93
+      ],
+      "answerBlocks": [
+        1428
+      ],
+      "answerLabel": "D",
+      "exam": [
+        9,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-tn08",
+      "lesson": 2,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        94,
+        95
+      ],
+      "answerBlocks": [
+        1429
+      ],
+      "answerLabel": "B",
+      "exam": [
+        10,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c05",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        97
+      ],
+      "answerBlocks": [
+        1419
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b02-c06",
+      "lesson": 2,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        98
+      ],
+      "answerBlocks": [
+        1420
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c01",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        109,
+        110,
+        111
+      ],
+      "answerBlocks": [
+        1433
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c02",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        112,
+        113,
+        114
+      ],
+      "answerBlocks": [
+        1434
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c03",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        115,
+        116,
+        117
+      ],
+      "answerBlocks": [
+        1435
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c04",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        118,
+        119,
+        120
+      ],
+      "answerBlocks": [
+        1436
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn01",
+      "lesson": 3,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        122,
+        123
+      ],
+      "answerBlocks": [
+        1440
+      ],
+      "answerLabel": "C",
+      "exam": [
+        1,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn02",
+      "lesson": 3,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        124,
+        125
+      ],
+      "answerBlocks": [
+        1441
+      ],
+      "answerLabel": "C",
+      "exam": [
+        2,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn03",
+      "lesson": 3,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        126,
+        127
+      ],
+      "answerBlocks": [
+        1442
+      ],
+      "answerLabel": "D",
+      "exam": [
+        3,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn04",
+      "lesson": 3,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        128,
+        129
+      ],
+      "answerBlocks": [
+        1443
+      ],
+      "answerLabel": "B",
+      "exam": [
+        4,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn05",
+      "lesson": 3,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        130,
+        131
+      ],
+      "answerBlocks": [
+        1444
+      ],
+      "answerLabel": "A",
+      "exam": [
+        7,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn06",
+      "lesson": 3,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        132,
+        133
+      ],
+      "answerBlocks": [
+        1445
+      ],
+      "answerLabel": "A",
+      "exam": [
+        8,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn07",
+      "lesson": 3,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        134,
+        135
+      ],
+      "answerBlocks": [
+        1446
+      ],
+      "answerLabel": "A",
+      "exam": [
+        9,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tn08",
+      "lesson": 3,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        136,
+        137
+      ],
+      "answerBlocks": [
+        1447
+      ],
+      "answerLabel": "B",
+      "exam": [
+        10,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c05",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        139
+      ],
+      "answerBlocks": [
+        1437
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-c06",
+      "lesson": 3,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        140
+      ],
+      "answerBlocks": [
+        1438
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b03-tl01",
+      "lesson": 3,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        142,
+        143,
+        144,
+        145
+      ],
+      "answerBlocks": [
+        1449,
+        1450,
+        1451,
+        1452
+      ],
+      "answerLabel": null,
+      "exam": [
+        5,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c01",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        154,
+        155,
+        156
+      ],
+      "answerBlocks": [
+        1456
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c02",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        157,
+        158,
+        159
+      ],
+      "answerBlocks": [
+        1457
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c03",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        160,
+        161,
+        162
+      ],
+      "answerBlocks": [
+        1458
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c04",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        163,
+        164,
+        165
+      ],
+      "answerBlocks": [
+        1459
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn01",
+      "lesson": 4,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        167,
+        168
+      ],
+      "answerBlocks": [
+        1463
+      ],
+      "answerLabel": "A",
+      "exam": [
+        1,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn02",
+      "lesson": 4,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        169,
+        170
+      ],
+      "answerBlocks": [
+        1464
+      ],
+      "answerLabel": "D",
+      "exam": [
+        2,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn03",
+      "lesson": 4,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        171,
+        172
+      ],
+      "answerBlocks": [
+        1465
+      ],
+      "answerLabel": "B",
+      "exam": [
+        3,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn04",
+      "lesson": 4,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        173,
+        174
+      ],
+      "answerBlocks": [
+        1466
+      ],
+      "answerLabel": "B",
+      "exam": [
+        5,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn05",
+      "lesson": 4,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        175,
+        176
+      ],
+      "answerBlocks": [
+        1467
+      ],
+      "answerLabel": "B",
+      "exam": [
+        6,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn06",
+      "lesson": 4,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        177,
+        178
+      ],
+      "answerBlocks": [
+        1468
+      ],
+      "answerLabel": "D",
+      "exam": [
+        7,
+        3
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn07",
+      "lesson": 4,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        179,
+        180
+      ],
+      "answerBlocks": [
+        1469
+      ],
+      "answerLabel": "D",
+      "exam": [
+        8,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-tn08",
+      "lesson": 4,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        181,
+        182
+      ],
+      "answerBlocks": [
+        1470
+      ],
+      "answerLabel": "D",
+      "exam": [
+        10,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c05",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        184
+      ],
+      "answerBlocks": [
+        1460
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b04-c06",
+      "lesson": 4,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        185
+      ],
+      "answerBlocks": [
+        1461
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c01",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        196,
+        197
+      ],
+      "answerBlocks": [
+        1474
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c02",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        198,
+        199,
+        200
+      ],
+      "answerBlocks": [
+        1475
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c03",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        201,
+        202,
+        203
+      ],
+      "answerBlocks": [
+        1476
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c04",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        204,
+        205,
+        206
+      ],
+      "answerBlocks": [
+        1477
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn01",
+      "lesson": 5,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        208,
+        209
+      ],
+      "answerBlocks": [
+        1481
+      ],
+      "answerLabel": "C",
+      "exam": [
+        1,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn02",
+      "lesson": 5,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        210,
+        211
+      ],
+      "answerBlocks": [
+        1482
+      ],
+      "answerLabel": "B",
+      "exam": [
+        2,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn03",
+      "lesson": 5,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        212,
+        213
+      ],
+      "answerBlocks": [
+        1483
+      ],
+      "answerLabel": "C",
+      "exam": [
+        3,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn04",
+      "lesson": 5,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        214,
+        215
+      ],
+      "answerBlocks": [
+        1484
+      ],
+      "answerLabel": "B",
+      "exam": [
+        4,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn05",
+      "lesson": 5,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        216,
+        217
+      ],
+      "answerBlocks": [
+        1485
+      ],
+      "answerLabel": "B",
+      "exam": [
+        5,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn06",
+      "lesson": 5,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        218,
+        219
+      ],
+      "answerBlocks": [
+        1486
+      ],
+      "answerLabel": "A",
+      "exam": [
+        6,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn07",
+      "lesson": 5,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        220,
+        221
+      ],
+      "answerBlocks": [
+        1487
+      ],
+      "answerLabel": "A",
+      "exam": [
+        7,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tn08",
+      "lesson": 5,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        222,
+        223
+      ],
+      "answerBlocks": [
+        1488
+      ],
+      "answerLabel": "C",
+      "exam": [
+        9,
+        4
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c05",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        225
+      ],
+      "answerBlocks": [
+        1478
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-c06",
+      "lesson": 5,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        226
+      ],
+      "answerBlocks": [
+        1479
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tl01",
+      "lesson": 5,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        228,
+        229,
+        230,
+        231
+      ],
+      "answerBlocks": [
+        1490,
+        1491,
+        1492,
+        1493
+      ],
+      "answerLabel": null,
+      "exam": [
+        2,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b05-tl02",
+      "lesson": 5,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        232,
+        233,
+        234,
+        235
+      ],
+      "answerBlocks": [
+        1494,
+        1495,
+        1496,
+        1497
+      ],
+      "answerLabel": null,
+      "exam": [
+        8,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c01",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        244,
+        245,
+        246
+      ],
+      "answerBlocks": [
+        1501
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c02",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        247,
+        248,
+        249
+      ],
+      "answerBlocks": [
+        1502
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c03",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        250,
+        251,
+        252
+      ],
+      "answerBlocks": [
+        1503
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c04",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        253,
+        254,
+        255
+      ],
+      "answerBlocks": [
+        1504
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn01",
+      "lesson": 6,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        257,
+        258
+      ],
+      "answerBlocks": [
+        1508
+      ],
+      "answerLabel": "B",
+      "exam": [
+        1,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn02",
+      "lesson": 6,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        259,
+        260
+      ],
+      "answerBlocks": [
+        1509
+      ],
+      "answerLabel": "C",
+      "exam": [
+        3,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn03",
+      "lesson": 6,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        261,
+        262
+      ],
+      "answerBlocks": [
+        1510
+      ],
+      "answerLabel": "D",
+      "exam": [
+        5,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn04",
+      "lesson": 6,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        263,
+        264
+      ],
+      "answerBlocks": [
+        1511
+      ],
+      "answerLabel": "C",
+      "exam": [
+        6,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn05",
+      "lesson": 6,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        265,
+        266
+      ],
+      "answerBlocks": [
+        1512
+      ],
+      "answerLabel": "B",
+      "exam": [
+        7,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn06",
+      "lesson": 6,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        267,
+        268
+      ],
+      "answerBlocks": [
+        1513
+      ],
+      "answerLabel": "C",
+      "exam": [
+        9,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-tn07",
+      "lesson": 6,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        269,
+        270
+      ],
+      "answerBlocks": [
+        1514
+      ],
+      "answerLabel": "C",
+      "exam": [
+        10,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c05",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        272
+      ],
+      "answerBlocks": [
+        1505
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b06-c06",
+      "lesson": 6,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        273
+      ],
+      "answerBlocks": [
+        1506
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c01",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        285,
+        286,
+        287
+      ],
+      "answerBlocks": [
+        1518
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c02",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        288,
+        289,
+        290
+      ],
+      "answerBlocks": [
+        1519
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c03",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        291,
+        292,
+        293
+      ],
+      "answerBlocks": [
+        1520
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c04",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        294,
+        295,
+        296
+      ],
+      "answerBlocks": [
+        1521
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn01",
+      "lesson": 7,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        298,
+        299
+      ],
+      "answerBlocks": [
+        1525
+      ],
+      "answerLabel": "D",
+      "exam": [
+        1,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn02",
+      "lesson": 7,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        300,
+        301
+      ],
+      "answerBlocks": [
+        1526
+      ],
+      "answerLabel": "A",
+      "exam": [
+        2,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn03",
+      "lesson": 7,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        302,
+        303
+      ],
+      "answerBlocks": [
+        1527
+      ],
+      "answerLabel": "D",
+      "exam": [
+        3,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn04",
+      "lesson": 7,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        304,
+        305
+      ],
+      "answerBlocks": [
+        1528
+      ],
+      "answerLabel": "A",
+      "exam": [
+        4,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn05",
+      "lesson": 7,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        306,
+        307
+      ],
+      "answerBlocks": [
+        1529
+      ],
+      "answerLabel": "C",
+      "exam": [
+        6,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn06",
+      "lesson": 7,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        308,
+        309
+      ],
+      "answerBlocks": [
+        1530
+      ],
+      "answerLabel": "B",
+      "exam": [
+        8,
+        5
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tn07",
+      "lesson": 7,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        310,
+        311
+      ],
+      "answerBlocks": [
+        1531
+      ],
+      "answerLabel": "C",
+      "exam": [
+        10,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c05",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        313
+      ],
+      "answerBlocks": [
+        1522
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-c06",
+      "lesson": 7,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        314
+      ],
+      "answerBlocks": [
+        1523
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tl01",
+      "lesson": 7,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        316,
+        317,
+        318,
+        319
+      ],
+      "answerBlocks": [
+        1533,
+        1534,
+        1535,
+        1536
+      ],
+      "answerLabel": null,
+      "exam": [
+        1,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b07-tl02",
+      "lesson": 7,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        320,
+        321,
+        322,
+        323
+      ],
+      "answerBlocks": [
+        1537,
+        1538,
+        1539,
+        1540
+      ],
+      "answerLabel": null,
+      "exam": [
+        4,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c01",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        332,
+        333,
+        334
+      ],
+      "answerBlocks": [
+        1544
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c02",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        335,
+        336,
+        337
+      ],
+      "answerBlocks": [
+        1545
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c03",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        338,
+        339,
+        340
+      ],
+      "answerBlocks": [
+        1546
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c04",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        341,
+        342,
+        343
+      ],
+      "answerBlocks": [
+        1547
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn01",
+      "lesson": 8,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        345,
+        346
+      ],
+      "answerBlocks": [
+        1551
+      ],
+      "answerLabel": "D",
+      "exam": [
+        2,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn02",
+      "lesson": 8,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        347,
+        348
+      ],
+      "answerBlocks": [
+        1552
+      ],
+      "answerLabel": "C",
+      "exam": [
+        4,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn03",
+      "lesson": 8,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        349,
+        350
+      ],
+      "answerBlocks": [
+        1553
+      ],
+      "answerLabel": "C",
+      "exam": [
+        5,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn04",
+      "lesson": 8,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        351,
+        352
+      ],
+      "answerBlocks": [
+        1554
+      ],
+      "answerLabel": "D",
+      "exam": [
+        7,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn05",
+      "lesson": 8,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        353,
+        354
+      ],
+      "answerBlocks": [
+        1555
+      ],
+      "answerLabel": "C",
+      "exam": [
+        8,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tn06",
+      "lesson": 8,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        355,
+        356
+      ],
+      "answerBlocks": [
+        1556
+      ],
+      "answerLabel": "A",
+      "exam": [
+        9,
+        6
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c05",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        358
+      ],
+      "answerBlocks": [
+        1548
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-c06",
+      "lesson": 8,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        359
+      ],
+      "answerBlocks": [
+        1549
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b08-tl01",
+      "lesson": 8,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        361,
+        362,
+        363,
+        364,
+        365,
+        366
+      ],
+      "answerBlocks": [
+        1558,
+        1559,
+        1560,
+        1561
+      ],
+      "answerLabel": null,
+      "exam": [
+        6,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 362,
+          "rows": [
+            [
+              "Khu vực",
+              "Vị trí so với ranh giới mảng",
+              "Điểm động đất",
+              "Điểm núi lửa"
+            ],
+            [
+              "A",
+              "Dọc ranh giới mảng",
+              "48",
+              "18"
+            ],
+            [
+              "B",
+              "Sâu trong lòng mảng",
+              "4",
+              "1"
+            ],
+            [
+              "C",
+              "Gần ranh giới mảng",
+              "30",
+              "12"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c01",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        376,
+        377,
+        378
+      ],
+      "answerBlocks": [
+        1565
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c02",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        379,
+        380,
+        381
+      ],
+      "answerBlocks": [
+        1566
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c03",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        382,
+        383,
+        384
+      ],
+      "answerBlocks": [
+        1567
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c04",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        385,
+        386
+      ],
+      "answerBlocks": [
+        1568
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn01",
+      "lesson": 9,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        388,
+        389
+      ],
+      "answerBlocks": [
+        1572
+      ],
+      "answerLabel": "B",
+      "exam": [
+        1,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn02",
+      "lesson": 9,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        390,
+        391
+      ],
+      "answerBlocks": [
+        1573
+      ],
+      "answerLabel": "A",
+      "exam": [
+        1,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn03",
+      "lesson": 9,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        392,
+        393
+      ],
+      "answerBlocks": [
+        1574
+      ],
+      "answerLabel": "C",
+      "exam": [
+        2,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn04",
+      "lesson": 9,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        394,
+        395
+      ],
+      "answerBlocks": [
+        1575
+      ],
+      "answerLabel": "B",
+      "exam": [
+        2,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn05",
+      "lesson": 9,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        396,
+        397
+      ],
+      "answerBlocks": [
+        1576
+      ],
+      "answerLabel": "D",
+      "exam": [
+        3,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn06",
+      "lesson": 9,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        398,
+        399
+      ],
+      "answerBlocks": [
+        1577
+      ],
+      "answerLabel": "B",
+      "exam": [
+        3,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn07",
+      "lesson": 9,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        400,
+        401
+      ],
+      "answerBlocks": [
+        1578
+      ],
+      "answerLabel": "D",
+      "exam": [
+        4,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn08",
+      "lesson": 9,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        402,
+        403
+      ],
+      "answerBlocks": [
+        1579
+      ],
+      "answerLabel": "B",
+      "exam": [
+        4,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn09",
+      "lesson": 9,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        404,
+        405
+      ],
+      "answerBlocks": [
+        1580
+      ],
+      "answerLabel": "D",
+      "exam": [
+        5,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn10",
+      "lesson": 9,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        406,
+        407
+      ],
+      "answerBlocks": [
+        1581
+      ],
+      "answerLabel": "A",
+      "exam": [
+        5,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn11",
+      "lesson": 9,
+      "code": "TN",
+      "number": 11,
+      "questionBlocks": [
+        408,
+        409
+      ],
+      "answerBlocks": [
+        1582
+      ],
+      "answerLabel": "B",
+      "exam": [
+        6,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn12",
+      "lesson": 9,
+      "code": "TN",
+      "number": 12,
+      "questionBlocks": [
+        410,
+        411
+      ],
+      "answerBlocks": [
+        1583
+      ],
+      "answerLabel": "D",
+      "exam": [
+        6,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn13",
+      "lesson": 9,
+      "code": "TN",
+      "number": 13,
+      "questionBlocks": [
+        412,
+        413
+      ],
+      "answerBlocks": [
+        1584
+      ],
+      "answerLabel": "C",
+      "exam": [
+        7,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn14",
+      "lesson": 9,
+      "code": "TN",
+      "number": 14,
+      "questionBlocks": [
+        414,
+        415
+      ],
+      "answerBlocks": [
+        1585
+      ],
+      "answerLabel": "A",
+      "exam": [
+        7,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn15",
+      "lesson": 9,
+      "code": "TN",
+      "number": 15,
+      "questionBlocks": [
+        416,
+        417
+      ],
+      "answerBlocks": [
+        1586
+      ],
+      "answerLabel": "D",
+      "exam": [
+        8,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn16",
+      "lesson": 9,
+      "code": "TN",
+      "number": 16,
+      "questionBlocks": [
+        418,
+        419
+      ],
+      "answerBlocks": [
+        1587
+      ],
+      "answerLabel": "C",
+      "exam": [
+        8,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn17",
+      "lesson": 9,
+      "code": "TN",
+      "number": 17,
+      "questionBlocks": [
+        420,
+        421
+      ],
+      "answerBlocks": [
+        1588
+      ],
+      "answerLabel": "C",
+      "exam": [
+        9,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn18",
+      "lesson": 9,
+      "code": "TN",
+      "number": 18,
+      "questionBlocks": [
+        422,
+        423
+      ],
+      "answerBlocks": [
+        1589
+      ],
+      "answerLabel": "A",
+      "exam": [
+        10,
+        7
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tn19",
+      "lesson": 9,
+      "code": "TN",
+      "number": 19,
+      "questionBlocks": [
+        424,
+        425
+      ],
+      "answerBlocks": [
+        1590
+      ],
+      "answerLabel": "C",
+      "exam": [
+        10,
+        8
+      ],
+      "adjustedFromOriginalExam": true,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c05",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        427
+      ],
+      "answerBlocks": [
+        1569
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-c06",
+      "lesson": 9,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        428
+      ],
+      "answerBlocks": [
+        1570
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tl01",
+      "lesson": 9,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        430,
+        431,
+        432,
+        433,
+        434,
+        435
+      ],
+      "answerBlocks": [
+        1592,
+        1593,
+        1594,
+        1595
+      ],
+      "answerLabel": null,
+      "exam": [
+        1,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 431,
+          "rows": [
+            [
+              "Vĩ độ",
+              "0°",
+              "20°B",
+              "30°B",
+              "60°B"
+            ],
+            [
+              "Nhiệt độ trung bình năm (°C)",
+              "24,5",
+              "25,0",
+              "20,4",
+              "−0,6"
+            ],
+            [
+              "Biên độ nhiệt năm (°C)",
+              "1,8",
+              "7,4",
+              "13,3",
+              "29,0"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tl02",
+      "lesson": 9,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        436,
+        437,
+        438,
+        439
+      ],
+      "answerBlocks": [
+        1596,
+        1597,
+        1598,
+        1599
+      ],
+      "answerLabel": null,
+      "exam": [
+        7,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b09-tl03",
+      "lesson": 9,
+      "code": "TL",
+      "number": 3,
+      "questionBlocks": [
+        440,
+        441,
+        442,
+        443
+      ],
+      "answerBlocks": [
+        1600,
+        1601,
+        1602,
+        1603
+      ],
+      "answerLabel": null,
+      "exam": [
+        9,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c01",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        454,
+        455,
+        456
+      ],
+      "answerBlocks": [
+        1607
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c02",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        457,
+        458,
+        459
+      ],
+      "answerBlocks": [
+        1608
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c03",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        460,
+        461,
+        462
+      ],
+      "answerBlocks": [
+        1609
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c04",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        463,
+        464,
+        465
+      ],
+      "answerBlocks": [
+        1610
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn01",
+      "lesson": 10,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        467,
+        468
+      ],
+      "answerBlocks": [
+        1614
+      ],
+      "answerLabel": "D",
+      "exam": [
+        1,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn02",
+      "lesson": 10,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        469,
+        470
+      ],
+      "answerBlocks": [
+        1615
+      ],
+      "answerLabel": "C",
+      "exam": [
+        2,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn03",
+      "lesson": 10,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        471,
+        472
+      ],
+      "answerBlocks": [
+        1616
+      ],
+      "answerLabel": "C",
+      "exam": [
+        3,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn04",
+      "lesson": 10,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        473,
+        474
+      ],
+      "answerBlocks": [
+        1617
+      ],
+      "answerLabel": "A",
+      "exam": [
+        4,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn05",
+      "lesson": 10,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        475,
+        476
+      ],
+      "answerBlocks": [
+        1618
+      ],
+      "answerLabel": "B",
+      "exam": [
+        5,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn06",
+      "lesson": 10,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        477,
+        478
+      ],
+      "answerBlocks": [
+        1619
+      ],
+      "answerLabel": "C",
+      "exam": [
+        6,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn07",
+      "lesson": 10,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        479,
+        480
+      ],
+      "answerBlocks": [
+        1620
+      ],
+      "answerLabel": "B",
+      "exam": [
+        7,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn08",
+      "lesson": 10,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        481,
+        482
+      ],
+      "answerBlocks": [
+        1621
+      ],
+      "answerLabel": "C",
+      "exam": [
+        8,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn09",
+      "lesson": 10,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        483,
+        484
+      ],
+      "answerBlocks": [
+        1622
+      ],
+      "answerLabel": "D",
+      "exam": [
+        9,
+        8
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn10",
+      "lesson": 10,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        485,
+        486
+      ],
+      "answerBlocks": [
+        1623
+      ],
+      "answerLabel": "B",
+      "exam": [
+        9,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tn11",
+      "lesson": 10,
+      "code": "TN",
+      "number": 11,
+      "questionBlocks": [
+        487,
+        488
+      ],
+      "answerBlocks": [
+        1624
+      ],
+      "answerLabel": "D",
+      "exam": [
+        10,
+        9
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c05",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        490
+      ],
+      "answerBlocks": [
+        1611
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-c06",
+      "lesson": 10,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        491
+      ],
+      "answerBlocks": [
+        1612
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b10-tl01",
+      "lesson": 10,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        493,
+        494,
+        495,
+        496,
+        497,
+        498
+      ],
+      "answerBlocks": [
+        1626,
+        1627,
+        1628,
+        1629
+      ],
+      "answerLabel": null,
+      "exam": [
+        3,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 494,
+          "rows": [
+            [
+              "Tháng",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            [
+              "Nhiệt độ (°C)",
+              "17",
+              "18",
+              "21",
+              "25",
+              "28",
+              "30",
+              "30",
+              "29",
+              "28",
+              "26",
+              "22",
+              "18"
+            ],
+            [
+              "Lượng mưa (mm)",
+              "18",
+              "22",
+              "38",
+              "70",
+              "155",
+              "195",
+              "240",
+              "260",
+              "200",
+              "105",
+              "42",
+              "20"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c01",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        507,
+        508,
+        509
+      ],
+      "answerBlocks": [
+        1633
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c02",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        510,
+        511,
+        512
+      ],
+      "answerBlocks": [
+        1634
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c03",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        513,
+        514
+      ],
+      "answerBlocks": [
+        1635
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c04",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        515,
+        516,
+        517
+      ],
+      "answerBlocks": [
+        1636
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn01",
+      "lesson": 11,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        519,
+        520
+      ],
+      "answerBlocks": [
+        1640
+      ],
+      "answerLabel": "B",
+      "exam": [
+        1,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn02",
+      "lesson": 11,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        521,
+        522
+      ],
+      "answerBlocks": [
+        1641
+      ],
+      "answerLabel": "C",
+      "exam": [
+        2,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn03",
+      "lesson": 11,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        523,
+        524
+      ],
+      "answerBlocks": [
+        1642
+      ],
+      "answerLabel": "A",
+      "exam": [
+        3,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn04",
+      "lesson": 11,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        525,
+        526
+      ],
+      "answerBlocks": [
+        1643
+      ],
+      "answerLabel": "B",
+      "exam": [
+        4,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn05",
+      "lesson": 11,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        527,
+        528
+      ],
+      "answerBlocks": [
+        1644
+      ],
+      "answerLabel": "D",
+      "exam": [
+        5,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn06",
+      "lesson": 11,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        529,
+        530
+      ],
+      "answerBlocks": [
+        1645
+      ],
+      "answerLabel": "D",
+      "exam": [
+        6,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn07",
+      "lesson": 11,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        531,
+        532
+      ],
+      "answerBlocks": [
+        1646
+      ],
+      "answerLabel": "C",
+      "exam": [
+        7,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn08",
+      "lesson": 11,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        533,
+        534
+      ],
+      "answerBlocks": [
+        1647
+      ],
+      "answerLabel": "D",
+      "exam": [
+        8,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn09",
+      "lesson": 11,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        535,
+        536
+      ],
+      "answerBlocks": [
+        1648
+      ],
+      "answerLabel": "B",
+      "exam": [
+        9,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tn10",
+      "lesson": 11,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        537,
+        538
+      ],
+      "answerBlocks": [
+        1649
+      ],
+      "answerLabel": "A",
+      "exam": [
+        10,
+        10
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c05",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        540
+      ],
+      "answerBlocks": [
+        1637
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-c06",
+      "lesson": 11,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        541
+      ],
+      "answerBlocks": [
+        1638
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tl01",
+      "lesson": 11,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        543,
+        544,
+        545,
+        546
+      ],
+      "answerBlocks": [
+        1651,
+        1652,
+        1653,
+        1654
+      ],
+      "answerLabel": null,
+      "exam": [
+        5,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b11-tl02",
+      "lesson": 11,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        547,
+        548,
+        549,
+        550
+      ],
+      "answerBlocks": [
+        1655,
+        1656,
+        1657,
+        1658
+      ],
+      "answerLabel": null,
+      "exam": [
+        9,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c01",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        562,
+        563,
+        564
+      ],
+      "answerBlocks": [
+        1662
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c02",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        565,
+        566,
+        567
+      ],
+      "answerBlocks": [
+        1663
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c03",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        568,
+        569,
+        570
+      ],
+      "answerBlocks": [
+        1664
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c04",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        571,
+        572
+      ],
+      "answerBlocks": [
+        1665
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn01",
+      "lesson": 12,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        574,
+        575
+      ],
+      "answerBlocks": [
+        1669
+      ],
+      "answerLabel": "C",
+      "exam": [
+        1,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn02",
+      "lesson": 12,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        576,
+        577
+      ],
+      "answerBlocks": [
+        1670
+      ],
+      "answerLabel": "B",
+      "exam": [
+        2,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn03",
+      "lesson": 12,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        578,
+        579
+      ],
+      "answerBlocks": [
+        1671
+      ],
+      "answerLabel": "B",
+      "exam": [
+        3,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn04",
+      "lesson": 12,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        580,
+        581
+      ],
+      "answerBlocks": [
+        1672
+      ],
+      "answerLabel": "C",
+      "exam": [
+        4,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn05",
+      "lesson": 12,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        582,
+        583
+      ],
+      "answerBlocks": [
+        1673
+      ],
+      "answerLabel": "B",
+      "exam": [
+        5,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn06",
+      "lesson": 12,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        584,
+        585
+      ],
+      "answerBlocks": [
+        1674
+      ],
+      "answerLabel": "A",
+      "exam": [
+        6,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn07",
+      "lesson": 12,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        586,
+        587
+      ],
+      "answerBlocks": [
+        1675
+      ],
+      "answerLabel": "C",
+      "exam": [
+        7,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn08",
+      "lesson": 12,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        588,
+        589
+      ],
+      "answerBlocks": [
+        1676
+      ],
+      "answerLabel": "A",
+      "exam": [
+        8,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn09",
+      "lesson": 12,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        590,
+        591
+      ],
+      "answerBlocks": [
+        1677
+      ],
+      "answerLabel": "D",
+      "exam": [
+        9,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tn10",
+      "lesson": 12,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        592,
+        593
+      ],
+      "answerBlocks": [
+        1678
+      ],
+      "answerLabel": "C",
+      "exam": [
+        10,
+        11
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c05",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        595
+      ],
+      "answerBlocks": [
+        1666
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-c06",
+      "lesson": 12,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        596
+      ],
+      "answerBlocks": [
+        1667
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tl01",
+      "lesson": 12,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        598,
+        599,
+        600,
+        601
+      ],
+      "answerBlocks": [
+        1680,
+        1681,
+        1682,
+        1683
+      ],
+      "answerLabel": null,
+      "exam": [
+        6,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b12-tl02",
+      "lesson": 12,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        602,
+        603,
+        604,
+        605,
+        606,
+        607
+      ],
+      "answerBlocks": [
+        1684,
+        1685,
+        1686,
+        1687
+      ],
+      "answerLabel": null,
+      "exam": [
+        7,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 603,
+          "rows": [
+            [
+              "Dải vĩ độ",
+              "Xích đạo",
+              "Chí tuyến",
+              "Ôn đới",
+              "Gần cực"
+            ],
+            [
+              "Độ muối (‰)",
+              "34,5",
+              "36,8",
+              "35,0",
+              "34,0"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-c01",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        618,
+        619,
+        620
+      ],
+      "answerBlocks": [
+        1691
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-c02",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        621,
+        622,
+        623
+      ],
+      "answerBlocks": [
+        1692
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-c03",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        624,
+        625,
+        626
+      ],
+      "answerBlocks": [
+        1693
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-c04",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        627,
+        628,
+        629
+      ],
+      "answerBlocks": [
+        1694
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-tn01",
+      "lesson": 13,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        631,
+        632
+      ],
+      "answerBlocks": [
+        1698
+      ],
+      "answerLabel": "A",
+      "exam": [
+        1,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn02",
+      "lesson": 13,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        633,
+        634
+      ],
+      "answerBlocks": [
+        1699
+      ],
+      "answerLabel": "D",
+      "exam": [
+        2,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn03",
+      "lesson": 13,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        635,
+        636
+      ],
+      "answerBlocks": [
+        1700
+      ],
+      "answerLabel": "A",
+      "exam": [
+        3,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn04",
+      "lesson": 13,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        637,
+        638
+      ],
+      "answerBlocks": [
+        1701
+      ],
+      "answerLabel": "C",
+      "exam": [
+        4,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn05",
+      "lesson": 13,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        639,
+        640
+      ],
+      "answerBlocks": [
+        1702
+      ],
+      "answerLabel": "C",
+      "exam": [
+        5,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn06",
+      "lesson": 13,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        641,
+        642
+      ],
+      "answerBlocks": [
+        1703
+      ],
+      "answerLabel": "B",
+      "exam": [
+        6,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn07",
+      "lesson": 13,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        643,
+        644
+      ],
+      "answerBlocks": [
+        1704
+      ],
+      "answerLabel": "D",
+      "exam": [
+        7,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn08",
+      "lesson": 13,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        645,
+        646
+      ],
+      "answerBlocks": [
+        1705
+      ],
+      "answerLabel": "C",
+      "exam": [
+        8,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn09",
+      "lesson": 13,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        647,
+        648
+      ],
+      "answerBlocks": [
+        1706
+      ],
+      "answerLabel": "A",
+      "exam": [
+        9,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tn10",
+      "lesson": 13,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        649,
+        650
+      ],
+      "answerBlocks": [
+        1707
+      ],
+      "answerLabel": "B",
+      "exam": [
+        10,
+        12
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-c05",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        652
+      ],
+      "answerBlocks": [
+        1695
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-c06",
+      "lesson": 13,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        653
+      ],
+      "answerBlocks": [
+        1696
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        656
+      ]
+    },
+    {
+      "questionId": "geo10-b13-tl01",
+      "lesson": 13,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        655,
+        656,
+        657,
+        658,
+        659,
+        660
+      ],
+      "answerBlocks": [
+        1709,
+        1710,
+        1711,
+        1712,
+        1713
+      ],
+      "answerLabel": null,
+      "exam": [
+        2,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 656,
+          "rows": [
+            [
+              "Tháng",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            [
+              "m³/s",
+              "1 455",
+              "1 343",
+              "1 215",
+              "1 522",
+              "2 403",
+              "4 214",
+              "7 300",
+              "7 266",
+              "5 181",
+              "3 507",
+              "2 240",
+              "1 517"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b13-tl02",
+      "lesson": 13,
+      "code": "TL",
+      "number": 2,
+      "questionBlocks": [
+        661,
+        662,
+        663,
+        664,
+        665,
+        666
+      ],
+      "answerBlocks": [
+        1714,
+        1715,
+        1716,
+        1717
+      ],
+      "answerLabel": null,
+      "exam": [
+        10,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 662,
+          "rows": [
+            [
+              "Tháng",
+              "2",
+              "5",
+              "8",
+              "11"
+            ],
+            [
+              "Trạm A (m³/s)",
+              "500",
+              "650",
+              "1 450",
+              "800"
+            ],
+            [
+              "Trạm B (m³/s)",
+              "300",
+              "550",
+              "2 000",
+              "700"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c01",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        675,
+        676,
+        677
+      ],
+      "answerBlocks": [
+        1721
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c02",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        678,
+        679,
+        680
+      ],
+      "answerBlocks": [
+        1722
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c03",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        681,
+        682,
+        683
+      ],
+      "answerBlocks": [
+        1723
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c04",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        684,
+        685,
+        686
+      ],
+      "answerBlocks": [
+        1724
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn01",
+      "lesson": 14,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        688,
+        689
+      ],
+      "answerBlocks": [
+        1728
+      ],
+      "answerLabel": "A",
+      "exam": [
+        2,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn02",
+      "lesson": 14,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        690,
+        691
+      ],
+      "answerBlocks": [
+        1729
+      ],
+      "answerLabel": "D",
+      "exam": [
+        3,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn03",
+      "lesson": 14,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        692,
+        693
+      ],
+      "answerBlocks": [
+        1730
+      ],
+      "answerLabel": "D",
+      "exam": [
+        4,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn04",
+      "lesson": 14,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        694,
+        695
+      ],
+      "answerBlocks": [
+        1731
+      ],
+      "answerLabel": "A",
+      "exam": [
+        6,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn05",
+      "lesson": 14,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        696,
+        697
+      ],
+      "answerBlocks": [
+        1732
+      ],
+      "answerLabel": "B",
+      "exam": [
+        7,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn06",
+      "lesson": 14,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        698,
+        699
+      ],
+      "answerBlocks": [
+        1733
+      ],
+      "answerLabel": "B",
+      "exam": [
+        9,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tn07",
+      "lesson": 14,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        700,
+        701
+      ],
+      "answerBlocks": [
+        1734
+      ],
+      "answerLabel": "A",
+      "exam": [
+        10,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c05",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        703
+      ],
+      "answerBlocks": [
+        1725
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-c06",
+      "lesson": 14,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        704
+      ],
+      "answerBlocks": [
+        1726
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b14-tl01",
+      "lesson": 14,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        706,
+        707,
+        708,
+        709
+      ],
+      "answerBlocks": [
+        1736,
+        1737,
+        1738,
+        1739
+      ],
+      "answerLabel": null,
+      "exam": [
+        8,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c01",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        722,
+        723,
+        724
+      ],
+      "answerBlocks": [
+        1743
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c02",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        725,
+        726,
+        727
+      ],
+      "answerBlocks": [
+        1744
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c03",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        728,
+        729,
+        730
+      ],
+      "answerBlocks": [
+        1745
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c04",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        731,
+        732
+      ],
+      "answerBlocks": [
+        1746
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn01",
+      "lesson": 15,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        734,
+        735
+      ],
+      "answerBlocks": [
+        1750
+      ],
+      "answerLabel": "D",
+      "exam": [
+        1,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn02",
+      "lesson": 15,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        736,
+        737
+      ],
+      "answerBlocks": [
+        1751
+      ],
+      "answerLabel": "A",
+      "exam": [
+        3,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn03",
+      "lesson": 15,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        738,
+        739
+      ],
+      "answerBlocks": [
+        1752
+      ],
+      "answerLabel": "A",
+      "exam": [
+        4,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn04",
+      "lesson": 15,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        740,
+        741
+      ],
+      "answerBlocks": [
+        1753
+      ],
+      "answerLabel": "A",
+      "exam": [
+        5,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn05",
+      "lesson": 15,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        742,
+        743
+      ],
+      "answerBlocks": [
+        1754
+      ],
+      "answerLabel": "B",
+      "exam": [
+        7,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn06",
+      "lesson": 15,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        744,
+        745
+      ],
+      "answerBlocks": [
+        1755
+      ],
+      "answerLabel": "B",
+      "exam": [
+        8,
+        13
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-tn07",
+      "lesson": 15,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        746,
+        747
+      ],
+      "answerBlocks": [
+        1756
+      ],
+      "answerLabel": "D",
+      "exam": [
+        10,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c05",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        749
+      ],
+      "answerBlocks": [
+        1747
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b15-c06",
+      "lesson": 15,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        750
+      ],
+      "answerBlocks": [
+        1748
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c01",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        763,
+        764,
+        765
+      ],
+      "answerBlocks": [
+        1760
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c02",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        766,
+        767,
+        768
+      ],
+      "answerBlocks": [
+        1761
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c03",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        769,
+        770,
+        771
+      ],
+      "answerBlocks": [
+        1762
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c04",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        772,
+        773,
+        774
+      ],
+      "answerBlocks": [
+        1763
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        793
+      ]
+    },
+    {
+      "questionId": "geo10-b16-tn01",
+      "lesson": 16,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        776,
+        777
+      ],
+      "answerBlocks": [
+        1767
+      ],
+      "answerLabel": "B",
+      "exam": [
+        1,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": [
+        793
+      ]
+    },
+    {
+      "questionId": "geo10-b16-tn02",
+      "lesson": 16,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        778,
+        779
+      ],
+      "answerBlocks": [
+        1768
+      ],
+      "answerLabel": "D",
+      "exam": [
+        2,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-tn03",
+      "lesson": 16,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        780,
+        781
+      ],
+      "answerBlocks": [
+        1769
+      ],
+      "answerLabel": "C",
+      "exam": [
+        5,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-tn04",
+      "lesson": 16,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        782,
+        783
+      ],
+      "answerBlocks": [
+        1770
+      ],
+      "answerLabel": "D",
+      "exam": [
+        6,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-tn05",
+      "lesson": 16,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        784,
+        785
+      ],
+      "answerBlocks": [
+        1771
+      ],
+      "answerLabel": "D",
+      "exam": [
+        8,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-tn06",
+      "lesson": 16,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        786,
+        787
+      ],
+      "answerBlocks": [
+        1772
+      ],
+      "answerLabel": "A",
+      "exam": [
+        9,
+        14
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c05",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        789
+      ],
+      "answerBlocks": [
+        1764
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-c06",
+      "lesson": 16,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        790
+      ],
+      "answerBlocks": [
+        1765
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b16-tl01",
+      "lesson": 16,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        792,
+        793,
+        794,
+        795,
+        796,
+        797
+      ],
+      "answerBlocks": [
+        1774,
+        1775,
+        1776,
+        1777
+      ],
+      "answerLabel": null,
+      "exam": [
+        4,
+        2
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [
+        {
+          "block": 793,
+          "rows": [
+            [
+              "Độ cao (m)",
+              "0 đến dưới 500",
+              "500 đến dưới 1 200",
+              "1 200 đến dưới 1 600",
+              "1 600 đến dưới 2 000",
+              "2 000 đến dưới 2 800"
+            ],
+            [
+              "Thực vật",
+              "Rừng lá cứng",
+              "Rừng hỗn hợp",
+              "Rừng lá kim",
+              "Đồng cỏ núi",
+              "Địa y và cây bụi"
+            ]
+          ]
+        }
+      ],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c01",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        806,
+        807
+      ],
+      "answerBlocks": [
+        1781
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c02",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        808,
+        809
+      ],
+      "answerBlocks": [
+        1782
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c03",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        810,
+        811,
+        812
+      ],
+      "answerBlocks": [
+        1783
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c04",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        813,
+        814
+      ],
+      "answerBlocks": [
+        1784
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn01",
+      "lesson": 17,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        816,
+        817
+      ],
+      "answerBlocks": [
+        1788
+      ],
+      "answerLabel": "A",
+      "exam": [
+        1,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn02",
+      "lesson": 17,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        818,
+        819
+      ],
+      "answerBlocks": [
+        1789
+      ],
+      "answerLabel": "A",
+      "exam": [
+        2,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn03",
+      "lesson": 17,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        820,
+        821
+      ],
+      "answerBlocks": [
+        1790
+      ],
+      "answerLabel": "B",
+      "exam": [
+        3,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn04",
+      "lesson": 17,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        822,
+        823
+      ],
+      "answerBlocks": [
+        1791
+      ],
+      "answerLabel": "D",
+      "exam": [
+        4,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn05",
+      "lesson": 17,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        824,
+        825
+      ],
+      "answerBlocks": [
+        1792
+      ],
+      "answerLabel": "C",
+      "exam": [
+        5,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn06",
+      "lesson": 17,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        826,
+        827
+      ],
+      "answerBlocks": [
+        1793
+      ],
+      "answerLabel": "D",
+      "exam": [
+        6,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn07",
+      "lesson": 17,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        828,
+        829
+      ],
+      "answerBlocks": [
+        1794
+      ],
+      "answerLabel": "D",
+      "exam": [
+        7,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn08",
+      "lesson": 17,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        830,
+        831
+      ],
+      "answerBlocks": [
+        1795
+      ],
+      "answerLabel": "B",
+      "exam": [
+        8,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn09",
+      "lesson": 17,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        832,
+        833
+      ],
+      "answerBlocks": [
+        1796
+      ],
+      "answerLabel": "B",
+      "exam": [
+        9,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tn10",
+      "lesson": 17,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        834,
+        835
+      ],
+      "answerBlocks": [
+        1797
+      ],
+      "answerLabel": "D",
+      "exam": [
+        10,
+        15
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c05",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        837
+      ],
+      "answerBlocks": [
+        1785
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-c06",
+      "lesson": 17,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        838
+      ],
+      "answerBlocks": [
+        1786
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b17-tl01",
+      "lesson": 17,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        840,
+        841,
+        842,
+        843
+      ],
+      "answerBlocks": [
+        1799,
+        1800,
+        1801,
+        1802
+      ],
+      "answerLabel": null,
+      "exam": [
+        3,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c01",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        855,
+        856,
+        857
+      ],
+      "answerBlocks": [
+        1806
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c02",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        858,
+        859,
+        860
+      ],
+      "answerBlocks": [
+        1807
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c03",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        861,
+        862,
+        863
+      ],
+      "answerBlocks": [
+        1808
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c04",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        864,
+        865
+      ],
+      "answerBlocks": [
+        1809
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn01",
+      "lesson": 18,
+      "code": "TN",
+      "number": 1,
+      "questionBlocks": [
+        867,
+        868
+      ],
+      "answerBlocks": [
+        1813
+      ],
+      "answerLabel": "D",
+      "exam": [
+        1,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn02",
+      "lesson": 18,
+      "code": "TN",
+      "number": 2,
+      "questionBlocks": [
+        869,
+        870
+      ],
+      "answerBlocks": [
+        1814
+      ],
+      "answerLabel": "A",
+      "exam": [
+        2,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn03",
+      "lesson": 18,
+      "code": "TN",
+      "number": 3,
+      "questionBlocks": [
+        871,
+        872
+      ],
+      "answerBlocks": [
+        1815
+      ],
+      "answerLabel": "C",
+      "exam": [
+        3,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn04",
+      "lesson": 18,
+      "code": "TN",
+      "number": 4,
+      "questionBlocks": [
+        873,
+        874
+      ],
+      "answerBlocks": [
+        1816
+      ],
+      "answerLabel": "C",
+      "exam": [
+        4,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn05",
+      "lesson": 18,
+      "code": "TN",
+      "number": 5,
+      "questionBlocks": [
+        875,
+        876
+      ],
+      "answerBlocks": [
+        1817
+      ],
+      "answerLabel": "D",
+      "exam": [
+        5,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn06",
+      "lesson": 18,
+      "code": "TN",
+      "number": 6,
+      "questionBlocks": [
+        877,
+        878
+      ],
+      "answerBlocks": [
+        1818
+      ],
+      "answerLabel": "A",
+      "exam": [
+        6,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn07",
+      "lesson": 18,
+      "code": "TN",
+      "number": 7,
+      "questionBlocks": [
+        879,
+        880
+      ],
+      "answerBlocks": [
+        1819
+      ],
+      "answerLabel": "A",
+      "exam": [
+        7,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn08",
+      "lesson": 18,
+      "code": "TN",
+      "number": 8,
+      "questionBlocks": [
+        881,
+        882
+      ],
+      "answerBlocks": [
+        1820
+      ],
+      "answerLabel": "A",
+      "exam": [
+        8,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn09",
+      "lesson": 18,
+      "code": "TN",
+      "number": 9,
+      "questionBlocks": [
+        883,
+        884
+      ],
+      "answerBlocks": [
+        1821
+      ],
+      "answerLabel": "C",
+      "exam": [
+        9,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tn10",
+      "lesson": 18,
+      "code": "TN",
+      "number": 10,
+      "questionBlocks": [
+        885,
+        886
+      ],
+      "answerBlocks": [
+        1822
+      ],
+      "answerLabel": "B",
+      "exam": [
+        10,
+        16
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c05",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        888
+      ],
+      "answerBlocks": [
+        1810
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-c06",
+      "lesson": 18,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        889
+      ],
+      "answerBlocks": [
+        1811
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b18-tl01",
+      "lesson": 18,
+      "code": "TL",
+      "number": 1,
+      "questionBlocks": [
+        891,
+        892,
+        893,
+        894
+      ],
+      "answerBlocks": [
+        1824,
+        1825,
+        1826,
+        1827
+      ],
+      "answerLabel": null,
+      "exam": [
+        10,
+        1
+      ],
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c01",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        906,
+        907,
+        908
+      ],
+      "answerBlocks": [
+        1830
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c02",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        909,
+        910,
+        911
+      ],
+      "answerBlocks": [
+        1831
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c03",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        912,
+        913,
+        914
+      ],
+      "answerBlocks": [
+        1832
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c04",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        915,
+        916
+      ],
+      "answerBlocks": [
+        1833
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c05",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        918
+      ],
+      "answerBlocks": [
+        1834
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b19-c06",
+      "lesson": 19,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        919
+      ],
+      "answerBlocks": [
+        1835
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c01",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        929,
+        930,
+        931
+      ],
+      "answerBlocks": [
+        1838
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c02",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        932,
+        933,
+        934
+      ],
+      "answerBlocks": [
+        1839
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c03",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        935,
+        936,
+        937
+      ],
+      "answerBlocks": [
+        1840
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c04",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        938,
+        939,
+        940
+      ],
+      "answerBlocks": [
+        1841
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c05",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        942
+      ],
+      "answerBlocks": [
+        1842
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b20-c06",
+      "lesson": 20,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        943
+      ],
+      "answerBlocks": [
+        1843
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c01",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        952,
+        953,
+        954
+      ],
+      "answerBlocks": [
+        1846
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c02",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        955,
+        956,
+        957
+      ],
+      "answerBlocks": [
+        1847
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c03",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        958,
+        959,
+        960
+      ],
+      "answerBlocks": [
+        1848
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c04",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        961,
+        962
+      ],
+      "answerBlocks": [
+        1849
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c05",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        964
+      ],
+      "answerBlocks": [
+        1850
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b21-c06",
+      "lesson": 21,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        965
+      ],
+      "answerBlocks": [
+        1851
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c01",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        974,
+        975,
+        976
+      ],
+      "answerBlocks": [
+        1854
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c02",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        977,
+        978,
+        979
+      ],
+      "answerBlocks": [
+        1855
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c03",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        980,
+        981,
+        982
+      ],
+      "answerBlocks": [
+        1856
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c04",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        983,
+        984,
+        985
+      ],
+      "answerBlocks": [
+        1857
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c05",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        987
+      ],
+      "answerBlocks": [
+        1858
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b22-c06",
+      "lesson": 22,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        988
+      ],
+      "answerBlocks": [
+        1859
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c01",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        997,
+        998
+      ],
+      "answerBlocks": [
+        1862
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c02",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        999,
+        1000,
+        1001
+      ],
+      "answerBlocks": [
+        1863
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c03",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1002,
+        1003,
+        1004
+      ],
+      "answerBlocks": [
+        1864
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c04",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1005,
+        1006,
+        1007
+      ],
+      "answerBlocks": [
+        1865
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c05",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1009
+      ],
+      "answerBlocks": [
+        1866
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b23-c06",
+      "lesson": 23,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1010
+      ],
+      "answerBlocks": [
+        1867
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c01",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1019,
+        1020,
+        1021
+      ],
+      "answerBlocks": [
+        1870
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c02",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1022,
+        1023
+      ],
+      "answerBlocks": [
+        1871
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c03",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1024,
+        1025,
+        1026
+      ],
+      "answerBlocks": [
+        1872
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c04",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1027,
+        1028,
+        1029
+      ],
+      "answerBlocks": [
+        1873
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c05",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1031
+      ],
+      "answerBlocks": [
+        1874
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b24-c06",
+      "lesson": 24,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1032
+      ],
+      "answerBlocks": [
+        1875
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c01",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1041,
+        1042,
+        1043
+      ],
+      "answerBlocks": [
+        1878
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c02",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1044,
+        1045,
+        1046
+      ],
+      "answerBlocks": [
+        1879
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c03",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1047,
+        1048,
+        1049
+      ],
+      "answerBlocks": [
+        1880
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c04",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1050,
+        1051,
+        1052
+      ],
+      "answerBlocks": [
+        1881
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c05",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1054
+      ],
+      "answerBlocks": [
+        1882
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b25-c06",
+      "lesson": 25,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1055
+      ],
+      "answerBlocks": [
+        1883
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c01",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1065,
+        1066,
+        1067
+      ],
+      "answerBlocks": [
+        1886
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c02",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1068,
+        1069,
+        1070
+      ],
+      "answerBlocks": [
+        1887
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c03",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1071,
+        1072,
+        1073
+      ],
+      "answerBlocks": [
+        1888
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c04",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1074,
+        1075
+      ],
+      "answerBlocks": [
+        1889
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c05",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1077
+      ],
+      "answerBlocks": [
+        1890
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b26-c06",
+      "lesson": 26,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1078
+      ],
+      "answerBlocks": [
+        1891
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c01",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1087,
+        1088
+      ],
+      "answerBlocks": [
+        1894
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c02",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1089,
+        1090,
+        1091
+      ],
+      "answerBlocks": [
+        1895
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c03",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1092,
+        1093,
+        1094
+      ],
+      "answerBlocks": [
+        1896
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c04",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1095,
+        1096,
+        1097
+      ],
+      "answerBlocks": [
+        1897
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c05",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1099
+      ],
+      "answerBlocks": [
+        1898
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b27-c06",
+      "lesson": 27,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1100
+      ],
+      "answerBlocks": [
+        1899
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c01",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1109,
+        1110,
+        1111
+      ],
+      "answerBlocks": [
+        1902
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c02",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1112,
+        1113,
+        1114
+      ],
+      "answerBlocks": [
+        1903
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c03",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1115,
+        1116,
+        1117
+      ],
+      "answerBlocks": [
+        1904
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c04",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1118,
+        1119,
+        1120
+      ],
+      "answerBlocks": [
+        1905
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c05",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1122
+      ],
+      "answerBlocks": [
+        1906
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b28-c06",
+      "lesson": 28,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1123
+      ],
+      "answerBlocks": [
+        1907
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c01",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1132,
+        1133
+      ],
+      "answerBlocks": [
+        1910
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c02",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1134,
+        1135
+      ],
+      "answerBlocks": [
+        1911
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c03",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1136,
+        1137,
+        1138
+      ],
+      "answerBlocks": [
+        1912
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c04",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1139,
+        1140
+      ],
+      "answerBlocks": [
+        1913
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c05",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1142
+      ],
+      "answerBlocks": [
+        1914
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b29-c06",
+      "lesson": 29,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1143
+      ],
+      "answerBlocks": [
+        1915
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c01",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1152,
+        1153,
+        1154
+      ],
+      "answerBlocks": [
+        1918
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c02",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1155,
+        1156,
+        1157
+      ],
+      "answerBlocks": [
+        1919
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c03",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1158,
+        1159,
+        1160
+      ],
+      "answerBlocks": [
+        1920
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c04",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1161,
+        1162,
+        1163
+      ],
+      "answerBlocks": [
+        1921
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c05",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1165
+      ],
+      "answerBlocks": [
+        1922
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b30-c06",
+      "lesson": 30,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1166
+      ],
+      "answerBlocks": [
+        1923
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c01",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1176,
+        1177,
+        1178
+      ],
+      "answerBlocks": [
+        1926
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c02",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1179,
+        1180,
+        1181
+      ],
+      "answerBlocks": [
+        1927
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c03",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1182,
+        1183
+      ],
+      "answerBlocks": [
+        1928
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c04",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1184,
+        1185,
+        1186
+      ],
+      "answerBlocks": [
+        1929
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c05",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1188
+      ],
+      "answerBlocks": [
+        1930
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b31-c06",
+      "lesson": 31,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1189
+      ],
+      "answerBlocks": [
+        1931
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c01",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1198,
+        1199
+      ],
+      "answerBlocks": [
+        1934
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c02",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1200,
+        1201,
+        1202
+      ],
+      "answerBlocks": [
+        1935
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c03",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1203,
+        1204,
+        1205
+      ],
+      "answerBlocks": [
+        1936
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c04",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1206,
+        1207,
+        1208
+      ],
+      "answerBlocks": [
+        1937
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c05",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1210
+      ],
+      "answerBlocks": [
+        1938
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b32-c06",
+      "lesson": 32,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1211
+      ],
+      "answerBlocks": [
+        1939
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c01",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1220,
+        1221,
+        1222
+      ],
+      "answerBlocks": [
+        1942
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c02",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1223,
+        1224,
+        1225
+      ],
+      "answerBlocks": [
+        1943
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c03",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1226,
+        1227,
+        1228
+      ],
+      "answerBlocks": [
+        1944
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c04",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1229,
+        1230,
+        1231
+      ],
+      "answerBlocks": [
+        1945
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c05",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1233
+      ],
+      "answerBlocks": [
+        1946
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b33-c06",
+      "lesson": 33,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1234
+      ],
+      "answerBlocks": [
+        1947
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c01",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1243,
+        1244,
+        1245
+      ],
+      "answerBlocks": [
+        1950
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c02",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1246,
+        1247,
+        1248
+      ],
+      "answerBlocks": [
+        1951
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c03",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1249,
+        1250,
+        1251
+      ],
+      "answerBlocks": [
+        1952
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c04",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1252,
+        1253,
+        1254
+      ],
+      "answerBlocks": [
+        1953
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c05",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1256
+      ],
+      "answerBlocks": [
+        1954
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b34-c06",
+      "lesson": 34,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1257
+      ],
+      "answerBlocks": [
+        1955
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c01",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1266,
+        1267,
+        1268
+      ],
+      "answerBlocks": [
+        1958
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c02",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1269,
+        1270,
+        1271
+      ],
+      "answerBlocks": [
+        1959
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c03",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1272,
+        1273,
+        1274
+      ],
+      "answerBlocks": [
+        1960
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c04",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1275,
+        1276,
+        1277
+      ],
+      "answerBlocks": [
+        1961
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c05",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1279
+      ],
+      "answerBlocks": [
+        1962
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b35-c06",
+      "lesson": 35,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1280
+      ],
+      "answerBlocks": [
+        1963
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c01",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1289,
+        1290,
+        1291
+      ],
+      "answerBlocks": [
+        1966
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c02",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1292,
+        1293
+      ],
+      "answerBlocks": [
+        1967
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c03",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1294,
+        1295
+      ],
+      "answerBlocks": [
+        1968
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c04",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1296,
+        1297,
+        1298
+      ],
+      "answerBlocks": [
+        1969
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c05",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1300
+      ],
+      "answerBlocks": [
+        1970
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b36-c06",
+      "lesson": 36,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1301
+      ],
+      "answerBlocks": [
+        1971
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c01",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1310,
+        1311,
+        1312
+      ],
+      "answerBlocks": [
+        1974
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c02",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1313,
+        1314,
+        1315
+      ],
+      "answerBlocks": [
+        1975
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c03",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1316,
+        1317,
+        1318
+      ],
+      "answerBlocks": [
+        1976
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c04",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1319,
+        1320,
+        1321
+      ],
+      "answerBlocks": [
+        1977
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c05",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1323
+      ],
+      "answerBlocks": [
+        1978
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b37-c06",
+      "lesson": 37,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1324
+      ],
+      "answerBlocks": [
+        1979
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c01",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1333,
+        1334,
+        1335
+      ],
+      "answerBlocks": [
+        1982
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c02",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1336,
+        1337,
+        1338
+      ],
+      "answerBlocks": [
+        1983
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c03",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1339,
+        1340,
+        1341
+      ],
+      "answerBlocks": [
+        1984
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c04",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1342,
+        1343,
+        1344
+      ],
+      "answerBlocks": [
+        1985
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c05",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1346
+      ],
+      "answerBlocks": [
+        1986
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b38-c06",
+      "lesson": 38,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1347
+      ],
+      "answerBlocks": [
+        1987
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c01",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1356,
+        1357,
+        1358
+      ],
+      "answerBlocks": [
+        1990
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c02",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1359,
+        1360,
+        1361
+      ],
+      "answerBlocks": [
+        1991
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c03",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1362,
+        1363
+      ],
+      "answerBlocks": [
+        1992
+      ],
+      "answerLabel": "D",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c04",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1364,
+        1365
+      ],
+      "answerBlocks": [
+        1993
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c05",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1367
+      ],
+      "answerBlocks": [
+        1994
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b39-c06",
+      "lesson": 39,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1368
+      ],
+      "answerBlocks": [
+        1995
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c01",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 1,
+      "questionBlocks": [
+        1378,
+        1379,
+        1380
+      ],
+      "answerBlocks": [
+        1998
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c02",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 2,
+      "questionBlocks": [
+        1381,
+        1382
+      ],
+      "answerBlocks": [
+        1999
+      ],
+      "answerLabel": "C",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c03",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 3,
+      "questionBlocks": [
+        1383,
+        1384,
+        1385
+      ],
+      "answerBlocks": [
+        2000
+      ],
+      "answerLabel": "B",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c04",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 4,
+      "questionBlocks": [
+        1386,
+        1387
+      ],
+      "answerBlocks": [
+        2001
+      ],
+      "answerLabel": "A",
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c05",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 5,
+      "questionBlocks": [
+        1389
+      ],
+      "answerBlocks": [
+        2002
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    },
+    {
+      "questionId": "geo10-b40-c06",
+      "lesson": 40,
+      "code": "Câu",
+      "number": 6,
+      "questionBlocks": [
+        1390
+      ],
+      "answerBlocks": [
+        2003
+      ],
+      "answerLabel": null,
+      "exam": null,
+      "adjustedFromOriginalExam": false,
+      "tables": [],
+      "reusedTableBlocks": []
+    }
+  ],
+  "sourceDependencies": [
+    {
+      "questionId": "geo10-b06-tn06",
+      "note": "Tra cứu SGK: sơ đồ tiếp xúc mảng Na-xca và Nam Mỹ trong Bài 6, trang 21–23. Sơ đồ được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp."
+    },
+    {
+      "questionId": "geo10-b08-c01",
+      "note": "Tra cứu SGK: Hình 8.1 (trang 27) và Hình 6.2. Các bản đồ này được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp."
+    },
+    {
+      "questionId": "geo10-b08-c03",
+      "note": "Tra cứu SGK: Hình 8.1 (trang 27) và Hình 6.2. Các bản đồ này được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp."
+    },
+    {
+      "questionId": "geo10-b08-c05",
+      "note": "Tra cứu SGK: Hình 8.1 (trang 27) và Hình 6.2. Các bản đồ này được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp."
+    },
+    {
+      "questionId": "geo10-b08-c06",
+      "note": "Tra cứu SGK: Hình 8.1 (trang 27) và Hình 6.2. Các bản đồ này được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp."
+    },
+    {
+      "questionId": "geo10-b10-c01",
+      "note": "Tra cứu SGK: Hình 10.1–10.2, trang 35–36. Bản đồ các đới khí hậu và biểu đồ Hà Nội, U-pha, Va-len-ti-a được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp; bảng trạm X là dữ liệu giả định khác."
+    },
+    {
+      "questionId": "geo10-b10-c03",
+      "note": "Tra cứu SGK: Hình 10.1–10.2, trang 35–36. Bản đồ các đới khí hậu và biểu đồ Hà Nội, U-pha, Va-len-ti-a được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp; bảng trạm X là dữ liệu giả định khác."
+    },
+    {
+      "questionId": "geo10-b10-tn10",
+      "note": "Tra cứu SGK: Hình 10.1–10.2, trang 35–36. Bản đồ các đới khí hậu và biểu đồ Hà Nội, U-pha, Va-len-ti-a được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp; bảng trạm X là dữ liệu giả định khác."
+    },
+    {
+      "questionId": "geo10-b10-c05",
+      "note": "Tra cứu SGK: Hình 10.1–10.2, trang 35–36. Bản đồ các đới khí hậu và biểu đồ Hà Nội, U-pha, Va-len-ti-a được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp; bảng trạm X là dữ liệu giả định khác."
+    },
+    {
+      "questionId": "geo10-b10-c06",
+      "note": "Tra cứu SGK: Hình 10.1–10.2, trang 35–36. Bản đồ các đới khí hậu và biểu đồ Hà Nội, U-pha, Va-len-ti-a được dẫn chiếu nhưng chưa được nhúng trong tài liệu cung cấp; bảng trạm X là dữ liệu giả định khác."
+    },
+    {
+      "questionId": "geo10-b16-c01",
+      "note": "Tra cứu SGK: Hình 16.1–16.3, trang 49–50. Tài liệu cung cấp chỉ có bảng rút gọn Hình 16.3 tới dưới 2 800 m; không có bản đồ đất, thảm thực vật hoặc sơ đồ đầy đủ tới vùng băng tuyết."
+    },
+    {
+      "questionId": "geo10-b16-c02",
+      "note": "Tra cứu SGK: Hình 16.1–16.3, trang 49–50. Tài liệu cung cấp chỉ có bảng rút gọn Hình 16.3 tới dưới 2 800 m; không có bản đồ đất, thảm thực vật hoặc sơ đồ đầy đủ tới vùng băng tuyết."
+    },
+    {
+      "questionId": "geo10-b16-c03",
+      "note": "Tra cứu SGK: Hình 16.1–16.3, trang 49–50. Tài liệu cung cấp chỉ có bảng rút gọn Hình 16.3 tới dưới 2 800 m; không có bản đồ đất, thảm thực vật hoặc sơ đồ đầy đủ tới vùng băng tuyết."
+    },
+    {
+      "questionId": "geo10-b16-c05",
+      "note": "Tra cứu SGK: Hình 16.1–16.3, trang 49–50. Tài liệu cung cấp chỉ có bảng rút gọn Hình 16.3 tới dưới 2 800 m; không có bản đồ đất, thảm thực vật hoặc sơ đồ đầy đủ tới vùng băng tuyết."
+    },
+    {
+      "questionId": "geo10-b16-c06",
+      "note": "Tra cứu SGK: Hình 16.1–16.3, trang 49–50. Tài liệu cung cấp chỉ có bảng rút gọn Hình 16.3 tới dưới 2 800 m; không có bản đồ đất, thảm thực vật hoặc sơ đồ đầy đủ tới vùng băng tuyết."
+    },
+    {
+      "questionId": "geo10-b27-c01",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    },
+    {
+      "questionId": "geo10-b27-c02",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    },
+    {
+      "questionId": "geo10-b27-c03",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    },
+    {
+      "questionId": "geo10-b27-c04",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    },
+    {
+      "questionId": "geo10-b27-c05",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    },
+    {
+      "questionId": "geo10-b27-c06",
+      "note": "Tra cứu SGK: Bảng 27, trang 78. Tài liệu cung cấp chưa có bảng sản lượng đầu vào đầy đủ; biểu đồ mẫu chỉ ghi tỉ trọng đã làm tròn. Hãy mở bảng SGK khi làm các yêu cầu tính toán hoặc nhận xét theo bảng."
+    }
+  ],
+  "caveats": [
+    "Các câu cùng nội dung trong phần đề cương và đề học kì được giữ riêng theo mã gốc; các bộ đề tái sử dụng mã câu hỏi, không nhân bản ngân hàng.",
+    "Bài 9, TN 19 được bản nguồn ghi rõ là điều chỉnh từ Đề 10, câu 8; bộ học kì I giữ phiên bản điều chỉnh có trong tài liệu cung cấp.",
+    "Đáp án chép từ tài liệu do người dùng cung cấp, chưa kiểm định kiến thức hoặc đối chiếu lại SGK. Điểm trong hướng dẫn tự luận là biểu điểm của đề gốc.",
+    "Tự luận dùng đáp án tham khảo để học sinh tự so sánh; không dùng so khớp văn bản để chấm đúng/sai.",
+    "Bảng 13 được lấy nguyên từ TL 01 của Bài 13 và đính kèm sáu câu đề cương cùng nguồn. Bảng rút gọn Hình 16.3 chỉ đính kèm hai câu hỏi có thể trả lời đủ bằng phần bảng đó.",
+    "Bảng 27 với sản lượng từng loại chưa có trong phần văn bản/bảng của DOCX; hình tròn mẫu chỉ ghi tỉ trọng đã làm tròn. Giữ yêu cầu tra SGK, không suy ngược số liệu từ đáp án.",
+    "Hai biểu đồ mẫu nhúng trong DOCX được lưu nguyên gốc ở source-figures; không dùng hình mẫu đáp án để thay số liệu đầu vào của bài tập.",
+    "Các bảng giữ nguyên hàng, cột, đơn vị và ghi chú nguồn. Dữ liệu giả định vẫn được gắn nhãn như bản gốc.",
+    "Cấp độ khó mặc định 1 vì bản nguồn không phân loại 1–5. Chỉ rút gọn tiêu đề hiển thị dài; trường topic giữ toàn bộ tên bài gốc."
+  ]
+}

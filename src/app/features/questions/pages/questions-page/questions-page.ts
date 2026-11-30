@@ -2,6 +2,10 @@ import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
 import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
+import { SubjectFilter } from '../../../../shared/components/subject-filter/subject-filter';
+import { matchesSubject, setSubjectLabel, subjectValue } from '../../../../core/firebase/question-subjects';
+import { CurriculumFilter } from '../../../../shared/components/curriculum-filter/curriculum-filter';
+import { matchesCurriculum } from '../../../../core/firebase/question-curriculum';
 import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
@@ -10,14 +14,21 @@ import { DEMO_QUESTION_SETS } from '../../data/demo-question-sets';
 
 @Component({
   selector: 'app-questions-page',
-  imports: [Reveal, CatalogCard, RouterLink, RegionFilter],
+  imports: [Reveal, CatalogCard, RouterLink, RegionFilter, SubjectFilter, CurriculumFilter],
   templateUrl: './questions-page.html',
   styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-catalog.scss'],
 })
 export class QuestionsPage implements OnInit {
   readonly regionFilter = new RegionDiscovery();
-  readonly filteredSets = computed(() => this.sets().filter(set => this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
-  readonly showDemo = computed(() => this.regionFilter.matches(this.demo, this.demo.title));
+  readonly subject = signal('');
+  readonly grade = signal('');
+  readonly chapter = signal('');
+  readonly topic = signal('');
+  readonly subjectQuestions = computed(() => [...this.sets(), this.demo].flatMap(set => set.questions));
+  readonly curriculumQuestions = computed(() => this.subjectQuestions().filter(question => !this.subject() || subjectValue(question) === this.subject()));
+  readonly setSubjectLabel = setSubjectLabel;
+  readonly filteredSets = computed(() => this.sets().filter(set => this.matchesFilters(set) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly showDemo = computed(() => this.matchesFilters(this.demo) && this.regionFilter.matches(this.demo, this.demo.title));
   private readonly library = inject(QuestionLibraryService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
@@ -30,13 +41,31 @@ export class QuestionsPage implements OnInit {
   readonly selection = signal<Record<string, string[]>>({});
   readonly submitted = signal(false);
   readonly score = computed(() => {
-    const questions = this.activeSet()?.questions ?? [];
+    const all = this.activeSet()?.questions ?? [];
+    const questions = all.filter(question => question.type !== 'essay');
     return {
       correct: questions.filter((question) => this.isCorrect(question)).length,
       unanswered: questions.filter((question) => !(this.selection()[question.id]?.length)).length,
       total: questions.length,
+      essays: all.filter(question => question.type === 'essay').length,
     };
   });
+
+  changeSubject(value: string): void {
+    this.subject.set(value);
+    this.grade.set(''); this.chapter.set(''); this.topic.set('');
+  }
+
+  private matchesFilters(set: QuestionSet): boolean {
+    return matchesSubject(set, this.subject()) && set.questions.some(question =>
+      (!this.subject() || subjectValue(question) === this.subject()) &&
+      matchesCurriculum(question, this.grade(), this.chapter(), this.topic()));
+  }
+
+  writeEssay(question: LearningQuestion, value: string): void {
+    if (question.type !== 'essay' || this.submitted()) return;
+    this.selection.update(all => ({ ...all, [question.id]: value ? [value.slice(0, 10000)] : [] }));
+  }
 
   ngOnInit(): void { void this.load(); }
 
@@ -66,7 +95,7 @@ export class QuestionsPage implements OnInit {
 
   private focusAfterRender(selector: string): void {
     runInInjectionContext(this.injector, () => afterNextRender(() => {
-      (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+      (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>(selector)?.focus();
     }));
   }
 
@@ -107,6 +136,7 @@ export class QuestionsPage implements OnInit {
   }
 
   isCorrect(question: LearningQuestion): boolean {
+    if (question.type === 'essay') return false;
     const chosen = this.selection()[question.id] ?? [];
     return chosen.length === question.answers.length &&
       chosen.every((answer) => question.answers.includes(answer));

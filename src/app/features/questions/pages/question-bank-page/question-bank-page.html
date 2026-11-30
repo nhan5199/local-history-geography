@@ -23,10 +23,13 @@
           <button type="button" [class.active]="mode() === 'game'" [attr.aria-pressed]="mode() === 'game'" [disabled]="publishing()" (click)="changeMode('game')">Trò chơi</button>
         </div>
         <div class="filters">
+          <div><label for="bank-subject">Môn học</label><select id="bank-subject" [value]="subject()" [disabled]="loading() || publishing()" (change)="changeSubject($any($event.target).value)"><option value="">Tất cả môn học</option>@for (item of subjects(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }</select></div>
           <div><label for="bank-search">Tìm câu hỏi</label><input id="bank-search" type="search" placeholder="Nhập từ khóa…" [value]="search()" [disabled]="loading() || publishing()" (input)="changeSearch($any($event.target).value)" /></div>
           <div><label for="bank-difficulty">Độ khó</label><select id="bank-difficulty" [value]="difficulty()" [disabled]="loading() || publishing()" (change)="changeDifficulty($any($event.target).value)"><option value="all">Tất cả</option><option value="1">1 — Dễ nhất</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 — Khó nhất</option></select></div>
           <div><label for="bank-sort">Sắp xếp</label><select id="bank-sort" [value]="sort()" [disabled]="loading() || publishing()" (change)="changeSort($any($event.target).value)"><option value="newest">Mới tạo trước</option><option value="oldest">Cũ tạo trước</option><option value="easiest">Dễ trước</option><option value="hardest">Khó trước</option></select></div>
         </div>
+        <app-curriculum-filter [disabled]="loading() || publishing()" [questions]="curriculumQuestions()" [grade]="grade()" [chapter]="chapter()" [topic]="topic()"
+          (gradeChange)="changeCurriculum('grade', $event)" (chapterChange)="changeCurriculum('chapter', $event)" (topicChange)="changeCurriculum('topic', $event)" />
         @if (loading()) {
           <p role="status">Đang tải ngân hàng {{ mode() === 'questions' ? 'câu hỏi' : 'trò chơi' }}…</p>
         } @else if (!bank().length && !error()) {
@@ -38,7 +41,10 @@
             @for (question of filtered(); track question.id) {
               <li class="question-card" [class.chosen]="selectedIds().has(question.id)">
                 <label class="question-choice"><input type="checkbox" [checked]="selectedIds().has(question.id)" [disabled]="publishing() || (!selectedIds().has(question.id) && selectedIds().size >= 100)" (change)="toggleQuestion(question.id)" /><span>{{ question.prompt }}</span></label>
-                <div class="meta"><span>{{ labels[question.type] }}</span><span>Độ khó {{ question.difficulty }}/5</span><span>Tạo ngày {{ date(question.createdAt) }}</span></div>
+                <div class="meta"><span>{{ subjectLabel(question) }}</span><span>{{ labels[question.type] }}</span><span>Độ khó {{ question.difficulty }}/5</span><span>Tạo ngày {{ date(question.createdAt) }}</span></div>
+                @if (question.chapter || question.topic) { <p>{{ question.chapter }} · {{ question.topic }}</p> }
+                @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
+                @if (question.source) { <p>Nguồn: {{ question.source }}</p> }
                 <p><strong>Lựa chọn:</strong> {{ question.options.join(' · ') || '—' }}</p>
                 <p><strong>Đáp án:</strong> {{ answer(question) }}</p>
                 <p><strong>Giải thích:</strong> {{ question.explanation || '—' }}</p>
@@ -56,7 +62,7 @@
         </div>
         @if (prepared().length) {
           <div class="preview" aria-labelledby="preview-title"><h3 id="preview-title">Xem trước bài gồm {{ prepared().length }} câu</h3><p>Kiểm tra danh sách và đặt tên bài. Bài chỉ xuất hiện cho học sinh khi thầy cô bấm đăng.</p>
-            <ol>@for (question of prepared(); track question.id) { <li><strong>{{ question.prompt }}</strong><span>Độ khó {{ question.difficulty }}/5 · {{ labels[question.type] }}</span><span>Lựa chọn: {{ question.options.join(' · ') || '—' }}</span><span>Đáp án: {{ answer(question) }}</span><span>Giải thích: {{ question.explanation || '—' }}</span></li> }</ol>
+            <ol>@for (question of prepared(); track question.id) { <li><strong>{{ question.prompt }}</strong><span>{{ subjectLabel(question) }} · Độ khó {{ question.difficulty }}/5 · {{ labels[question.type] }}</span><span>Lựa chọn: {{ question.options.join(' · ') || '—' }}</span><span>Đáp án: {{ answer(question) }}</span><span>Giải thích: {{ question.explanation || '—' }}</span></li> }</ol>
             <label for="new-set-title">Tên bài <span aria-hidden="true">*</span></label>
             <input id="new-set-title" type="text" maxlength="100" [value]="title()" [disabled]="publishing()" (input)="title.set($any($event.target).value)" placeholder="Ví dụ: Ôn tập địa lí Đồng Nai" />
             <button type="button" class="primary" [disabled]="publishing() || !title().trim()" (click)="publish()">{{ publishing() ? 'Đang đăng bài…' : 'Đăng bài cho học sinh →' }}</button>

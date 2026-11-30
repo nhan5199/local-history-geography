@@ -39,9 +39,10 @@ non-file routes to `index.html` for client-side routing.
 ## Teacher tests and games
 
 Teachers sign in at `/teacher` to download an Excel template, preview an import,
-and save questions to the bank alone or publish a test/game at the same time.
+choose a suggested/custom subject, and save questions to the bank alone or publish a test/game at the same time.
 At `/teacher/bank`, browse the separate test and game banks by creation date or
-difficulty, filter them, and build a new activity from selected or random questions.
+difficulty, filter by subject, and build a new activity from selected or random questions.
+Student test/game catalogs also show and filter subjects; legacy questions remain available as unassigned.
 Difficulty ranges from 1–5 and defaults to 1 for older Excel files. See
 [teacher workflows and question formats](docs/questions.md) for limits and Firebase rules.
 

@@ -4,7 +4,7 @@
       <div>
         <span class="eyebrow">✦ GÓC LUYỆN TẬP</span>
         <h1>Thử tài cùng <em>Đồng Nai!</em></h1>
-        <p>Chọn một bộ câu hỏi, tìm đáp án rồi xem mình đã hiểu quê hương đến đâu nhé.</p>
+        <p>Chọn bộ đề theo môn học, chương và chủ đề. Làm trắc nghiệm hoặc viết tự luận rồi tự đối chiếu đáp án nhé.</p>
       </div>
       <svg class="art" viewBox="0 0 240 190" aria-hidden="true" focusable="false">
         <path d="M30 44q45-25 91 3 40-28 87-3v111q-45-17-87 12-45-29-91-12Z" fill="#fff9e5" stroke="#315b4c" stroke-width="5" stroke-linejoin="round"/>
@@ -19,12 +19,15 @@
       <button type="button" class="back" (click)="close()">← Chọn bộ câu hỏi khác</button>
       <div class="set-heading">
         <div><span class="eyebrow">{{ set.id === demo.id ? 'BÀI TẬP MẪU' : 'BỘ CÂU HỎI' }}</span><h2 id="active-set-title" tabindex="-1">{{ set.title }}</h2></div>
-        <p class="score">{{ set.questions.length }} câu hỏi</p>
+        <p class="score">{{ set.questions.length }} câu hỏi · {{ setSubjectLabel(set) }}</p>
       </div>
       @for (question of set.questions; track question.id; let index = $index) {
         <article class="question-card" [attr.aria-labelledby]="'question-' + index">
           <div class="question-top"><span class="number">{{ index + 1 }}</span><span class="type">{{ labels[question.type] }}</span></div>
           <h3 [id]="'question-' + index">{{ question.prompt }}</h3>
+          @if (question.chapter || question.topic) { <p class="hint">{{ question.chapter }} · {{ question.topic }}</p> }
+          @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
+          @if (question.source) { <p class="hint">Nguồn: {{ question.source }}</p> }
           @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
             <p class="hint">{{ question.type === 'multiple' ? 'Em có thể chọn nhiều đáp án.' : 'Chọn một đáp án.' }}</p>
             <div class="options" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" [attr.aria-labelledby]="'question-' + index">
@@ -46,6 +49,24 @@
                 @if (question.explanation) { <span>{{ question.explanation }}</span> }
               </div>
             }
+          } @else if (question.type === 'essay') {
+            <p class="hint" [id]="'essay-help-' + index">Viết câu trả lời của em. Sau khi lưu bài, đáp án sẽ hiện bên cạnh để em tự so sánh. Câu này không chấm đúng/sai.</p>
+            <div class="essay-comparison" [class.is-submitted]="submitted()">
+              <div>
+                <label class="essay-label" [for]="'essay-' + index">Câu trả lời của em</label>
+                <textarea [id]="'essay-' + index" rows="7" maxlength="10000" [readOnly]="submitted()"
+                  [attr.aria-describedby]="'essay-help-' + index" [value]="selection()[question.id]?.[0] || ''"
+                  (input)="writeEssay(question, $any($event.target).value)"></textarea>
+                @if (submitted() && !(selection()[question.id]?.[0]?.trim())) { <p class="hint">Em chưa viết câu trả lời.</p> }
+              </div>
+              @if (submitted()) {
+                <section class="essay-reference" [attr.aria-labelledby]="'reference-' + index">
+                  <h4 [id]="'reference-' + index">Đáp án tham khảo</h4>
+                  <p>{{ question.answers[0] }}</p>
+                  @if (question.explanation) { <p>{{ question.explanation }}</p> }
+                </section>
+              }
+            </div>
           } @else {
             <p class="hint">Dạng câu hỏi này dành cho trò chơi tương tác.</p>
           }
@@ -57,8 +78,9 @@
         <div class="practice-actions">
           @if (submitted()) {
             <div class="result" animate.enter="ui-enter" id="practice-result" tabindex="-1" role="status">
-              <strong>Em làm đúng {{ score().correct }}/{{ score().total }} câu.</strong>
+              @if (score().total) { <strong>Em làm đúng {{ score().correct }}/{{ score().total }} câu{{ score().essays ? ' trắc nghiệm' : '' }}.</strong> }
               @if (score().unanswered) { <span>{{ score().unanswered }} câu chưa trả lời được tính là chưa đúng.</span> }
+              @if (score().essays) { <span>Đã lưu bài làm. {{ score().essays }} câu tự luận để em tự so sánh với đáp án bên cạnh, không tính điểm.</span> }
             </div>
             <button type="button" class="submit" (click)="retry()">Làm lại</button>
           } @else {
@@ -67,13 +89,16 @@
         </div>
       }
     } @else {
-      <div class="list-heading"><div><h2 id="question-catalog-title" tabindex="-1">Chọn bài để bắt đầu</h2><p>Ba kiểu câu hỏi: một đáp án, nhiều đáp án và đúng hoặc sai.</p></div><a routerLink="/games">Đến góc trò chơi ↗</a></div>
+      <div class="list-heading"><div><h2 id="question-catalog-title" tabindex="-1">Chọn bài để bắt đầu</h2><p>Trắc nghiệm một đáp án, nhiều đáp án, đúng/sai và tự luận để tự đối chiếu.</p></div><a routerLink="/games">Đến góc trò chơi ↗</a></div>
       @if (loading()) { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
       @else if (error()) {
         <div class="status error" role="alert"><p>{{ error() }}</p><button type="button" (click)="load()">Thử tải lại</button></div>
       } @else if (sets().length === 0) { <p class="status">Chưa có bộ câu hỏi nào từ thư viện. Em có thể thử bài mẫu bên dưới.</p> }
       <app-region-filter [filter]="regionFilter" />
-      @if (!loading() && !error() && regionFilter.value() && !filteredSets().length) { <p class="status" role="status">Chưa có bài kiểm tra phù hợp với vùng đất này. Em hãy thử vùng khác hoặc xóa bộ lọc nhé.</p> }
+      <app-subject-filter [questions]="subjectQuestions()" [value]="subject()" (valueChange)="changeSubject($event)" />
+      <app-curriculum-filter [questions]="curriculumQuestions()" [(grade)]="grade" [(chapter)]="chapter" [(topic)]="topic" />
+      @if (grade() || chapter() || topic()) { <p class="hint">Bộ lọc tìm đề có chứa lớp, chương và chủ đề đã chọn; khi mở vẫn giữ toàn bộ câu trong đề.</p> }
+      @if (!loading() && !error() && (regionFilter.value() || subject() || grade() || chapter() || topic()) && !filteredSets().length) { <p class="status" role="status">Chưa có bài kiểm tra phù hợp với bộ lọc hiện tại. Em hãy thử môn học, chương, chủ đề khác hoặc xóa bộ lọc nhé.</p> }
       <div class="set-grid">
         @for (set of filteredSets(); track set.id) {
           <button type="button" appCatalogCard class="set-card catalog-card" (click)="open(set)">
@@ -83,7 +108,7 @@
             <span class="catalog-card-content">
               <span class="catalog-card-kicker">Bộ câu hỏi của lớp</span>
               <span class="catalog-card-title">{{ set.title }}</span>
-              <span class="catalog-card-meta">{{ set.questions.length }} câu hỏi · Ôn tập theo cách của em</span>
+              <span class="catalog-card-meta">{{ set.questions.length }} câu hỏi · {{ setSubjectLabel(set) }}</span>
               <span class="catalog-card-cta">Bắt đầu làm bài <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
             </span>
           </button>

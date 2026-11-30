@@ -1,6 +1,6 @@
 import { createEnvironmentInjector, Injector, runInInjectionContext, type EnvironmentInjector } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { QuestionLibraryService, validateLearningQuestion, validateQuestionSet } from './question-library.service';
+import { QuestionLibraryService, validateBankQuestion, validateLearningQuestion, validateQuestionSet } from './question-library.service';
 import { RealtimeDatabaseService } from './realtime-database.service';
 import { TeacherAuthService } from './teacher-auth.service';
 import { PublicCatalogContext } from '../../shared/data-access/public-catalog-context';
@@ -54,6 +54,31 @@ describe('QuestionLibraryService', () => {
     expect(validateLearningQuestion({ ...fill, difficulty: 6 }, 'game')).toBe(false);
   });
 
+  it('restores essay references and curriculum metadata from Firebase without enabling essays in games', async () => {
+    const essay = { id: 'essay-1', type: 'essay' as const, prompt: 'Phân tích bảng số liệu.', options: [],
+      answers: ['a) Nhận xét.\nb) Giải thích. '.repeat(30)], explanation: '', subject: 'Địa lí', grade: '10',
+      chapter: 'Chương 1', topic: 'Bài 2', source: 'Đề cương · SGK tr. 7', context: 'Năm | Giá trị\n2020 | 10' };
+    expect(validateLearningQuestion(essay, 'questions')).toBe(true);
+    expect(validateLearningQuestion(essay, 'game')).toBe(false);
+    for (const malformed of [{ ...essay, answers: [] }, { ...essay, answers: ['A', 'B'] },
+      { ...essay, options: ['A'] }, { ...essay, answers: ['x'.repeat(6001)] },
+      { ...essay, chapter: ' ' }, { ...essay, topic: 'x'.repeat(201) }]) {
+      expect(validateLearningQuestion(malformed, 'questions')).toBe(false);
+    }
+    const bank = { ...essay, options: undefined, difficulty: 1, mode: 'questions', createdAt: 1, createdBy: 'teacher-1' };
+    expect(validateBankQuestion(essay.id, bank, 'questions')?.options).toEqual([]);
+    database.readEntries.mockResolvedValue([]);
+    database.read.mockResolvedValue(null);
+    await service().importQuestions('Tự luận', 'questions', [essay], true);
+    const saved = database.updateRoot.mock.calls[0][0];
+    expect(saved['questionBank/questions/essay-1']).toMatchObject(essay);
+    const record = saved['questionSets/questions-0'];
+    record.questions[0].options = undefined;
+    expect(validateQuestionSet('questions-0', record, 'questions')?.questions[0]).toMatchObject(essay);
+    expect(validateQuestionSet('questions-99', { ...record, id: 'questions-99' }, 'questions')).not.toBeNull();
+    expect(validateQuestionSet('questions-100', { ...record, id: 'questions-100' }, 'questions')).toBeNull();
+  });
+
   it('reads every bank page in Firebase query order, including tied timestamps', async () => {
     const records = Array.from({ length: 26 }, (_, index) => ({
       ...fill, id: `q-${String(index).padStart(2, '0')}`, difficulty: index % 5 + 1,
@@ -70,6 +95,24 @@ describe('QuestionLibraryService', () => {
     expect(database.readEntries).toHaveBeenCalledTimes(2);
     auth.isTeacher.mockReturnValue(false);
     await expect(library.listBank('game')).rejects.toThrow('giáo viên');
+  });
+
+  it('validates subjects while keeping legacy records and persists the subject in bank and published questions', async () => {
+    for (const subject of ['', '   ', '\u00a0', '\u3000', 'Toán\u007f', 'Toán\u2028học', 12, 'x'.repeat(81), 'Toán\nTiếng Việt']) {
+      expect(validateLearningQuestion({ ...fill, subject }, 'game')).toBe(false);
+    }
+    expect(validateLearningQuestion(fill, 'game')).toBe(true);
+    const question = { ...fill, subject: '  Khoa học  ' };
+    expect(validateLearningQuestion(question, 'game')).toBe(true);
+    database.read.mockResolvedValue(null);
+    database.readEntries.mockResolvedValue([]);
+    await service().importQuestions('Khoa học', 'game', [question], true);
+    const payload = database.updateRoot.mock.calls[0][0];
+    expect(payload['questionBank/game/fill-1'].subject).toBe('Khoa học');
+    expect(payload['questionSets/game-0'].questions[0].subject).toBe('Khoa học');
+    database.read.mockResolvedValue({ 'game-0': payload['questionSets/game-0'] });
+    const sets = await service().list('game');
+    expect(sets[0].questions[0].subject).toBe('Khoa học');
   });
 
   it('imports bank entries and an optional test through one atomic root update', async () => {
@@ -105,6 +148,17 @@ describe('QuestionLibraryService', () => {
     await expect(library.importQuestions('', 'game', [fill], false)).rejects.toThrow('permission denied');
     expect(database.updateRoot).toHaveBeenCalledTimes(1);
     expect(database.set).not.toHaveBeenCalled();
+  });
+
+  it('reuses bank entries and published sets when a custom subject changes only letter case', async () => {
+    const saved = { ...fill, subject: 'Kĩ năng sống', difficulty: 1, mode: 'game', createdAt: 123, createdBy: 'teacher-1' };
+    const { mode, createdAt, createdBy, ...question } = saved;
+    database.readEntries.mockResolvedValue([[fill.id, saved]]);
+    database.read.mockResolvedValue({ 'game-0': { id: 'game-0', mode, createdAt, createdBy, title: 'Bài mới', published: true, questions: [question] } });
+    const library = service();
+    await expect(library.importQuestions('', 'game', [{ ...fill, subject: 'kĩ năng sống' }], false)).resolves.toBeNull();
+    await expect(library.importQuestions('Bài mới', 'game', [{ ...fill, subject: 'kĩ năng sống' }], true)).resolves.toBe('game-0');
+    expect(database.updateRoot).not.toHaveBeenCalled();
   });
 
   it('recognizes an atomic import committed before its acknowledgement was lost', async () => {
@@ -160,11 +214,11 @@ describe('QuestionLibraryService', () => {
     }));
   });
 
-  it('reports a full 30-slot catalog without trying to write', async () => {
+  it('reports a full 100-slot catalog without trying to write', async () => {
     database.read.mockResolvedValue(Object.fromEntries(
-      Array.from({ length: 30 }, (_, slot) => [`game-${slot}`, { mode: 'game' }]),
+      Array.from({ length: 100 }, (_, slot) => [`game-${slot}`, { mode: 'game' }]),
     ));
-    await expect(service().create('Bộ mới', 'game', [fill])).rejects.toThrow('đủ 30 bộ');
+    await expect(service().create('Bộ mới', 'game', [fill])).rejects.toThrow('đủ 100 bộ');
     expect(database.set).not.toHaveBeenCalled();
   });
 

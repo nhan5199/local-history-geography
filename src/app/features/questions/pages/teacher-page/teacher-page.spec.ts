@@ -4,9 +4,79 @@ import { provideRouter } from '@angular/router';
 import { TeacherAuthService } from '../../../../core/firebase/teacher-auth.service';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import { TeacherPage } from './teacher-page';
+import * as xlsx from 'xlsx';
 
 describe('TeacherPage', () => {
   beforeEach(() => { vi.clearAllMocks(); });
+
+  it('previews a supplied source set and preserves its source tags only after explicit publication', async () => {
+    const question = { id: 'geo10-b01-c05', type: 'essay' as const, prompt: 'Nêu vai trò.', options: [], answers: ['Đáp án'],
+      explanation: '', subject: 'Địa lí', grade: '10', chapter: 'Mở đầu', topic: 'Bài 1', context: 'Dữ liệu', source: 'Đề cương' };
+    const auth = { user: signal<unknown>({ uid: 'teacher' }), ready: signal(true), isTeacher: signal(true), error: signal(''), initialize: vi.fn(async () => {}) };
+    const library = { importQuestions: vi.fn(async () => null) };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ questions: [question], sets: [
+      { id: 'geo10-topic-01', title: 'Địa lí · Bài 1', kind: 'topic', questionIds: [question.id] },
+    ] }))));
+    try {
+      await TestBed.configureTestingModule({ imports: [TeacherPage], providers: [provideRouter([]),
+        { provide: TeacherAuthService, useValue: auth }, { provide: QuestionLibraryService, useValue: library }] }).compileComponents();
+      const fixture = TestBed.createComponent(TeacherPage);
+      await fixture.whenStable();
+      await fixture.componentInstance.loadSupplied();
+      fixture.componentInstance.suppliedId.set('geo10-topic-01');
+      fixture.componentInstance.previewSupplied();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.preview()).toEqual([question]);
+      expect(library.importQuestions).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.textContent).toContain('Đề cương');
+      fixture.componentInstance.createTest.set(true);
+      await fixture.componentInstance.publish(fixture.nativeElement.querySelector('#question-file'));
+      expect(library.importQuestions).toHaveBeenCalledWith('Địa lí · Bài 1', 'questions', [question], true);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('imports the selected subject and requires a new preview after changing subjects', async () => {
+    const auth = {
+      user: signal<unknown>({ uid: 'teacher' }), ready: signal(true), isTeacher: signal(true), error: signal(''),
+      initialize: vi.fn(async () => {}),
+    };
+    const library = { importQuestions: vi.fn(async () => 'questions-0') };
+    await TestBed.configureTestingModule({
+      imports: [TeacherPage], providers: [provideRouter([]),
+        { provide: TeacherAuthService, useValue: auth }, { provide: QuestionLibraryService, useValue: library }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(TeacherPage);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const subject = page.querySelector<HTMLInputElement>('#question-subject')!;
+    const fileInput = page.querySelector<HTMLInputElement>('#question-file')!;
+    subject.value = '';
+    subject.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fileInput.disabled).toBe(true);
+    subject.value = 'Toán';
+    subject.dispatchEvent(new Event('input'));
+    const book = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet([
+      ['Loại câu hỏi', 'Câu hỏi', 'Lựa chọn', 'Đáp án', 'Giải thích'],
+      ['single', 'Một cộng một?', '1|2', '2', ''],
+    ]), 'Questions');
+    const file = new File([xlsx.write(book, { type: 'array', bookType: 'xlsx' })], 'subjects.xlsx');
+    Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
+    await fixture.componentInstance.chooseFile({ target: fileInput } as unknown as Event);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.preview()[0].subject).toBe('Toán');
+    expect(page.querySelector('.preview-head')?.textContent).toContain('Toán');
+    subject.value = 'Kĩ năng sống';
+    subject.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.preview()).toEqual([]);
+    expect(library.importQuestions).not.toHaveBeenCalled();
+    Object.defineProperty(fileInput, 'files', { value: [file], configurable: true });
+    await fixture.componentInstance.chooseFile({ target: fileInput } as unknown as Event);
+    await fixture.componentInstance.publish(fileInput);
+    expect(library.importQuestions).toHaveBeenCalledWith('', 'questions', [expect.objectContaining({ subject: 'Kĩ năng sống' })], false);
+  });
 
   it('offers the template before login but keeps the importer behind teacher permission', async () => {
     const auth = {

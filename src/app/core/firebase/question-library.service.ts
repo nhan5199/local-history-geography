@@ -4,10 +4,13 @@ import { TeacherAuthService } from './teacher-auth.service';
 import { PublicCatalogContext } from '../../shared/data-access/public-catalog-context';
 import type { BankQuestion, LearningQuestion, QuestionSet, QuestionType } from './question.models';
 import { readRegionIds } from '../../shared/data-access/region-tags';
+import { normalizeSubject, validSubject } from './question-subjects';
+import { CURRICULUM_LIMITS, validCurriculumText } from './question-curriculum';
 
 export type QuestionMode = QuestionSet['mode'];
 interface Catalog { sets: QuestionSet[]; occupied: Set<string> }
-const TYPES: readonly QuestionType[] = ['single', 'multiple', 'yesno', 'order', 'match', 'fill'];
+const TYPES: readonly QuestionType[] = ['single', 'multiple', 'yesno', 'order', 'match', 'fill', 'essay'];
+export const QUESTION_CATALOG_LIMIT = 100;
 const ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 const BANK_PAGE_SIZE = 25;
 
@@ -19,6 +22,11 @@ function cleanQuestion(value: LearningQuestion): LearningQuestion & { difficulty
   return {
     id: value.id, type: value.type, prompt: value.prompt, options: [...value.options],
     answers: [...value.answers], explanation: value.explanation, difficulty: questionDifficulty(value),
+    ...(value.subject ? { subject: normalizeSubject(value.subject) } : {}),
+    ...Object.fromEntries(Object.keys(CURRICULUM_LIMITS)
+      .filter(key => value[key as keyof typeof CURRICULUM_LIMITS] !== undefined)
+      .map(key => [key, value[key as keyof typeof CURRICULUM_LIMITS]])),
+    ...(value.context ? { context: value.context } : {}),
   };
 }
 
@@ -27,18 +35,29 @@ function strings(value: unknown, maxCount: number, maxLength: number): value is 
     value.every(item => typeof item === 'string' && !!item.trim() && item.length <= maxLength);
 }
 
+function sameQuestions(a: readonly LearningQuestion[], b: readonly LearningQuestion[]): boolean {
+  const comparable = (questions: readonly LearningQuestion[]) => questions.map(question => ({
+    ...cleanQuestion(question), ...(question.subject ? { subject: normalizeSubject(question.subject).toLocaleLowerCase('vi') } : {}),
+  }));
+  return JSON.stringify(comparable(a)) === JSON.stringify(comparable(b));
+}
+
 /** Reject malformed records before displaying or publishing them. */
 export function validateLearningQuestion(value: unknown, mode: QuestionMode): value is LearningQuestion {
   if (!value || typeof value !== 'object') return false;
   const q = value as Record<string, unknown>;
   if (typeof q['id'] !== 'string' || !ID_PATTERN.test(q['id']) ||
       !TYPES.includes(q['type'] as QuestionType) ||
-      (mode === 'questions' && !['single', 'multiple', 'yesno'].includes(q['type'] as string)) ||
-      typeof q['prompt'] !== 'string' || !q['prompt'].trim() || q['prompt'].length > 500 ||
-      typeof q['explanation'] !== 'string' || q['explanation'].length > 500 ||
+      (mode === 'questions' && !['single', 'multiple', 'yesno', 'essay'].includes(q['type'] as string)) ||
+      (mode === 'game' && q['type'] === 'essay') ||
+      typeof q['prompt'] !== 'string' || !q['prompt'].trim() || q['prompt'].length > 4000 ||
+      typeof q['explanation'] !== 'string' || q['explanation'].length > 6000 ||
+      (q['subject'] !== undefined && !validSubject(q['subject'])) ||
+      Object.entries(CURRICULUM_LIMITS).some(([key, max]) => q[key] !== undefined && !validCurriculumText(q[key], max)) ||
+      (q['context'] !== undefined && (typeof q['context'] !== 'string' || q['context'].length > 10000)) ||
       (q['difficulty'] !== undefined && (typeof q['difficulty'] !== 'number' || !Number.isInteger(q['difficulty']) ||
         (q['difficulty'] as number) < 1 || (q['difficulty'] as number) > 5)) ||
-      !strings(q['options'], 10, 160) || !strings(q['answers'], 10, 160)) return false;
+      !strings(q['options'], 10, 300) || !strings(q['answers'], 10, q['type'] === 'essay' ? 6000 : 300)) return false;
   const options = q['options'] as string[];
   const answers = q['answers'] as string[];
   if (new Set(options).size !== options.length) return false;
@@ -58,12 +77,14 @@ export function validateLearningQuestion(value: unknown, mode: QuestionMode): va
     case 'fill':
       return options.length === 0 && answers.length >= 1 && answers.length <= 5 &&
         new Set(answers.map(answer => answer.toLocaleLowerCase('vi'))).size === answers.length;
+    case 'essay':
+      return options.length === 0 && answers.length === 1;
     default: return false;
   }
 }
 
 export function validateQuestionSet(id: string, value: unknown, mode: QuestionMode): QuestionSet | null {
-  if (!new RegExp(`^${mode}-([0-9]|[12][0-9])$`).test(id) || !value || typeof value !== 'object') return null;
+  if (!new RegExp(`^${mode}-([0-9]|[1-9][0-9])$`).test(id) || !value || typeof value !== 'object') return null;
   const record = value as Record<string, unknown>;
   if (record['id'] !== id || record['mode'] !== mode || record['published'] !== true ||
       typeof record['title'] !== 'string' || !record['title'].trim() || record['title'].length > 120 ||
@@ -75,7 +96,7 @@ export function validateQuestionSet(id: string, value: unknown, mode: QuestionMo
   const questions = record['questions'].map((value: unknown) => {
     if (!value || typeof value !== 'object') return value;
     const question = value as Record<string, unknown>;
-    return question['type'] === 'fill' && question['options'] === undefined
+    return ['fill', 'essay'].includes(question['type'] as string) && question['options'] === undefined
       ? { ...question, options: [] } : question;
   }) as LearningQuestion[];
   if (!questions.every(question => validateLearningQuestion(question, mode))) return null;
@@ -87,7 +108,7 @@ export function validateQuestionSet(id: string, value: unknown, mode: QuestionMo
 export function validateBankQuestion(id: string, value: unknown, mode: QuestionMode): BankQuestion | null {
   if (!value || typeof value !== 'object') return null;
   const record = value as Record<string, unknown>;
-  const question = record['type'] === 'fill' && record['options'] === undefined
+  const question = ['fill', 'essay'].includes(record['type'] as string) && record['options'] === undefined
     ? { ...record, options: [] } : record;
   if (record['id'] !== id || record['mode'] !== mode ||
       typeof record['difficulty'] !== 'number' || !Number.isInteger(record['difficulty']) ||
@@ -107,7 +128,7 @@ export class QuestionLibraryService {
   private readonly bankCatalogs = new Map<QuestionMode, Promise<BankQuestion[]>>();
   private bankUid: string | null = null;
 
-  /** At most one public, indexed, 30-record read per mode until this service publishes. */
+  /** At most one public, indexed, 100-record read per mode until this service publishes. */
   list(mode: QuestionMode): Promise<QuestionSet[]> {
     if (mode !== 'questions' && mode !== 'game') return Promise.reject(new Error('Chế độ câu hỏi không hợp lệ.'));
     return this.getCatalog(mode).then(catalog => {
@@ -183,9 +204,9 @@ export class QuestionLibraryService {
 
   private async readCatalog(mode: QuestionMode): Promise<Catalog> {
     const { orderByChild, equalTo, limitToFirst } = await import('firebase/database');
-    const raw = await this.database.read('questionSets', [orderByChild('mode'), equalTo(mode), limitToFirst(30)]);
+    const raw = await this.database.read('questionSets', [orderByChild('mode'), equalTo(mode), limitToFirst(QUESTION_CATALOG_LIMIT)]);
     if (!raw || typeof raw !== 'object') return { sets: [], occupied: new Set() };
-    const entries = Object.entries(raw).slice(0, 30);
+    const entries = Object.entries(raw).slice(0, QUESTION_CATALOG_LIMIT);
     return { occupied: new Set(entries.map(([id]) => id)), sets: entries
       .map(([id, value]) => validateQuestionSet(id, value, mode))
       .filter((set): set is QuestionSet => set !== null) };
@@ -206,8 +227,8 @@ export class QuestionLibraryService {
       throw new Error('Bộ câu hỏi cần 1–100 câu hợp lệ, không trùng mã.');
     }
     let catalog = await this.getCatalog(mode);
-    for (let attempts = 0; attempts < 30; attempts++) {
-      const id = Array.from({ length: 30 }, (_, slot) => `${mode}-${slot}`)
+    for (let attempts = 0; attempts < QUESTION_CATALOG_LIMIT; attempts++) {
+      const id = Array.from({ length: QUESTION_CATALOG_LIMIT }, (_, slot) => `${mode}-${slot}`)
         .find(candidate => !catalog.occupied.has(candidate));
       if (!id) break;
       try {
@@ -224,7 +245,7 @@ export class QuestionLibraryService {
         if (!catalog.occupied.has(id)) throw error;
       }
     }
-    throw new Error('Thư viện đã đủ 30 bộ cho chế độ này. Nhờ quản trị viên lưu trữ bộ cũ trước khi đăng thêm.');
+    throw new Error(`Thư viện đã đủ ${QUESTION_CATALOG_LIMIT} bộ cho chế độ này. Nhờ quản trị viên lưu trữ bộ cũ trước khi đăng thêm.`);
   }
 
   /** Import one workbook to the private bank and optionally publish its questions as a test. */
@@ -248,7 +269,7 @@ export class QuestionLibraryService {
       for (const question of clean) {
         const previous = existing.get(question.id);
         if (previous) {
-          if (JSON.stringify(cleanQuestion(previous)) !== JSON.stringify(question)) {
+          if (!sameQuestions([previous], [question])) {
             throw new Error('Mã câu hỏi đã tồn tại với nội dung khác trong ngân hàng.');
           }
         } else {
@@ -272,7 +293,7 @@ export class QuestionLibraryService {
     let catalog = await this.getCatalog(mode);
     const findMatching = (candidate: Catalog): QuestionSet | undefined =>
       candidate.sets.find(set => set.title === cleanTitle && set.createdBy === user.uid &&
-        JSON.stringify(set.questions) === JSON.stringify(clean));
+        sameQuestions(set.questions, clean));
     const matching = findMatching(catalog);
     if (matching) {
       try {
@@ -284,8 +305,8 @@ export class QuestionLibraryService {
       this.bankCatalogs.delete(mode);
       return matching.id;
     }
-    for (let attempts = 0; attempts < 30; attempts++) {
-      const id = Array.from({ length: 30 }, (_, slot) => `${mode}-${slot}`)
+    for (let attempts = 0; attempts < QUESTION_CATALOG_LIMIT; attempts++) {
+      const id = Array.from({ length: QUESTION_CATALOG_LIMIT }, (_, slot) => `${mode}-${slot}`)
         .find(candidate => !catalog.occupied.has(candidate));
       if (!id) break;
       const payload = { ...changes, [`questionSets/${id}`]: {
@@ -306,6 +327,6 @@ export class QuestionLibraryService {
         if (!catalog.occupied.has(id)) throw error;
       }
     }
-    throw new Error('Thư viện đã đủ 30 bộ cho chế độ này. Nhờ quản trị viên lưu trữ bộ cũ trước khi đăng thêm.');
+    throw new Error(`Thư viện đã đủ ${QUESTION_CATALOG_LIMIT} bộ cho chế độ này. Nhờ quản trị viên lưu trữ bộ cũ trước khi đăng thêm.`);
   }
 }

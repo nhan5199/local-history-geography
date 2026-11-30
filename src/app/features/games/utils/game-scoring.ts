@@ -27,5 +27,7 @@ export function isGameAnswerCorrect(question: LearningQuestion, response: GameRe
       return response.matched.length === answers.length && response.matched.every((item, index) => item === answers[index]);
     case 'fill':
       return answers.map(normalize).includes(normalize(response.filled));
+    case 'essay':
+      return false; // Essays belong to self-comparison tests, never game rounds.
   }
 }

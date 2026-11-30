@@ -2,6 +2,8 @@ import { Reveal } from '../../../../shared/directives/reveal';
 import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
 import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
+import { SubjectFilter } from '../../../../shared/components/subject-filter/subject-filter';
+import { matchesSubject, setSubjectLabel } from '../../../../core/firebase/question-subjects';
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
@@ -24,14 +26,17 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 @Component({
   selector: 'app-games-page',
-  imports: [Reveal, CatalogCard, FormsModule, RegionFilter],
+  imports: [Reveal, CatalogCard, FormsModule, RegionFilter, SubjectFilter],
   templateUrl: './games-page.html',
   styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss'],
 })
 export class GamesPage {
   readonly regionFilter = new RegionDiscovery();
-  readonly filteredSets = computed(() => this.sets().filter(set => this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
-  readonly filteredDemos = computed(() => this.demoSets.filter(set => this.regionFilter.matches(set, set.title)));
+  readonly subject = signal('');
+  readonly subjectQuestions = computed(() => [...this.sets(), ...this.demoSets].flatMap(set => set.questions));
+  readonly setSubjectLabel = setSubjectLabel;
+  readonly filteredSets = computed(() => this.sets().filter(set => matchesSubject(set, this.subject()) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly filteredDemos = computed(() => this.demoSets.filter(set => matchesSubject(set, this.subject()) && this.regionFilter.matches(set, set.title)));
   private readonly library = inject(QuestionLibraryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -86,6 +91,7 @@ export class GamesPage {
       case 'order': return this.ordered().length > 0;
       case 'match': return this.matches().length === question.options.length && this.matches().every(id => id !== null);
       case 'fill': return !!this.filled().trim();
+      case 'essay': return false;
     }
   });
 

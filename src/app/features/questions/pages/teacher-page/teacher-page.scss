@@ -12,3 +12,8 @@
 .mode-switch { border: 1px solid #819889; border-radius: 14px; }
 .panel input:not([type=radio]) { border: 1px solid #819889; border-radius: 14px; }
 .eyebrow { color: #91452f; }
+.preview-head h3, .notice { min-width: 0; overflow-wrap: anywhere; }
+.supplied-sets { border-block: 1px solid #b6c9aa; padding: 1.25rem 0; margin: 1.25rem 0; }
+.supplied-sets select { display: block; width: 100%; max-width: 100%; min-height: 48px; border: 1px solid #819889; border-radius: 12px; padding: .6rem; background: white; color: #294e42; margin: .5rem 0 1rem; }
+.question-context { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+td { white-space: pre-wrap; overflow-wrap: anywhere; }

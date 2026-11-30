@@ -43,6 +43,27 @@ describe('QuestionBankPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Cần tài khoản giáo viên');
   });
 
+  it('filters curriculum tags, clears stale selection and retains essay source material when publishing', async () => {
+    const essay: BankQuestion = { ...bank[0], id: 'essay', type: 'essay', options: [], answers: ['Tham khảo'],
+      subject: 'Địa lí', grade: '10', chapter: 'Chương 1', topic: 'Bài 2', source: 'SGK', context: 'Số liệu' };
+    library.listBank.mockResolvedValue([essay, { ...bank[1], chapter: 'Chương 2' }]);
+    const fixture = TestBed.createComponent(QuestionBankPage);
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+    component.toggleQuestion('b');
+    component.changeCurriculum('chapter', 'Chương 1');
+    expect(component.selectedIds().size).toBe(0);
+    expect(component.filtered().map(question => question.id)).toEqual(['essay']);
+    component.toggleQuestion('essay'); component.prepareSelected(); component.title.set('Bài tự luận');
+    await component.publish();
+    expect(library.create).toHaveBeenCalledWith('Bài tự luận', 'questions', [expect.objectContaining({
+      id: 'essay', type: 'essay', answers: ['Tham khảo'], grade: '10', chapter: 'Chương 1', topic: 'Bài 2', source: 'SGK', context: 'Số liệu',
+    })]);
+    expect(component.bank()).toHaveLength(2);
+    component.publishing.set(true); await fixture.whenStable();
+    expect([...fixture.nativeElement.querySelectorAll('app-curriculum-filter select')].every((el: HTMLSelectElement) => el.disabled)).toBe(true);
+  });
+
   it('filters selection and prepares unique random questions without publishing', async () => {
     const fixture = TestBed.createComponent(QuestionBankPage);
     fixture.detectChanges();
@@ -84,5 +105,44 @@ describe('QuestionBankPage', () => {
       answers: bank[0].answers, explanation: bank[0].explanation, difficulty: 1,
     }]);
     expect(component.prepared()).toHaveLength(0);
+  });
+
+  it('limits manual/random selection to the chosen subject, clears stale previews and publishes subject metadata', async () => {
+    library.listBank.mockResolvedValue([
+      { ...bank[0], subject: 'Toán' }, { ...bank[1], subject: 'Tiếng Việt' }, bank[2],
+    ]);
+    const fixture = TestBed.createComponent(QuestionBankPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('#bank-subject')!;
+    await vi.waitFor(() => expect(component.bank().map(question => question.subject)).toEqual(['Toán', 'Tiếng Việt', undefined]));
+    fixture.detectChanges();
+    select.value = 'subject:toán';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.filtered().map(question => question.id)).toEqual(['a']);
+    component.toggleQuestion('b');
+    expect(component.selectedIds().size).toBe(0);
+    component.randomCount.set('2');
+    component.prepareRandom();
+    expect(component.prepared()).toEqual([]);
+    component.randomCount.set('1');
+    component.prepareRandom();
+    expect(component.prepared().map(question => question.subject)).toEqual(['Toán']);
+    component.changeSubject('subject:tiếng việt');
+    expect(component.prepared()).toEqual([]);
+    expect(component.selectedIds().size).toBe(0);
+    component.toggleQuestion('b');
+    component.prepareSelected();
+    component.title.set('Đề Tiếng Việt');
+    await component.publish();
+    expect(library.create).toHaveBeenCalledWith('Đề Tiếng Việt', 'questions', [expect.objectContaining({ id: 'b', subject: 'Tiếng Việt' })]);
+    expect(component.bank()).toHaveLength(3);
+    component.changeSubject('unassigned');
+    expect(component.filtered().map(question => question.id)).toEqual(['c']);
+    component.changeMode('game');
+    expect(component.subject()).toBe('');
   });
 });

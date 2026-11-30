@@ -23,6 +23,7 @@ This Angular app helps elementary school students and teachers explore Đồng N
 - Label demo PDFs and panoramas clearly; retain source and license attribution. Do not present unrelated demo content as local curriculum.
 - Game ordering must support direct mouse/touch dragging, with a keyboard alternative. Matching displays removable connector lines. Center game answer controls and place checking/navigation buttons below them with clear spacing. Missing-word answers show one letter blank per character and handle Vietnamese combining marks.
 - Question lists behave as tests: equal-width choices, four short choices in a 2×2 grid (one column for long choices or narrow screens), and one “Lưu bài làm” action grades the complete test. Keep answers editable until submission and provide a full reset for retry.
+- Essay questions use self comparison: after submission, show the student's response beside the reference answer (stack vertically on phones). Exclude essays from automatic scores and unanswered penalties; preserve the full response and reference until retry.
 
 ## Firebase and safety
 

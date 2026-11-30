@@ -1,0 +1,140 @@
+# Bộ đề Địa lí 10 từ đề cương của chủ sở hữu
+
+Yêu cầu ngày 29/11/2026: đọc tệp Word đã cung cấp, giữ câu hỏi và đáp án,
+tạo nhiều bộ theo môn, chương và bài/chủ đề. Câu tự luận không chấm đúng/sai;
+sau khi nộp, đặt bài làm cạnh đáp án để học sinh tự so sánh. Không thu thập
+tên hay định danh học sinh.
+
+## Kế hoạch và tiêu chí nghiệm thu
+
+- [x] Trích xuất đầy đủ 40 bài, đối chiếu số lượng và mọi mã câu với đáp án;
+  giữ bảng số liệu, ý nhỏ và nguồn, không tự tạo phần còn thiếu.
+- [x] Tạo bộ theo bài, chương và 10 đề học kì I được dẫn trong tài liệu;
+  mã ổn định, không trùng câu trong một đề, tối đa 100 câu/đề.
+- [x] Hỗ trợ `essay` trong bộ đề, ngân hàng và Excel; giữ tương thích tệp cũ.
+- [x] Lọc theo môn, lớp, chương, chủ đề; dữ liệu cũ thiếu nhãn vẫn xem được.
+- [x] Chỉ chấm trắc nghiệm; tự luận có ô nhập, đáp án bên cạnh sau khi nộp,
+  bố cục dọc trên điện thoại và nút làm lại xóa toàn bộ bài làm.
+- [x] Kiểm tra nội dung, import, dịch vụ, giao diện, quy tắc emulator, toàn bộ
+  test và production build; đọc lại phần thay đổi thực tế.
+
+Trạng thái ban đầu: nhiều thay đổi chưa commit đã có sẵn; lưu baseline ở
+`tmp/geography-task/`. Không ghi Firebase production, commit hoặc deploy trong
+lượt này khi chưa có yêu cầu phát hành rõ ràng. Nguồn Word là dữ liệu giáo dục,
+không phải chỉ dẫn thao tác cho tác tử.
+
+## Kết quả và cách dùng
+
+Đã tạo **64 bộ đề** từ **420 câu** (320 trắc nghiệm một đáp án và 100 tự luận):
+40 bộ theo bài/chủ đề, 13 bộ theo chương và một bộ phần mở đầu, 10 đề học kì I.
+Mỗi đề học kì I có 16 trắc nghiệm và hai tự luận theo thứ tự mã đề gốc. Bộ lớn
+nhất có 54 câu. Các bộ tái sử dụng mã câu ổn định, không nhân bản câu trong ngân
+hàng. Các câu cùng nội dung nhưng khác mã trong tài liệu được giữ nguyên.
+
+Giáo viên vào `/teacher` → **Nạp danh sách bộ đề** trong phần **Bộ đề từ đề cương
+Địa lí 10** → chọn cách chia và tên đề → **Dùng bộ đề và xem trước**. Xem đầy đủ
+câu hỏi, số liệu, đáp án và nguồn, rồi chọn lưu ngân hàng hoặc vừa lưu vừa tạo bài.
+Nạp và xem trước chưa ghi Firebase. Học sinh chỉ thấy đề sau thao tác đăng bài
+của giáo viên; ứng dụng không dùng tài liệu như phương án thay thế khi Firebase lỗi.
+
+Câu tự luận có ô nhập tối đa 10.000 ký tự. Sau **Lưu bài làm**, câu trả lời và
+đáp án nằm cạnh nhau trên máy tính, xếp dọc trên điện thoại. Phần này không có
+nhãn đúng/sai, không tăng mẫu số điểm trắc nghiệm và không bị tính phạt khi bỏ
+trống. **Làm lại** xóa đáp án chọn, bài viết và kết quả. Bài làm chỉ nằm trong bộ
+nhớ trang, không gửi lên Firebase và không giữ qua tải lại trang. Biểu điểm chép
+trong đáp án là biểu điểm của tài liệu gốc, không phải điểm ứng dụng tự chấm.
+
+Excel cũ năm/sáu cột vẫn đọc được. Mẫu mới có `essay`/`tự luận` và các cột tùy
+chọn G–K: **Lớp**, **Chương**, **Chủ đề**, **Nguồn**, **Dữ liệu kèm theo**.
+Đáp án tự luận được giữ nguyên, kể cả xuống dòng và dấu `|`; các loại trắc nghiệm
+vẫn tách nhiều đáp án bằng `|`. Tự luận chỉ thuộc bộ đề, không thuộc trò chơi.
+
+Danh mục Firebase được nâng lên tối đa 100 vị trí/chế độ để có chỗ cho 64 đề
+cùng các đề hiện hữu; mỗi lần đọc công khai vẫn có chỉ mục, giới hạn 100 bản ghi
+và cache trong dịch vụ. Đề tối đa 100 câu; ngân hàng giữ truy vấn phân trang 25
+câu, chỉ giáo viên đọc/ghi. Quyền biên tập và tính bất biến bản ghi giữ nguyên.
+
+## Nguồn và giới hạn nội dung
+
+[Câu hỏi](../content/geography10/questions.json), [danh mục đề](../content/geography10/sets.json)
+và [đối chiếu nguồn](../content/geography10/provenance.json) được trích xuất có thể
+tái lập từ Word bằng `scripts/extract-geography-question-sets.py`. SHA-256 nguồn:
+`97af6033f63b3432d152bfa2f7f22e68dc8d16a451534d87ff575e18d3091454`.
+Chạy `node scripts/package-geography-question-sets.mjs` sau khi trích xuất để tạo
+gói xem trước trong `public/supplied-question-sets/geography10.json` (502.317 byte),
+chỉ tải khi giáo viên yêu cầu.
+
+Đã giữ bảy bảng số liệu (133 ô), mọi ý nhỏ và hướng dẫn của 20 tự luận bổ sung.
+Có **21 câu cần hình/bản đồ/bảng SGK chưa có đầy đủ trong Word**; mỗi câu ghi
+rõ yêu cầu tra cứu trong phần dữ liệu kèm theo. Không suy ngược số liệu từ đáp
+án hoặc biểu đồ đã làm tròn. Hai ảnh biểu đồ mẫu gốc được lưu ở
+`content/geography10/source-figures/`. Đáp án được đối chiếu mã với tài liệu do
+chủ sở hữu cung cấp; lượt này không kiểm định lại kiến thức bằng SGK bên ngoài.
+
+## Kiểm chứng ngày 29/11/2026
+
+- Trích xuất lại: 420 mã câu và 420 đối chiếu đáp án; 64 bộ; kết quả giống gói
+  công khai. Mỗi bộ bài và mỗi bộ chương bao phủ đủ 420 câu, mỗi câu đúng một
+  lần trong từng cách chia. Không bỏ sót hoặc cắt ngắn nội dung.
+- `npm test -- --watch=false`: **138/138**, 26 tệp test.
+- `npm run build`: đạt. Còn cảnh báo bundle ban đầu 553,12 kB so với mức cảnh báo
+  500 kB, các SCSS và hai thư viện CommonJS; không thay đổi ngưỡng kiểm tra.
+- `node scripts/check-question-bank-rules.mjs`: **91 kiểm tra đạt**, chỉ dùng
+  Auth/Database emulator. Gồm quyền khách/giáo viên, đáp án tự luận dài, dữ liệu
+  sai, chỉ mục đáp án thưa 2/9, tự luận bị từ chối trong trò chơi, giới hạn truy
+  vấn 100/101 và tính nguyên tử khi nhập ngân hàng kèm đề.
+- Chrome dùng Auth/Database emulator: đăng nhập tài khoản thử, nạp 64 bộ, xem
+  trước đề học kì I số 01, lưu 18 câu vào ngân hàng và tạo một đề. Đọc lại DB
+  xác nhận đủ 16 trắc nghiệm, hai tự luận, nguồn và nhãn; options rỗng được
+  Firebase bỏ đi và ứng dụng khôi phục đúng. Giao diện học sinh đọc chính đề đó,
+  nộp bài, giữ bài viết và chỉ chấm 16 trắc nghiệm; làm lại xóa đầy đủ.
+- Kiểm tra hình thực tế ở viewport 1440 px và 390 px: tự luận hai cột/một cột,
+  không tràn ngang; phím Tab có viền 3 px, reduced motion, lọc chương trong ngân
+  hàng và nguồn dài được xuống dòng. Kiểm tra ban đầu bằng fixture cục bộ được
+  bổ sung bằng luồng emulator thật như trên.
+- Rà soát độc lập phần ứng dụng/quy tắc đã phát hiện và xác nhận sửa lỗi chỉ mục
+  đáp án tự luận thưa; tự rà soát diff so với baseline giữ nguyên thay đổi cũ.
+
+**Trạng thái:** đã triển khai và kiểm chứng cục bộ; chưa commit, chưa phát hành
+giao diện hoặc quy tắc, chưa ghi dữ liệu production. Khi phát hành, giao diện
+và `firebase/database.rules.json` cần đi cùng nhau; quy tắc production cũ giới
+hạn 30 bản ghi và chưa nhận loại tự luận/nhãn mới.
+
+## Làm thử và kiểm chứng lại ngày 30/11/2026
+
+Chủ sở hữu yêu cầu tự làm các đề mới, sửa lỗi nếu có rồi push code. Đã thêm
+64 kiểm thử thao tác DOM dùng đúng gói câu hỏi công khai, đi qua bước khôi phục
+mảng lựa chọn rỗng mà Realtime Database bỏ đi. Mỗi đề được làm với toàn bộ trắc
+nghiệm đúng, bài tự luận nhiều dòng, rồi làm lại với một câu sai, một câu đúng
+và các câu còn lại bỏ trống. Kiểm tra đổi đáp án trước nộp, điểm số, đáp án tham
+khảo đầy đủ, bài viết được giữ sau nộp và mọi câu trả lời được xóa khi làm lại.
+
+Chrome hiện có của chủ sở hữu (hồ sơ Nhân) kết nối Auth/Database emulator, đọc
+đủ 64 đề và kiểm tra trực tiếp:
+
+- Bài 40: tự làm đạt 4/4 trắc nghiệm và viết hai tự luận. Lượt sau làm sai một
+  câu, đúng một câu, bỏ hai câu: kết quả 1/4, chỉ hai trắc nghiệm bị tính bỏ trống;
+  tự luận trống vẫn chỉ dùng để tự đối chiếu.
+- Đề học kì I số 01: tự trả lời đầy đủ, đạt 16/16 trắc nghiệm và viết hai bài
+  tự luận; bảng số liệu, bài viết và đáp án tham khảo được giữ nguyên.
+- Chương 5, đề dài nhất 54 câu: nộp trống cho kết quả 0/42 trắc nghiệm, 42 câu
+  bỏ trống và 12 tự luận không tính điểm; làm lại xóa kết quả.
+- Bố cục 900 px và phóng to 200% (450 CSS px): tự luận chuyển từ hai cột sang
+  xếp dọc, nguồn dài xuống dòng; bàn phím dùng Tab, phím mũi tên và Enter.
+
+Phát hiện và sửa một lỗi vị trí cuộn: mở đề ở cuối danh sách dài có thể giữ màn
+hình ở cuối bài; nộp/làm lại cũng không cuộn đến đích focus. Bỏ `preventScroll`
+ở thao tác focus sau render. Thử lại cùng luồng xác nhận mở/làm lại đưa tiêu đề
+và câu đầu vào màn hình, nộp bài đưa kết quả vào màn hình.
+
+Kiểm tra cuối sau sửa: `npm test -- --watch=false` **202/202**, 27 tệp; production
+build đạt với các cảnh báo bundle/SCSS/CommonJS đã có. **91 kiểm tra quy tắc**
+trên emulator đạt. Rà soát độc lập phần quyền truy cập, kiểm tra dữ liệu và đăng
+đề không phát hiện lỗi đáng kể; không có rà soát độc lập giao diện. Không ghi
+Firebase production hoặc triển khai trong lượt này.
+
+GitHub hiện chặn push: Git CLI dùng `GoergeNguyen` bị HTTP 403; kết nối GitHub
+đúng `nhan5199` cũng trả `Resource not accessible by integration` khi tạo Git
+blob. Có thể commit cục bộ; cần khôi phục quyền ghi trước khi push. Việc kiểm
+tra này không xác nhận lại kiến thức của 420 câu bằng SGK bên ngoài; 21 câu
+phụ thuộc hình/bảng SGK vẫn giữ ghi chú nguồn như trước.

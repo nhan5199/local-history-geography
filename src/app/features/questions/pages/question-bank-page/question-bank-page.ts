@@ -4,12 +4,15 @@ import { RouterLink } from '@angular/router';
 import { TeacherAuthService } from '../../../../core/firebase/teacher-auth.service';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import { QUESTION_TYPE_LABELS, type BankQuestion, type LearningQuestion, type QuestionSet } from '../../../../core/firebase/question.models';
+import { subjectLabel, subjectOptions, subjectValue } from '../../../../core/firebase/question-subjects';
+import { CurriculumFilter } from '../../../../shared/components/curriculum-filter/curriculum-filter';
+import { matchesCurriculum } from '../../../../core/firebase/question-curriculum';
 
 type BankSort = 'newest' | 'oldest' | 'easiest' | 'hardest';
 
 @Component({
   selector: 'app-question-bank-page',
-  imports: [Reveal, RouterLink],
+  imports: [Reveal, RouterLink, CurriculumFilter],
   templateUrl: './question-bank-page.html',
   styleUrl: './question-bank-page.scss',
 })
@@ -27,6 +30,13 @@ export class QuestionBankPage implements OnInit {
   readonly sort = signal<BankSort>('newest');
   readonly difficulty = signal('all');
   readonly search = signal('');
+  readonly subject = signal('');
+  readonly grade = signal('');
+  readonly chapter = signal('');
+  readonly topic = signal('');
+  readonly curriculumQuestions = computed(() => this.bank().filter(question => !this.subject() || subjectValue(question) === this.subject()));
+  readonly subjects = computed(() => subjectOptions(this.bank()));
+  readonly subjectLabel = subjectLabel;
   readonly selectedIds = signal<ReadonlySet<string>>(new Set());
   readonly preparedIds = signal<string[]>([]);
   readonly randomCount = signal('1');
@@ -35,9 +45,12 @@ export class QuestionBankPage implements OnInit {
   readonly filtered = computed(() => {
     const difficulty = this.difficulty();
     const query = this.normalize(this.search().trim());
+    const subject = this.subject();
     const sort = this.sort();
     return this.bank()
-      .filter(question => (difficulty === 'all' || question.difficulty === Number(difficulty)) &&
+      .filter(question => (!subject || subjectValue(question) === subject) &&
+        matchesCurriculum(question, this.grade(), this.chapter(), this.topic()) &&
+        (difficulty === 'all' || question.difficulty === Number(difficulty)) &&
         (!query || this.normalize([question.prompt, ...question.options, ...question.answers].join(' ')).includes(query)))
       .sort((a, b) => {
         switch (sort) {
@@ -91,6 +104,8 @@ export class QuestionBankPage implements OnInit {
     this.selectedIds.set(new Set());
     this.preparedIds.set([]);
     this.difficulty.set('all');
+    this.subject.set('');
+    this.grade.set(''); this.chapter.set(''); this.topic.set('');
     this.search.set('');
     this.title.set('');
     this.success.set('');
@@ -99,6 +114,17 @@ export class QuestionBankPage implements OnInit {
 
   changeDifficulty(value: string): void {
     this.difficulty.set(value);
+    this.pruneSelection();
+  }
+
+  changeSubject(value: string): void {
+    this.subject.set(value);
+    this.grade.set(''); this.chapter.set(''); this.topic.set('');
+    this.pruneSelection();
+  }
+
+  changeCurriculum(field: 'grade' | 'chapter' | 'topic', value: string): void {
+    this[field].set(value);
     this.pruneSelection();
   }
 
@@ -154,8 +180,8 @@ export class QuestionBankPage implements OnInit {
     this.error.set('');
     this.success.set('');
     try {
-      const questions: LearningQuestion[] = this.prepared().map(({ id, type, prompt, options, answers, explanation, difficulty }) =>
-        ({ id, type, prompt, options: [...options], answers: [...answers], explanation, difficulty }));
+      const questions: LearningQuestion[] = this.prepared().map(({ mode, createdAt, createdBy, ...question }) =>
+        ({ ...question, options: [...question.options], answers: [...question.answers] }));
       await this.library.create(this.title().trim(), this.mode(), questions);
       this.success.set(`Đã đăng bài “${this.title().trim()}” gồm ${questions.length} câu.`);
       this.title.set('');
