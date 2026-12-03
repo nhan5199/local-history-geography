@@ -38,7 +38,7 @@ hàng. Các câu cùng nội dung nhưng khác mã trong tài liệu được gi
 
 **Cập nhật 03/12/2026:** quy tắc giữ mã nguồn ở trên từng để câu cùng nội dung
 lọt vào một đề. Bản sửa cục bộ giữ nguyên ngân hàng gốc nhưng chỉ giữ một lần
-xuất hiện trong mỗi đề. Xem mục sửa câu trùng bên dưới; chưa phát hành bản sửa.
+xuất hiện trong mỗi đề. Bản sửa đã được phát hành ngày 03/12/2026; xem kết quả bên dưới.
 
 Giáo viên vào `/teacher` → **Nạp danh sách bộ đề** trong phần **Bộ đề từ đề cương
 Địa lí 10** → chọn cách chia và tên đề → **Dùng bộ đề và xem trước**. Xem đầy đủ
@@ -284,6 +284,48 @@ Kiểm chứng sau sửa:
 - Tự rà soát diff và `git diff --check` đạt; so sánh baseline xác nhận 18 tệp
   đã sửa trước đó giữ nguyên diff, roadmap chỉ nhận cập nhật liên quan tác vụ.
 
-**Trạng thái:** đã sửa và kiểm chứng cục bộ; chưa commit, push hoặc deploy.
-Production vẫn dùng frontend cũ cho đến khi phát hành bản sửa. Không ghi Firebase,
-không thay đổi quyền hoặc quy tắc và không thực hiện di trú/xóa dữ liệu.
+**Trạng thái trước yêu cầu phát hành:** đã sửa và kiểm chứng cục bộ. Việc phát hành
+theo yêu cầu tiếp theo của chủ sở hữu được ghi bên dưới.
+
+### Phát hành bản sửa ngày 03/12/2026
+
+Chủ sở hữu yêu cầu “push code và deploy”. Commit
+[`b016280`](https://github.com/nhan5199/local-history-geography/commit/b016280ac9f29c4c258736a176ca741180c9796d)
+đã được push lên `origin/main`; đọc lại remote xác nhận đúng SHA đầy đủ.
+Commit chỉ có 19 tệp thuộc sửa câu trùng; phần roadmap của tác vụ được stage
+riêng, giữ các thay đổi giao diện/nội dung/quy tắc đang có ở working tree.
+
+Snapshot của chính tree commit (`d4ec85a3df529102d04c2797d448e523b909d9fd`)
+được xuất ra thư mục phát hành, dùng dependencies hiện có và chạy lại:
+
+- **212/212** kiểm thử Angular, 28 tệp, cùng **8/8** kiểm thử công cụ phát hành.
+  Hai kiểm thử shell giao diện thuộc phần thay đổi chưa phát hành không nằm trong
+  snapshot này, nên con số khác 214 của working tree ở lượt trước.
+- Production build đạt, initial **554,83 kB**; cảnh báo bundle/SCSS/CommonJS vẫn
+  giữ nguyên ngưỡng. Artifact có 84 tệp; không dùng build của working tree bẩn.
+- Vercel CLI hiện có được xác minh đúng project
+  `prj_LYWEUgsBnnCb2ChkSaqgcvHoRL23`, đang giữ tên miền chính. Dự án này không
+  nối Git, nên phát hành artifact đã build trực tiếp, chờ trạng thái READY rồi
+  promote cùng alias hiện hữu. Không đổi project/domain hay liên kết Git.
+
+Deployment **`dpl_GBNVfB3N4fQskgiTpdZXnWnMMJY4`**, URL
+`https://local-history-geography-e7wvexive.vercel.app`, đã được promote thành công
+lên [tên miền chính](https://giaoducdiaphuongdongnai.com/questions).
+Đối chiếu trực tiếp tên miền xác nhận **84/84 tệp SHA-256** giống artifact và
+**10/10 đường dẫn SPA** trả đúng HTML. Đọc có giới hạn từ Firebase vẫn có 66 đề,
+trong đó 64 Địa lí; chuẩn hóa từng đề cũ cho kết quả đúng từng câu/đáp án của
+gói nguồn đã lọc trùng. Không ghi Firebase, không đổi quyền/quy tắc hoặc xóa dữ liệu.
+
+Chrome Default hiện có của chủ sở hữu (hồ sơ Nhân, tài khoản Google đúng
+`nhannguyenn510@gmail.com`) đã mở tên miền chính: danh mục tải đủ đề và hiển thị
+Bài 1 có **10 câu**, Bài 2 có 10, chương 5 có 46, mười đề học kì có 18 câu/đề.
+Đã xem ảnh giao diện thật. Kết nối browser host không khả dụng; native Computer
+Use xem được danh mục rồi báo helper đang có yêu cầu khác khi kiểm tra sâu hơn.
+Vì vậy không tuyên bố đã làm lại toàn bộ thao tác nộp/làm lại trên production
+trong lượt phát hành; luồng đó đã đạt trên ứng dụng cục bộ đọc dữ liệu thật và
+trong 64 kiểm thử DOM của chính snapshot phát hành.
+
+Biên nhận artifact/đối chiếu công khai ở
+`tmp/geography-dedup-20261203/release/`. **Trạng thái: code đã commit, push và
+deploy; bản sửa đang phục vụ tên miền chính.** Các thay đổi khác trong workspace
+vẫn được giữ riêng.
