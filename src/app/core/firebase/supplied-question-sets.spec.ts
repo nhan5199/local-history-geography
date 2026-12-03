@@ -12,6 +12,15 @@ describe('supplied question collections', () => {
     expect(result[0]).toMatchObject({ id: set.id, kind: 'topic', mode: 'questions' });
   });
 
+  it('normalizes older source sets by content while retaining questions with different supplied data', () => {
+    const repeated = { ...question, id: 'source-2', explanation: 'Different attribution.' };
+    const table = { ...question, id: 'table', context: '2020 | 10' };
+    const questions = [question, repeated, table];
+    const result = parseSuppliedQuestionSets({ questions, sets: [{ ...set, questionIds: questions.map(q => q.id) }] });
+    expect(result[0].questions).toEqual([question, table]);
+    expect(questions).toHaveLength(3);
+  });
+
   it('rejects missing, repeated and malformed questions instead of dropping them', () => {
     for (const data of [
       { questions: [question], sets: [{ ...set, questionIds: ['missing'] }] },

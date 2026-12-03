@@ -31,6 +31,30 @@ describe('QuestionLibraryService', () => {
     database.updateRoot.mockResolvedValue(undefined);
   });
 
+  it('reads legacy sets once per question content even when IDs and explanations differ', () => {
+    const repeated = { ...fill, id: 'source-2', prompt: `  ${fill.prompt.normalize('NFD')}  `,
+      answers: ['Tây'], explanation: 'Another source reference' };
+    const original = [fill, repeated, { ...fill, id: 'table-1', context: '2020 | 10' }];
+    const result = validateQuestionSet('game-0', { id: 'game-0', title: 'Legacy', mode: 'game',
+      published: true, createdBy: 'teacher-1', createdAt: 1, questions: original }, 'game');
+    expect(result?.questions.map(q => q.id)).toEqual(['fill-1', 'table-1']);
+    expect(original).toHaveLength(3);
+  });
+
+  it('rejects duplicate content before publishing or importing a test, but preserves bank-only source records', async () => {
+    database.readEntries.mockResolvedValue([]);
+    database.read.mockResolvedValue(null);
+    const duplicate = { ...fill, id: 'other-source', explanation: 'Different source.' };
+    await expect(service().create('Duplicate', 'game', [fill, duplicate])).rejects.toThrow('trùng nội dung');
+    await expect(service().importQuestions('Duplicate', 'game', [fill, duplicate], true)).rejects.toThrow('trùng nội dung');
+    expect(database.set).not.toHaveBeenCalled();
+    expect(database.updateRoot).not.toHaveBeenCalled();
+    await service().importQuestions('', 'game', [fill, duplicate], false);
+    expect(Object.keys(database.updateRoot.mock.calls[0][0])).toEqual([
+      'questionBank/game/fill-1', 'questionBank/game/other-source',
+    ]);
+  });
+
   it('restores empty fill options removed by Realtime Database and caches the bounded catalog', async () => {
     database.read.mockResolvedValue({ 'game-1': {
       id: 'game-1', title: 'Bộ mẫu', mode: 'game', published: true, createdBy: 'teacher-1', createdAt: 1,

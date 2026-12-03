@@ -32,6 +32,27 @@ describe('QuestionBankPage', () => {
     }).compileComponents();
   });
 
+  it('samples distinct content and refuses manual duplicates without removing bank records', async () => {
+    library.listBank.mockResolvedValue([...bank, { ...bank[0], id: 'duplicate-a', createdAt: 40,
+      options: [...bank[0].options].reverse(), explanation: 'Other reference.' }]);
+    const fixture = TestBed.createComponent(QuestionBankPage);
+    await fixture.whenStable();
+    const component = fixture.componentInstance;
+    component.randomCount.set('4');
+    component.prepareRandom();
+    expect(component.prepared()).toEqual([]);
+    expect(component.error()).toContain('3');
+    component.randomCount.set('3');
+    component.prepareRandom();
+    expect(new Set(component.prepared().map(q => q.prompt)).size).toBe(3);
+    component.selectedIds.set(new Set(['a', 'duplicate-a']));
+    component.prepareSelected();
+    expect(component.prepared()).toEqual([]);
+    expect(component.error()).toContain('trùng nội dung');
+    expect(component.bank()).toHaveLength(4);
+    expect(library.create).not.toHaveBeenCalled();
+  });
+
   it('keeps the bank private and reads only after teacher access', async () => {
     auth.user.set(null);
     auth.isTeacher.set(false);

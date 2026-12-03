@@ -7,9 +7,19 @@ import { QuestionsPage } from './questions-page';
 
 // Exercise the shipped source and the shape returned by Realtime Database,
 // which omits empty options arrays, rather than a miniature invented quiz.
-const sets = parseSuppliedQuestionSets(collection).map((set, index) => {
+const previews = parseSuppliedQuestionSets(collection);
+const byId = new Map(collection.questions.map(question => [question.id, question]));
+// Reconstruct the originally published topic/chapter sets, including repeated
+// questions under different source IDs. The current source package is clean.
+const sets = collection.sets.map((set, index) => {
+  const ids = set.kind === 'topic'
+    ? collection.provenance.lessons.find(lesson => lesson.topic === set.topic)!.questionIds
+    : set.kind === 'chapter'
+      ? collection.questions.filter(question => question.chapter === set.chapter).map(question => question.id)
+      : set.questionIds;
   const id = `questions-${index}`;
-  const stored = JSON.parse(JSON.stringify({ ...set, id, published: true }), (_key, value) =>
+  const stored = JSON.parse(JSON.stringify({ ...previews[index], id, published: true,
+    questions: ids.map(id => byId.get(id)!) }), (_key, value) =>
     Array.isArray(value) && value.length === 0 ? undefined : value);
   const validated = validateQuestionSet(id, stored, 'questions');
   if (!validated) throw new Error(`Invalid supplied set: ${set.id}`);
@@ -33,6 +43,8 @@ describe('All supplied Geography 10 tests', () => {
     const objective = set.questions.filter(question => question.type !== 'essay');
     const essays = set.questions.filter(question => question.type === 'essay');
     expect(cards).toHaveLength(set.questions.length);
+    const prompts = cards.map(card => card.querySelector('h3')!.textContent!.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim());
+    expect(new Set(prompts).size).toBe(cards.length);
     expect(page.querySelector('.essay-reference,.feedback,.result')).toBeNull();
 
     const response = 'Em giải thích bằng kiến thức đã học.\nDòng thứ hai giữ nguyên dấu tiếng Việt.';

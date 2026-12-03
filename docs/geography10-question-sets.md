@@ -36,6 +36,10 @@ Mỗi đề học kì I có 16 trắc nghiệm và hai tự luận theo thứ t�
 nhất có 54 câu. Các bộ tái sử dụng mã câu ổn định, không nhân bản câu trong ngân
 hàng. Các câu cùng nội dung nhưng khác mã trong tài liệu được giữ nguyên.
 
+**Cập nhật 03/12/2026:** quy tắc giữ mã nguồn ở trên từng để câu cùng nội dung
+lọt vào một đề. Bản sửa cục bộ giữ nguyên ngân hàng gốc nhưng chỉ giữ một lần
+xuất hiện trong mỗi đề. Xem mục sửa câu trùng bên dưới; chưa phát hành bản sửa.
+
 Giáo viên vào `/teacher` → **Nạp danh sách bộ đề** trong phần **Bộ đề từ đề cương
 Địa lí 10** → chọn cách chia và tên đề → **Dùng bộ đề và xem trước**. Xem đầy đủ
 câu hỏi, số liệu, đáp án và nguồn, rồi chọn lưu ngân hàng hoặc vừa lưu vừa tạo bài.
@@ -207,3 +211,79 @@ phím Enter cũng thực hiện được. Với viewport điện thoại 390 × 
 nút nằm trong màn hình, không tràn ngang; chế độ giảm chuyển động cuộn tức thì.
 Đã xem ảnh desktop; công cụ chụp ảnh điện thoại bị treo nên kiểm tra kích thước
 điện thoại dùng số đo DOM và thao tác thật. Đây là tự kiểm tra của tác giả.
+
+## Sửa câu trùng ngày 03/12/2026
+
+Yêu cầu: xác định câu lặp đến từ Word hay code và bảo đảm mỗi đề không có câu
+trùng. Baseline đã ghi ở `tmp/geography-dedup-20261203/`; giữ nguyên các thay đổi
+giao diện/nội dung/quy tắc đã có trước lượt này.
+
+- [x] Đối chiếu Word gốc bằng SHA-256 và khối OOXML, kiểm tra dữ liệu công khai.
+- [x] Giữ đủ 420 câu/đáp án nguồn; lọc trùng theo từng đề, ghi rõ mã giữ/bỏ.
+- [x] Kiểm thử luồng đọc đề cũ, tạo đề thủ công/ngẫu nhiên, chặn đăng câu trùng,
+  làm bài/chấm điểm/làm lại đủ 64 đề; production build và kiểm tra Chrome.
+- [x] Rà soát diff và ghi kết quả, phân biệt cục bộ với production.
+
+Word cùng SHA-256 nguồn đã lưu có hai bản của câu trong ảnh: “Nghề nào sử dụng
+trực tiếp kĩ năng đo đạc và lập bản đồ?” và “Khi xây dựng tuyến tham quan, hướng
+dẫn viên cần kết hợp thông tin nào?”. Chúng thuộc phần câu ôn tập và trắc nghiệm
+trích từ đề học kì, mang mã khác nhau. Parser không tự nhân đôi; bước gộp theo
+bài/chương, đóng gói, đăng và đọc đề trước đây chỉ kiểm tra trùng **mã**, nên
+không phát hiện trùng **nội dung**. Xáo thứ tự lựa chọn không tạo ra câu mới.
+
+Có 57 nhóm trùng, 363 nội dung khác nhau trong 420 bản ghi nguồn, 24/64 đề bị
+ảnh hưởng và 114 lượt câu lặp (mỗi câu có thể thuộc cả đề bài và đề chương).
+Đọc ẩn danh có giới hạn từ Firebase ngày 03/12 xác nhận production có cùng
+24 đề lỗi. Bài 1: 14 → 10 câu, phần chung: 14 → 10, chương 5: 54 → 46.
+Mười đề học kì vẫn đủ 16 trắc nghiệm và hai tự luận; toàn bộ 420 câu, đáp án,
+nguồn, bảng và dữ liệu kèm theo được giữ nguyên trong ngân hàng nguồn.
+
+Nhận diện trùng dựa trên lời hỏi và dữ liệu kèm theo sau NFC, chữ thường,
+gom khoảng trắng và bỏ dấu kết câu `.?!`. Giữ dấu tiếng Việt; cùng lời hỏi
+nhưng bảng số liệu khác là bài tập khác. Mã, đáp án, thứ tự lựa chọn, giải thích
+và nguồn không làm câu hỏi thành câu mới. Không suy đoán câu diễn đạt lại khác
+nghĩa bằng so khớp mờ. Giữ bản đầu theo thứ tự nguồn; danh sách mã bỏ khỏi từng
+đề nằm trong `provenance.json → setDeduplication`.
+
+Đề cũ được chuẩn hóa ở ranh giới đọc Firebase nên số câu trên thẻ, câu hiển
+thị và mẫu số điểm nhất quán. Đề mới có nội dung lặp bị chặn trước mọi thao tác
+ghi; nhập chỉ vào ngân hàng vẫn giữ đủ mã gốc. Chọn ngẫu nhiên dùng nhóm nội
+dung khác nhau và báo giới hạn thực; chọn tay trùng báo vị trí hai câu để sửa.
+Công cụ đóng gói và lập kế hoạch phát hành cũng chặn câu trùng trước khi ghi.
+
+Không thay đổi quy tắc, quyền ghi Firebase hoặc dữ liệu production; việc phát
+hành giao diện được sửa sẽ áp dụng chuẩn hóa cho các đề đã đăng, không cần
+xóa/sửa ngân hàng hay ghi lại đề cũ.
+
+Kiểm chứng sau sửa:
+
+- Hai kiểm thử mới đã thất bại trước sửa: Bài 1 có 14 câu nhưng chỉ 10 nội
+  dung khác nhau; công cụ phát hành không từ chối hai mã có cùng nội dung.
+  Sau sửa, `node --test scripts/publish-geography-question-sets.test.mjs` đạt
+  **8/8**, gồm tương thích đề production cũ mà không ghi lại/xóa câu nguồn.
+- `npm test -- --watch=false`: **214/214**, 28 tệp. Bao gồm bộ nhận diện Unicode,
+  giữ bảng khác nhau, từ chối đăng trùng trước mọi ghi dữ liệu, giữ đủ câu khi
+  nhập chỉ vào ngân hàng, chọn tay/ngẫu nhiên và thao tác DOM đủ 64 đề cũ.
+- `npm run build`: đạt; initial 568,11 kB. Còn cảnh báo dung lượng ban đầu,
+  SCSS và CommonJS của các viewer; giữ nguyên ngưỡng. Compiler trong sandbox
+  ban đầu bị từ chối đọc thư mục cha; chạy lại với quyền compiler cần thiết đạt.
+- Trích xuất cùng Word sang thư mục tạm cho kết quả giống từng byte cả ba
+  JSON. Đối chiếu Git xác nhận toàn bộ 420 bản ghi câu hỏi và mười bộ học kì
+  không đổi. Gói xem trước mới: 511.839 byte, 64 đề không trùng.
+- Chrome của chủ sở hữu chạy ứng dụng **cục bộ**, đọc trực tiếp **66 đề Firebase
+  production** (64 Địa lí). Mở đủ 64 đề bằng thẻ, chọn đáp án đúng trong DOM,
+  viết tự luận, nộp và làm lại: đủ câu, không trùng, điểm tối đa đúng mẫu số,
+  đủ đáp án tự luận và xóa toàn bộ bài làm. Bài 1: 10 câu, 8/8 trắc nghiệm và
+  hai tự luận; chương 5: 46 câu, 34/34 và 12 tự luận; học kì I số 01: 16/16
+  và hai tự luận. Đây là đọc dữ liệu thật với frontend cục bộ, không phải bản
+  frontend production đã sửa và không phải fixture thay dữ liệu Firebase.
+- Chrome ở 390 × 844, touch/reduced motion: Bài 1 có đúng mười thẻ, hai câu
+  trong ảnh mỗi câu một lần; `scrollWidth = clientWidth = 390`, xem ảnh thực
+  tế và không có console error/warning. Cấu hình emulator cục bộ đã được khôi
+  phục sau kiểm tra.
+- Tự rà soát diff và `git diff --check` đạt; so sánh baseline xác nhận 18 tệp
+  đã sửa trước đó giữ nguyên diff, roadmap chỉ nhận cập nhật liên quan tác vụ.
+
+**Trạng thái:** đã sửa và kiểm chứng cục bộ; chưa commit, push hoặc deploy.
+Production vẫn dùng frontend cũ cho đến khi phát hành bản sửa. Không ghi Firebase,
+không thay đổi quyền hoặc quy tắc và không thực hiện di trú/xóa dữ liệu.

@@ -21,6 +21,583 @@
     "answerMappings": 420,
     "questionsWithSourceDependencies": 21
   },
+  "setDeduplication": {
+    "identity": "NFC, lowercase, collapsed whitespace; prompt without final .!? plus supplied context; first source occurrence per set",
+    "uniqueQuestionContents": 363,
+    "affectedSets": 24,
+    "removedOccurrences": [
+      {
+        "setId": "geo10-topic-01",
+        "keptQuestionId": "geo10-b01-c02",
+        "removedQuestionId": "geo10-b01-tn01"
+      },
+      {
+        "setId": "geo10-topic-01",
+        "keptQuestionId": "geo10-b01-c03",
+        "removedQuestionId": "geo10-b01-tn02"
+      },
+      {
+        "setId": "geo10-topic-01",
+        "keptQuestionId": "geo10-b01-c01",
+        "removedQuestionId": "geo10-b01-tn05"
+      },
+      {
+        "setId": "geo10-topic-01",
+        "keptQuestionId": "geo10-b01-c04",
+        "removedQuestionId": "geo10-b01-tn08"
+      },
+      {
+        "setId": "geo10-topic-02",
+        "keptQuestionId": "geo10-b02-c02",
+        "removedQuestionId": "geo10-b02-tn01"
+      },
+      {
+        "setId": "geo10-topic-02",
+        "keptQuestionId": "geo10-b02-c03",
+        "removedQuestionId": "geo10-b02-tn04"
+      },
+      {
+        "setId": "geo10-topic-02",
+        "keptQuestionId": "geo10-b02-c01",
+        "removedQuestionId": "geo10-b02-tn07"
+      },
+      {
+        "setId": "geo10-topic-02",
+        "keptQuestionId": "geo10-b02-c04",
+        "removedQuestionId": "geo10-b02-tn08"
+      },
+      {
+        "setId": "geo10-topic-03",
+        "keptQuestionId": "geo10-b03-c02",
+        "removedQuestionId": "geo10-b03-tn04"
+      },
+      {
+        "setId": "geo10-topic-03",
+        "keptQuestionId": "geo10-b03-c01",
+        "removedQuestionId": "geo10-b03-tn05"
+      },
+      {
+        "setId": "geo10-topic-03",
+        "keptQuestionId": "geo10-b03-c04",
+        "removedQuestionId": "geo10-b03-tn06"
+      },
+      {
+        "setId": "geo10-topic-03",
+        "keptQuestionId": "geo10-b03-c03",
+        "removedQuestionId": "geo10-b03-tn08"
+      },
+      {
+        "setId": "geo10-topic-04",
+        "keptQuestionId": "geo10-b04-c03",
+        "removedQuestionId": "geo10-b04-tn05"
+      },
+      {
+        "setId": "geo10-topic-04",
+        "keptQuestionId": "geo10-b04-c02",
+        "removedQuestionId": "geo10-b04-tn06"
+      },
+      {
+        "setId": "geo10-topic-04",
+        "keptQuestionId": "geo10-b04-c04",
+        "removedQuestionId": "geo10-b04-tn07"
+      },
+      {
+        "setId": "geo10-topic-04",
+        "keptQuestionId": "geo10-b04-c01",
+        "removedQuestionId": "geo10-b04-tn08"
+      },
+      {
+        "setId": "geo10-topic-05",
+        "keptQuestionId": "geo10-b05-c02",
+        "removedQuestionId": "geo10-b05-tn02"
+      },
+      {
+        "setId": "geo10-topic-05",
+        "keptQuestionId": "geo10-b05-c03",
+        "removedQuestionId": "geo10-b05-tn06"
+      },
+      {
+        "setId": "geo10-topic-05",
+        "keptQuestionId": "geo10-b05-c04",
+        "removedQuestionId": "geo10-b05-tn07"
+      },
+      {
+        "setId": "geo10-topic-06",
+        "keptQuestionId": "geo10-b06-c03",
+        "removedQuestionId": "geo10-b06-tn03"
+      },
+      {
+        "setId": "geo10-topic-06",
+        "keptQuestionId": "geo10-b06-c01",
+        "removedQuestionId": "geo10-b06-tn05"
+      },
+      {
+        "setId": "geo10-topic-06",
+        "keptQuestionId": "geo10-b06-c02",
+        "removedQuestionId": "geo10-b06-tn07"
+      },
+      {
+        "setId": "geo10-topic-07",
+        "keptQuestionId": "geo10-b07-c01",
+        "removedQuestionId": "geo10-b07-tn02"
+      },
+      {
+        "setId": "geo10-topic-07",
+        "keptQuestionId": "geo10-b07-c04",
+        "removedQuestionId": "geo10-b07-tn03"
+      },
+      {
+        "setId": "geo10-topic-07",
+        "keptQuestionId": "geo10-b07-c03",
+        "removedQuestionId": "geo10-b07-tn04"
+      },
+      {
+        "setId": "geo10-topic-07",
+        "keptQuestionId": "geo10-b07-c02",
+        "removedQuestionId": "geo10-b07-tn06"
+      },
+      {
+        "setId": "geo10-topic-08",
+        "keptQuestionId": "geo10-b08-c04",
+        "removedQuestionId": "geo10-b08-tn03"
+      },
+      {
+        "setId": "geo10-topic-08",
+        "keptQuestionId": "geo10-b08-c02",
+        "removedQuestionId": "geo10-b08-tn06"
+      },
+      {
+        "setId": "geo10-topic-09",
+        "keptQuestionId": "geo10-b09-c03",
+        "removedQuestionId": "geo10-b09-tn01"
+      },
+      {
+        "setId": "geo10-topic-09",
+        "keptQuestionId": "geo10-b09-c04",
+        "removedQuestionId": "geo10-b09-tn07"
+      },
+      {
+        "setId": "geo10-topic-09",
+        "keptQuestionId": "geo10-b09-c02",
+        "removedQuestionId": "geo10-b09-tn13"
+      },
+      {
+        "setId": "geo10-topic-09",
+        "keptQuestionId": "geo10-b09-c01",
+        "removedQuestionId": "geo10-b09-tn15"
+      },
+      {
+        "setId": "geo10-topic-10",
+        "keptQuestionId": "geo10-b10-c04",
+        "removedQuestionId": "geo10-b10-tn01"
+      },
+      {
+        "setId": "geo10-topic-10",
+        "keptQuestionId": "geo10-b10-c02",
+        "removedQuestionId": "geo10-b10-tn09"
+      },
+      {
+        "setId": "geo10-topic-11",
+        "keptQuestionId": "geo10-b11-c01",
+        "removedQuestionId": "geo10-b11-tn04"
+      },
+      {
+        "setId": "geo10-topic-11",
+        "keptQuestionId": "geo10-b11-c02",
+        "removedQuestionId": "geo10-b11-tn05"
+      },
+      {
+        "setId": "geo10-topic-11",
+        "keptQuestionId": "geo10-b11-c04",
+        "removedQuestionId": "geo10-b11-tn06"
+      },
+      {
+        "setId": "geo10-topic-11",
+        "keptQuestionId": "geo10-b11-c03",
+        "removedQuestionId": "geo10-b11-tn08"
+      },
+      {
+        "setId": "geo10-topic-12",
+        "keptQuestionId": "geo10-b12-c04",
+        "removedQuestionId": "geo10-b12-tn02"
+      },
+      {
+        "setId": "geo10-topic-12",
+        "keptQuestionId": "geo10-b12-c03",
+        "removedQuestionId": "geo10-b12-tn05"
+      },
+      {
+        "setId": "geo10-topic-12",
+        "keptQuestionId": "geo10-b12-c01",
+        "removedQuestionId": "geo10-b12-tn08"
+      },
+      {
+        "setId": "geo10-topic-12",
+        "keptQuestionId": "geo10-b12-c02",
+        "removedQuestionId": "geo10-b12-tn10"
+      },
+      {
+        "setId": "geo10-topic-14",
+        "keptQuestionId": "geo10-b14-c04",
+        "removedQuestionId": "geo10-b14-tn01"
+      },
+      {
+        "setId": "geo10-topic-14",
+        "keptQuestionId": "geo10-b14-c02",
+        "removedQuestionId": "geo10-b14-tn03"
+      },
+      {
+        "setId": "geo10-topic-14",
+        "keptQuestionId": "geo10-b14-c03",
+        "removedQuestionId": "geo10-b14-tn06"
+      },
+      {
+        "setId": "geo10-topic-14",
+        "keptQuestionId": "geo10-b14-c01",
+        "removedQuestionId": "geo10-b14-tn07"
+      },
+      {
+        "setId": "geo10-topic-15",
+        "keptQuestionId": "geo10-b15-c02",
+        "removedQuestionId": "geo10-b15-tn01"
+      },
+      {
+        "setId": "geo10-topic-15",
+        "keptQuestionId": "geo10-b15-c04",
+        "removedQuestionId": "geo10-b15-tn04"
+      },
+      {
+        "setId": "geo10-topic-15",
+        "keptQuestionId": "geo10-b15-c03",
+        "removedQuestionId": "geo10-b15-tn06"
+      },
+      {
+        "setId": "geo10-topic-15",
+        "keptQuestionId": "geo10-b15-c01",
+        "removedQuestionId": "geo10-b15-tn07"
+      },
+      {
+        "setId": "geo10-topic-17",
+        "keptQuestionId": "geo10-b17-c03",
+        "removedQuestionId": "geo10-b17-tn02"
+      },
+      {
+        "setId": "geo10-topic-17",
+        "keptQuestionId": "geo10-b17-c02",
+        "removedQuestionId": "geo10-b17-tn04"
+      },
+      {
+        "setId": "geo10-topic-17",
+        "keptQuestionId": "geo10-b17-c01",
+        "removedQuestionId": "geo10-b17-tn05"
+      },
+      {
+        "setId": "geo10-topic-17",
+        "keptQuestionId": "geo10-b17-c04",
+        "removedQuestionId": "geo10-b17-tn10"
+      },
+      {
+        "setId": "geo10-topic-18",
+        "keptQuestionId": "geo10-b18-c03",
+        "removedQuestionId": "geo10-b18-tn03"
+      },
+      {
+        "setId": "geo10-topic-18",
+        "keptQuestionId": "geo10-b18-c04",
+        "removedQuestionId": "geo10-b18-tn05"
+      },
+      {
+        "setId": "geo10-topic-18",
+        "keptQuestionId": "geo10-b18-c02",
+        "removedQuestionId": "geo10-b18-tn06"
+      },
+      {
+        "setId": "geo10-chapter-00",
+        "keptQuestionId": "geo10-b01-c02",
+        "removedQuestionId": "geo10-b01-tn01"
+      },
+      {
+        "setId": "geo10-chapter-00",
+        "keptQuestionId": "geo10-b01-c03",
+        "removedQuestionId": "geo10-b01-tn02"
+      },
+      {
+        "setId": "geo10-chapter-00",
+        "keptQuestionId": "geo10-b01-c01",
+        "removedQuestionId": "geo10-b01-tn05"
+      },
+      {
+        "setId": "geo10-chapter-00",
+        "keptQuestionId": "geo10-b01-c04",
+        "removedQuestionId": "geo10-b01-tn08"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b02-c02",
+        "removedQuestionId": "geo10-b02-tn01"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b02-c03",
+        "removedQuestionId": "geo10-b02-tn04"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b02-c01",
+        "removedQuestionId": "geo10-b02-tn07"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b02-c04",
+        "removedQuestionId": "geo10-b02-tn08"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b03-c02",
+        "removedQuestionId": "geo10-b03-tn04"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b03-c01",
+        "removedQuestionId": "geo10-b03-tn05"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b03-c04",
+        "removedQuestionId": "geo10-b03-tn06"
+      },
+      {
+        "setId": "geo10-chapter-01",
+        "keptQuestionId": "geo10-b03-c03",
+        "removedQuestionId": "geo10-b03-tn08"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b04-c03",
+        "removedQuestionId": "geo10-b04-tn05"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b04-c02",
+        "removedQuestionId": "geo10-b04-tn06"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b04-c04",
+        "removedQuestionId": "geo10-b04-tn07"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b04-c01",
+        "removedQuestionId": "geo10-b04-tn08"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b05-c02",
+        "removedQuestionId": "geo10-b05-tn02"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b05-c03",
+        "removedQuestionId": "geo10-b05-tn06"
+      },
+      {
+        "setId": "geo10-chapter-02",
+        "keptQuestionId": "geo10-b05-c04",
+        "removedQuestionId": "geo10-b05-tn07"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b06-c03",
+        "removedQuestionId": "geo10-b06-tn03"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b06-c01",
+        "removedQuestionId": "geo10-b06-tn05"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b06-c02",
+        "removedQuestionId": "geo10-b06-tn07"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b07-c01",
+        "removedQuestionId": "geo10-b07-tn02"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b07-c04",
+        "removedQuestionId": "geo10-b07-tn03"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b07-c03",
+        "removedQuestionId": "geo10-b07-tn04"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b07-c02",
+        "removedQuestionId": "geo10-b07-tn06"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b08-c04",
+        "removedQuestionId": "geo10-b08-tn03"
+      },
+      {
+        "setId": "geo10-chapter-03",
+        "keptQuestionId": "geo10-b08-c02",
+        "removedQuestionId": "geo10-b08-tn06"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b09-c03",
+        "removedQuestionId": "geo10-b09-tn01"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b09-c04",
+        "removedQuestionId": "geo10-b09-tn07"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b09-c02",
+        "removedQuestionId": "geo10-b09-tn13"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b09-c01",
+        "removedQuestionId": "geo10-b09-tn15"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b10-c04",
+        "removedQuestionId": "geo10-b10-tn01"
+      },
+      {
+        "setId": "geo10-chapter-04",
+        "keptQuestionId": "geo10-b10-c02",
+        "removedQuestionId": "geo10-b10-tn09"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b11-c01",
+        "removedQuestionId": "geo10-b11-tn04"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b11-c02",
+        "removedQuestionId": "geo10-b11-tn05"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b11-c04",
+        "removedQuestionId": "geo10-b11-tn06"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b11-c03",
+        "removedQuestionId": "geo10-b11-tn08"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b12-c04",
+        "removedQuestionId": "geo10-b12-tn02"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b12-c03",
+        "removedQuestionId": "geo10-b12-tn05"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b12-c01",
+        "removedQuestionId": "geo10-b12-tn08"
+      },
+      {
+        "setId": "geo10-chapter-05",
+        "keptQuestionId": "geo10-b12-c02",
+        "removedQuestionId": "geo10-b12-tn10"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b14-c04",
+        "removedQuestionId": "geo10-b14-tn01"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b14-c02",
+        "removedQuestionId": "geo10-b14-tn03"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b14-c03",
+        "removedQuestionId": "geo10-b14-tn06"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b14-c01",
+        "removedQuestionId": "geo10-b14-tn07"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b15-c02",
+        "removedQuestionId": "geo10-b15-tn01"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b15-c04",
+        "removedQuestionId": "geo10-b15-tn04"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b15-c03",
+        "removedQuestionId": "geo10-b15-tn06"
+      },
+      {
+        "setId": "geo10-chapter-06",
+        "keptQuestionId": "geo10-b15-c01",
+        "removedQuestionId": "geo10-b15-tn07"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b17-c03",
+        "removedQuestionId": "geo10-b17-tn02"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b17-c02",
+        "removedQuestionId": "geo10-b17-tn04"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b17-c01",
+        "removedQuestionId": "geo10-b17-tn05"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b17-c04",
+        "removedQuestionId": "geo10-b17-tn10"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b18-c03",
+        "removedQuestionId": "geo10-b18-tn03"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b18-c04",
+        "removedQuestionId": "geo10-b18-tn05"
+      },
+      {
+        "setId": "geo10-chapter-07",
+        "keptQuestionId": "geo10-b18-c02",
+        "removedQuestionId": "geo10-b18-tn06"
+      }
+    ]
+  },
   "maximumLengths": {
     "prompt": 495,
     "explanation": 142,
@@ -9439,7 +10016,7 @@
     }
   ],
   "caveats": [
-    "Các câu cùng nội dung trong phần đề cương và đề học kì được giữ riêng theo mã gốc; các bộ đề tái sử dụng mã câu hỏi, không nhân bản ngân hàng.",
+    "Giữ đủ các mã câu gốc trong ngân hàng và đối chiếu nguồn. Trong mỗi đề chỉ giữ lần xuất hiện đầu của cùng nội dung câu hỏi và dữ liệu kèm theo; mã bị loại khỏi đề được ghi ở setDeduplication.",
     "Bài 9, TN 19 được bản nguồn ghi rõ là điều chỉnh từ Đề 10, câu 8; bộ học kì I giữ phiên bản điều chỉnh có trong tài liệu cung cấp.",
     "Đáp án chép từ tài liệu do người dùng cung cấp, chưa kiểm định kiến thức hoặc đối chiếu lại SGK. Điểm trong hướng dẫn tự luận là biểu điểm của đề gốc.",
     "Tự luận dùng đáp án tham khảo để học sinh tự so sánh; không dùng so khớp văn bản để chấm đúng/sai.",

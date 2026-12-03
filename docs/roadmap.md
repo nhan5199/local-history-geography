@@ -1,12 +1,19 @@
 # Educational website roadmap and work checklist
 
-Requested: 2026-10-23. Last updated: 2026-11-30 (Asia/Saigon).
+Requested: 2026-10-23. Last updated: 2026-12-03 (Asia/Saigon).
 
 This is the ongoing checklist for the owner's requested improvements. Completed
 follow-up implementation is recorded separately below; other tasks remain pending.
 Keep student-facing copy in friendly Vietnamese and preserve the working map.
 
 ## How to track work
+
+- [x] **TEST-UNIQUE-19 — Distinct questions within each test.** Trace repeated
+  Geography 10 prompts to the original Word and published data; retain all source
+  records, deduplicate each generated/read set, reject duplicate test publication,
+  and sample distinct content from the bank. Verified all 64 sets and scoring/reset
+  in local Chrome reading the actual public Firebase catalog. Local fix only.
+  [Acceptance and evidence](geography10-question-sets.md#sửa-câu-trùng-ngày-03122026).
 
 - [x] **TEST-DISPLAY-18 — Simpler question display.** Remove the chapter/topic
   and source lines beneath each student question. Verified all 13 questions in
@@ -391,6 +398,7 @@ deployment. Update related feature documentation when its described behavior cha
 
 | Date | Task IDs | Work and evidence | State |
 | --- | --- | --- | --- |
+| 2026-12-03 | TEST-UNIQUE-19 | Confirmed 57 repeated source-content groups in the original Word and 24/64 affected published Geography sets. Keep all 420 source records; remove 114 repeated occurrences from generated sets, normalize legacy reads, reject duplicate publication, and sample distinct bank content. All 214 Angular tests (28 files), 8 publisher checks, reproducible extraction, production build and diff checks pass. Owner Chrome with local frontend read the real public Firebase catalog and completed/submitted/reset all 64 sets without duplicates; reviewed 390px touch/reduced-motion rendering. [Evidence](geography10-question-sets.md#sửa-câu-trùng-ngày-03122026). | Local and tested; not committed, pushed or deployed. No production data/rule writes. |
 | 2026-11-30 | TEST-DISPLAY-18 | Removed the chapter/topic and source rows from student question cards as requested in the screenshot. 74/74 question-page tests, including all 64 real Geography sets, and production build passed; existing build warnings remain. Owner Chrome verified all 13 Bài 6 questions hide both metadata rows, with the original prompt and four answer choices present; no console errors. Production matched all 84 file hashes and 10 SPA routes. | Released and verified on the existing custom domain, source 7ce948a, deployment dpl_9o9T3CvcNteYJDB1kBCG9CM5HS2q. Ready for GitHub push; unrelated pending work remains separate. |
 | 2026-11-30 | TEST-GEO10-15; TEST-SORT-16; UI-TOP-17 | Published all 64 Geography 10 sets and 420 private bank questions atomically, preserving the previous seven sets. Scoped question rules only; private bank and unbounded/101-item queries remain denied. Verified all published questions against source and idempotent retry. Added four sort modes and corrected visible filter restoration. Added accessible return-to-top with reduced motion. Final 206/206 Angular tests, 5/5 publisher tests, 91 emulator rule checks and production build passed. Final production artifact matches 84 file hashes and 10 SPA routes. Owner Chrome verified all ordering modes, 64 geography cards, filter restoration, opening focus, top-button pointer/Enter and reduced motion at 390 px without horizontal overflow. [Evidence](geography10-question-sets.md). | Production source 888afcc, deployment dpl_Ct64LE1utUYCAQ3gM81TsXJVewyJ on the existing custom domain. Verified for GitHub push with nhan5199; unrelated working changes remain separate. |
 | 2026-11-30 | TEST-GEO10-15; Git publication | Owner completed Git Credential Manager authentication for nhan5199. Set the GitHub credential username only in this repository. Pushed all four pending commits, including verified Geography 10 commit 40e8956, to origin/main; a fresh remote read matched full SHA 40e8956c0a0b53a118690a3503a0296b8589f1db. Application source is unchanged from the 202-test/build verification above. | GitHub push succeeded. Prior 403 blocker resolved for Git CLI. Firebase UI/rules/content deployment was not performed in this follow-up. |

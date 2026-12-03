@@ -7,6 +7,7 @@ import { QUESTION_TYPE_LABELS, type BankQuestion, type LearningQuestion, type Qu
 import { subjectLabel, subjectOptions, subjectValue } from '../../../../core/firebase/question-subjects';
 import { CurriculumFilter } from '../../../../shared/components/curriculum-filter/curriculum-filter';
 import { matchesCurriculum } from '../../../../core/firebase/question-curriculum';
+import { requireUniqueQuestionContent, uniqueQuestionContent } from '../../../../core/firebase/question-content.mjs';
 
 type BankSort = 'newest' | 'oldest' | 'easiest' | 'hardest';
 
@@ -149,17 +150,21 @@ export class QuestionBankPage implements OnInit {
   }
 
   prepareSelected(): void {
-    const ids = this.filtered().filter(question => this.selectedIds().has(question.id)).map(question => question.id);
-    if (!ids.length) { this.error.set('Hãy chọn ít nhất một câu hỏi để xem trước.'); return; }
+    this.preparedIds.set([]);
+    const questions = this.filtered().filter(question => this.selectedIds().has(question.id));
+    if (!questions.length) { this.error.set('Hãy chọn ít nhất một câu hỏi để xem trước.'); return; }
+    try { requireUniqueQuestionContent(questions); }
+    catch (error) { this.error.set((error as Error).message); return; }
     this.error.set('');
-    this.preparedIds.set(ids);
+    this.preparedIds.set(questions.map(question => question.id));
   }
 
   prepareRandom(): void {
     const countText = this.randomCount().trim();
-    const pool = this.filtered();
+    this.preparedIds.set([]);
+    const pool = uniqueQuestionContent(this.filtered());
     if (!/^[1-9]\d*$/.test(countText) || Number(countText) > 100 || Number(countText) > pool.length) {
-      this.error.set(`Nhập số câu từ 1 đến ${Math.min(100, pool.length)} trong danh sách đang lọc.`);
+      this.error.set(`Nhập số câu từ 1 đến ${Math.min(100, pool.length)} câu không trùng nội dung trong danh sách đang lọc.`);
       return;
     }
     const shuffled = [...pool];

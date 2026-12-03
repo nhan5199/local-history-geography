@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
+import { questionContentKey, uniqueQuestionContent } from '../src/app/core/firebase/question-content.mjs';
 
 const require = createRequire(import.meta.url);
 const project = 'local-history-geography';
@@ -56,9 +57,11 @@ export function planGeographyRelease(collection, catalog, bank, uid, stamp) {
     assert.ok(source.questionIds.length >= 1 && source.questionIds.length <= 100);
     assert.equal(new Set(source.questionIds).size, source.questionIds.length);
     const questions = source.questionIds.map(id => { assert.ok(byId.has(id), `Missing question ${id}`); return byId.get(id); });
+    assert.equal(new Set(questions.map(questionContentKey)).size, questions.length,
+      `Duplicate question content: ${source.id}`);
     const candidates = Object.entries(catalog).filter(([, set]) => set.mode === 'questions' && set.title === source.title);
     assert.ok(candidates.every(([id, set]) => set.id === id && set.published === true &&
-      same(set.questions.map(clean), questions)), `Published title has different content or is not published: ${source.id}`);
+      same(uniqueQuestionContent(set.questions.map(clean)), questions)), `Published title has different content or is not published: ${source.id}`);
     assert.ok(candidates.length <= 1, `Duplicate published set: ${source.id}`);
     const existing = candidates[0]?.[0];
     const id = existing ?? Array.from({ length: 100 }, (_, index) => `questions-${index}`).find(id => !occupied.has(id));

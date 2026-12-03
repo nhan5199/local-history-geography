@@ -60,3 +60,40 @@ test('refuses a full catalog and missing or duplicate source question references
     assert.throws(() => planGeographyRelease(invalid, {}, {}, teacher, stamp));
   }
 });
+
+test('every packaged set has distinct question content, independent of source IDs', () => {
+  const byId = new Map(collection.questions.map(q => [q.id, q]));
+  const normalize = text => text.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
+  for (const set of collection.sets) {
+    const keys = set.questionIds.map(id => {
+      const q = byId.get(id);
+      return JSON.stringify([normalize(q.prompt).replace(/[.!?]+$/u, ''), normalize(q.context ?? '')]);
+    });
+    assert.equal(new Set(keys).size, keys.length, set.id);
+  }
+});
+
+test('publisher refuses different source IDs containing the same question', () => {
+  const invalid = structuredClone(collection);
+  const set = invalid.sets[0];
+  const first = invalid.questions.find(q => q.id === set.questionIds[0]);
+  const other = invalid.questions.find(q => q.id === set.questionIds[1]);
+  Object.assign(other, { prompt: first.prompt, context: first.context });
+  assert.throws(() => planGeographyRelease(invalid, {}, {}, teacher, stamp), /Duplicate question content/);
+});
+
+test('recognizes an original published set with source duplicates without rewriting it', () => {
+  const release = plan();
+  const [path, saved] = Object.entries(release.changes).find(([path]) => path.startsWith('questionSets/'));
+  const id = path.split('/')[1];
+  const source = collection.sets.find(set => set.title === saved.title);
+  const lesson = collection.provenance.lessons.find(lesson => lesson.topic === source.topic);
+  const byId = new Map(collection.questions.map(q => [q.id, q]));
+  const legacy = { ...saved, questions: lesson.questionIds.map(id => byId.get(id)) };
+  assert.equal(legacy.questions.length, 14);
+  const before = structuredClone(legacy);
+  const retry = plan({ [id]: legacy });
+  assert.equal(retry.sets.find(set => set.id === id).existing, true);
+  assert.ok(!(path in retry.changes));
+  assert.deepEqual(legacy, before);
+});

@@ -6,6 +6,7 @@ import type { BankQuestion, LearningQuestion, QuestionSet, QuestionType } from '
 import { readRegionIds } from '../../shared/data-access/region-tags';
 import { normalizeSubject, validSubject } from './question-subjects';
 import { CURRICULUM_LIMITS, validCurriculumText } from './question-curriculum';
+import { requireUniqueQuestionContent, uniqueQuestionContent } from './question-content.mjs';
 
 export type QuestionMode = QuestionSet['mode'];
 interface Catalog { sets: QuestionSet[]; occupied: Set<string> }
@@ -101,7 +102,9 @@ export function validateQuestionSet(id: string, value: unknown, mode: QuestionMo
   }) as LearningQuestion[];
   if (!questions.every(question => validateLearningQuestion(question, mode))) return null;
   if (new Set(questions.map(question => question.id)).size !== questions.length) return null;
-  return { id, title: record['title'], mode, questions: questions.map(cleanQuestion),
+  // Older published sets can contain the same source question under different
+  // IDs. Normalize at the read boundary so card counts and scores agree.
+  return { id, title: record['title'], mode, questions: uniqueQuestionContent(questions).map(cleanQuestion),
     createdAt: record['createdAt'], createdBy: record['createdBy'], regionIds: readRegionIds(record['regionIds']) };
 }
 
@@ -226,6 +229,7 @@ export class QuestionLibraryService {
         new Set(questions.map(question => question.id)).size !== questions.length) {
       throw new Error('Bộ câu hỏi cần 1–100 câu hợp lệ, không trùng mã.');
     }
+    requireUniqueQuestionContent(questions);
     let catalog = await this.getCatalog(mode);
     for (let attempts = 0; attempts < QUESTION_CATALOG_LIMIT; attempts++) {
       const id = Array.from({ length: QUESTION_CATALOG_LIMIT }, (_, slot) => `${mode}-${slot}`)
@@ -261,6 +265,8 @@ export class QuestionLibraryService {
         new Set(questions.map(question => question.id)).size !== questions.length) {
       throw new Error('Tệp cần 1–100 câu hỏi hợp lệ, không trùng mã.');
     }
+    // A bank keeps every source record; a published test must have distinct content.
+    if (createTest) requireUniqueQuestionContent(questions);
     const clean = questions.map(cleanQuestion);
     const stamp = Date.now();
     const bankChanges = async (): Promise<Record<string, unknown>> => {

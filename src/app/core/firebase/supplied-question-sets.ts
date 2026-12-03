@@ -1,5 +1,6 @@
 import type { LearningQuestion, QuestionSet } from './question.models';
 import { validateLearningQuestion } from './question-library.service';
+import { uniqueQuestionContent } from './question-content.mjs';
 
 export interface SuppliedQuestionSet extends QuestionSet {
   kind: 'topic' | 'chapter' | 'semester';
@@ -40,6 +41,6 @@ export function parseSuppliedQuestionSets(value: unknown): SuppliedQuestionSet[]
     seen.add(set.id);
     return { id: set.id, title: set.title, kind: set.kind, mode: 'questions',
       createdAt: Date.UTC(2026, 10, 29), createdBy: 'owner-source',
-      questions: set.questionIds.map((id: string) => byId.get(id)!) };
+      questions: uniqueQuestionContent(set.questionIds.map((id: string) => byId.get(id)!)) };
   });
 }

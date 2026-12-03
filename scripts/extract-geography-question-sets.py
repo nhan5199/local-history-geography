@@ -11,6 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -214,15 +215,16 @@ def extract(source, blocks, out):
                          'adjustedFromOriginalExam': raw['adjusted'],
                          'tables': raw['tables'], 'reusedTableBlocks': reused})
 
-    sets = []
+    sets, duplicate_occurrences = [], []
+    by_id = {q['id']: q for q in questions}
     for number, info in lessons.items():
         add_sets(sets, f'geo10-topic-{number:02d}', short_title(info['topic']),
-                 'topic', info['questionIds'], info['chapter'], info['topic'])
+                 'topic', info['questionIds'], info['chapter'], info['topic'], by_id, duplicate_occurrences)
     chapters = list(dict.fromkeys(info['chapter'] for info in lessons.values()))
     assert len(chapters) == 14, chapters
     for number, chapter in enumerate(chapters):
         ids = [q['id'] for q in questions if q['chapter'] == chapter]
-        add_sets(sets, f'geo10-chapter-{number:02d}', chapter.capitalize(), 'chapter', ids, chapter, '')
+        add_sets(sets, f'geo10-chapter-{number:02d}', chapter.capitalize(), 'chapter', ids, chapter, '', by_id, duplicate_occurrences)
     for exam in range(1, 11):
         items = [m for m in mappings if m['exam'] and m['exam'][0] == exam]
         items.sort(key=lambda m: (m['code'] == 'TL', m['exam'][1]))
@@ -230,17 +232,18 @@ def extract(source, blocks, out):
         assert [m['exam'][1] for m in items if m['code'] == 'TN'] == list(range(1, 17))
         assert [m['exam'][1] for m in items if m['code'] == 'TL'] == [1, 2]
         add_sets(sets, f'geo10-hki-{exam:02d}', f'Địa lí 10 · Đề học kì I số {exam:02d}',
-                 'semester', [m['questionId'] for m in items], 'Ôn tập học kì I', 'Bài 1–18')
+                 'semester', [m['questionId'] for m in items], 'Ôn tập học kì I', 'Bài 1–18', by_id, duplicate_occurrences)
     assert len(sets) == 64
     all_ids = {q['id'] for q in questions}
     for group in sets:
         assert 0 < len(group['questionIds']) <= 100
         assert len(group['questionIds']) == len(set(group['questionIds']))
+        assert len(group['questionIds']) == len({question_content_key(by_id[qid]) for qid in group['questionIds']})
         assert set(group['questionIds']) <= all_ids
         assert len(group['title']) <= 120
     for kind in ('topic', 'chapter'):
-        occurrences = Counter(qid for group in sets if group['kind'] == kind for qid in group['questionIds'])
-        assert occurrences == Counter(all_ids), f'{kind} sets do not cover each question exactly once'
+        occurrences = Counter(question_content_key(by_id[qid]) for group in sets if group['kind'] == kind for qid in group['questionIds'])
+        assert occurrences == Counter(set(question_content_key(q) for q in questions)), f'{kind} sets do not cover each distinct question exactly once'
     maximums = {field: max(len(q.get(field, '')) for q in questions)
                 for field in ('prompt', 'explanation', 'context', 'chapter', 'topic', 'source')}
     maximums['option'] = max(len(o) for q in questions for o in q['options'])
@@ -262,10 +265,14 @@ def extract(source, blocks, out):
                              'questionDataTables': sum(len(m['tables']) for m in mappings),
                              'questionDataCells': sum(sum(len(row) for row in table['rows']) for m in mappings for table in m['tables']),
                              'answerMappings': len(mappings), 'questionsWithSourceDependencies': len(dependencies)},
+                  'setDeduplication': {'identity': 'NFC, lowercase, collapsed whitespace; prompt without final .!? plus supplied context; first source occurrence per set',
+                                       'uniqueQuestionContents': len({question_content_key(q) for q in questions}),
+                                       'affectedSets': len({item['setId'] for item in duplicate_occurrences}),
+                                       'removedOccurrences': duplicate_occurrences},
                   'maximumLengths': maximums, 'lessons': by_lesson,
                   'answerMappings': mappings, 'sourceDependencies': dependencies,
                   'caveats': [
-                      'Các câu cùng nội dung trong phần đề cương và đề học kì được giữ riêng theo mã gốc; các bộ đề tái sử dụng mã câu hỏi, không nhân bản ngân hàng.',
+                      'Giữ đủ các mã câu gốc trong ngân hàng và đối chiếu nguồn. Trong mỗi đề chỉ giữ lần xuất hiện đầu của cùng nội dung câu hỏi và dữ liệu kèm theo; mã bị loại khỏi đề được ghi ở setDeduplication.',
                       'Bài 9, TN 19 được bản nguồn ghi rõ là điều chỉnh từ Đề 10, câu 8; bộ học kì I giữ phiên bản điều chỉnh có trong tài liệu cung cấp.',
                       'Đáp án chép từ tài liệu do người dùng cung cấp, chưa kiểm định kiến thức hoặc đối chiếu lại SGK. Điểm trong hướng dẫn tự luận là biểu điểm của đề gốc.',
                       'Tự luận dùng đáp án tham khảo để học sinh tự so sánh; không dùng so khớp văn bản để chấm đúng/sai.',
@@ -323,7 +330,23 @@ def short_title(topic):
     return replacements.get(number, topic)
 
 
-def add_sets(sets, sid, title, kind, ids, chapter, topic):
+def question_content_key(question):
+    # Keep this small normalization in sync with question-content.mjs; the
+    # packaging check validates the extracted sets with that shared JS helper.
+    normalize = lambda value: re.sub(r'\s+', ' ', unicodedata.normalize('NFC', value)).strip().lower()
+    return (normalize(question['prompt']).rstrip('.!?'), normalize(question.get('context', '')))
+
+
+def add_sets(sets, sid, title, kind, ids, chapter, topic, by_id, duplicates):
+    seen, unique_ids = {}, []
+    for qid in ids:
+        key = question_content_key(by_id[qid])
+        if key in seen:
+            duplicates.append({'setId': sid, 'keptQuestionId': seen[key], 'removedQuestionId': qid})
+        else:
+            seen[key] = qid
+            unique_ids.append(qid)
+    ids = unique_ids
     chunks = [ids[i:i + 100] for i in range(0, len(ids), 100)]
     for index, chunk in enumerate(chunks, 1):
         suffix = f' · Phần {index}/{len(chunks)}' if len(chunks) > 1 else ''
