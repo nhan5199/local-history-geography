@@ -53,6 +53,34 @@ describe('MediaLibraryService', () => {
     expect(database.set).not.toHaveBeenCalled();
   });
 
+
+  it.each([
+    { kind: 'book', limitMiB: 10, signature: [37, 80, 68, 70, 45], extension: 'pdf' },
+    { kind: 'panorama', limitMiB: 5, signature: [137, 80, 78, 71, 13, 10, 26, 10], extension: 'png' },
+  ] as const)('enforces the $kind byte limit without writing rejected files', async ({ kind, limitMiB, signature, extension }) => {
+    const limit = limitMiB * 1024 * 1024;
+    const makeFile = (size: number) => ({
+      size, slice: () => ({ arrayBuffer: async () => Uint8Array.from(signature).buffer }),
+    } as unknown as File);
+    if (kind === 'panorama') {
+      vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 400, height: 200, close: vi.fn() }));
+    }
+    try {
+      const service = TestBed.inject(MediaLibraryService);
+      await expect(service.upload(kind, makeFile(limit + 1), 'Too large')).rejects.toThrow(`${limitMiB} MiB`);
+      expect(storage.upload).not.toHaveBeenCalled();
+      expect(database.set).not.toHaveBeenCalled();
+
+      const file = makeFile(limit);
+      const asset = await service.upload(kind, file, 'At limit');
+      expect(asset.storagePath).toMatch(new RegExp(`^published/media/${kind}/[^/]+[.]${extension}$`));
+      expect(storage.upload).toHaveBeenCalledOnce();
+      expect(database.set).toHaveBeenCalledWith(`media/${kind}/${asset.id}`, expect.objectContaining({ size: limit }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('uploads the PDF to Storage and publishes its separate metadata', async () => {
     storage.upload.mockResolvedValue(undefined);
     database.set.mockResolvedValue(undefined);

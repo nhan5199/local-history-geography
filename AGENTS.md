@@ -36,7 +36,7 @@ This Angular app helps elementary school students and teachers explore Đồng N
 - The owner upgraded this project to Blaze and explicitly requested Firebase on 2026-10-07. Use Firebase catalogs and Storage for books and panoramas by default. Publishing the existing demo assets and deploying their required rules are authorized for this request; authentication is still required. Cache bounded catalog reads and resolve a file only when selected.
 - The owner explicitly approved creating the default Storage bucket and requested a region near Vietnam. Use Singapore (`asia-southeast1`), matching the database. This supersedes the earlier US region proposal; do not ask for this approval again.
 - Never enable billing or open anonymous writes merely to make a demo work. Keep bundled demos for development/reference, not a silent substitute for failed Firebase reads.
-- Store files in Storage and metadata in Realtime Database, never base64 PDFs/images in the database. Limit PDFs to 10 MiB and panoramas to 5 MiB; validate signatures, image dimensions, catalog sizes, and paths.
+- Store files in Storage and metadata in Realtime Database, never base64 PDFs/images in the database. Validate signatures, image dimensions, catalog sizes, and paths.
 - Use emulator uploads during development. Production writes require an authenticated content editor custom claim and matching rules. Client file caps reduce usage but cannot guarantee project-wide free quotas or stop abusive traffic; billing alerts are not hard spending caps.
 - Preserve student privacy and existing lesson security rules. Document CORS and deployment prerequisites. Do not deploy or change paid services without explicit authorization.
 
