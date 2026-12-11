@@ -1,0 +1,231 @@
+/* Field notebook: shared paper proportions, with a distinct cover for each tool. */
+.site-shell.field-guide {
+  --field-paper: #fcf8eb;
+  --field-sheet: #fffdf6;
+  --field-rule: #d9d1b8;
+  --field-ink: #294c40;
+  --field-terra: #9b4b35;
+  background: var(--field-paper);
+  color: var(--field-ink);
+}
+
+.site-shell.field-guide > .site-header .header-inner {
+  background: #fffdf8;
+  border-bottom-color: var(--field-rule);
+  box-shadow: 0 3px 0 #6d6b4420;
+}
+
+.site-shell.field-guide main .page-scenery { opacity: .24; }
+.site-shell.field-guide main .page-panel {
+  border-color: var(--field-rule);
+  border-radius: 18px;
+  background: var(--field-sheet);
+  box-shadow: none;
+}
+.site-shell.field-guide main .notebook-kicker {
+  display: block;
+  color: #3a6551;
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.site-shell.field-guide main .notebook-art {
+  display: block;
+  width: clamp(7rem, 18vw, 15rem);
+  max-height: 10rem;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.site-shell.field-guide main .notebook-stamp {
+  width: clamp(3.2rem, 7vw, 6.8rem);
+  aspect-ratio: 1;
+  padding: .9rem;
+  border: 1px solid #638576;
+  border-radius: 16px;
+  color: #315c4c;
+  background: #fbfaf0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.site-shell.field-guide main .field-note > summary, .site-shell.field-guide main .field-quick-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: .52rem .75rem;
+  color: #284d40;
+  background: #eef0df;
+  border: 1px solid #d1d7bf;
+  border-radius: 8px;
+  font-weight: 850;
+}
+.site-shell.field-guide main .field-note > summary { display: list-item; width: fit-content; cursor: pointer; }
+.site-shell.field-guide main .field-note > p { margin: .65rem 0 0; }
+.site-shell.field-guide main .field-quick-link { color: #325945; text-underline-offset: 3px; }
+
+.site-shell.field-guide main :is(.lesson-heading,.books-heading,.panorama-heading,.games-page .intro).page-banner,
+.site-shell.field-guide main .intro-inner,
+.site-shell.field-guide main .teacher-cover {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(.65rem, 3vw, 2.8rem);
+}
+.site-shell.field-guide main .page-banner {
+  padding: clamp(1.05rem, 3vw, 2.15rem) clamp(1rem, 3.8vw, 3.25rem);
+  border: 1px solid var(--field-rule);
+  border-radius: 17px;
+  box-shadow: 0 4px 0 #4b574014;
+}
+.site-shell.field-guide main :is(.page-banner,.teacher-cover) h1 {
+  margin: .17em 0 .28em;
+  color: var(--field-ink);
+  font-size: clamp(1.65rem, 4vw, 3.55rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.site-shell.field-guide main :is(.page-banner,.teacher-cover) p { margin: 0; color: #3e5b4c; font-size: 1rem; }
+
+/* Choose a field route: a short cover, then a spread of illustrated bookmarks. */
+.site-shell.field-guide.introduction-view main .hero { min-height: 0; }
+.site-shell.field-guide.introduction-view main .hero .reading-mist { background: linear-gradient(90deg,#fff9e067,transparent 75%); }
+.site-shell.field-guide.introduction-view main .hero-photo-credit { position: absolute; bottom: .65rem; left: var(--page-gutter); z-index: 1; display: inline-flex; padding: .35rem .6rem; border-radius: 7px; background: #fffdf3; color: #344e43; font-size: .72rem; font-weight: 800; }
+.site-shell.field-guide.introduction-view main .hero-content { min-height: min(41rem, 74dvh); }
+.site-shell.field-guide.introduction-view main .hero-copy {
+  max-width: min(43rem, 95%); padding: clamp(1rem, 3vw, 2.4rem);
+  border: 1px solid var(--field-rule); border-radius: 14px;
+  background: #fffdf3eb; box-shadow: 0 5px 0 #6c6b4f2b;
+}
+.site-shell.field-guide.introduction-view main .hero-copy h1 { font-size: clamp(2rem, 6vw, 4.25rem); letter-spacing: -.04em; }
+.site-shell.field-guide.introduction-view main .hero-copy h1 span { color: var(--field-terra); }
+.site-shell.field-guide main .adventure-card { border-radius: 12px; box-shadow: 0 3px 0 #46523b23; }
+.site-shell.field-guide main .adventure-card:is(:hover,:focus-visible) { transform: translateY(-2px); }
+
+/* Lessons: reference margin beside a comfortable reading column. */
+.site-shell.field-guide main .lesson-heading.page-banner { background: #e8efde; }
+.site-shell.field-guide main .lesson-heading.page-banner .sample-pill { margin-top: .2rem; }
+.site-shell.field-guide main .lesson-discovery { border-radius: 13px; background: #f1f3e8; }
+.site-shell.field-guide main .lesson-page .lesson-hero {
+  align-items: center; margin-bottom: 2rem; padding: clamp(1rem, 3vw, 2.5rem);
+  border: 1px solid #c9d6bd; border-radius: 16px; background: #edf2e4;
+}
+.site-shell.field-guide main .lesson-page .lesson-hero h1 { font-size: clamp(1.75rem, 4.2vw, 3.5rem); }
+.site-shell.field-guide main .lesson-page .hero-art {
+  display: grid; width: min(100%, 15rem); height: auto; aspect-ratio: 8/5;
+  border-radius: 14px; box-shadow: none; border: 1px solid #bfcab3; background: #e1ead6;
+}
+.site-shell.field-guide main .lesson-page .hero-art img { width: 100%; max-height: 100%; height: auto; object-fit: contain; border-radius: 13px; }
+.site-shell.field-guide main .lesson-page :is(.reading-card,.goals-box,.quiz-box) { border-color: var(--field-rule); border-radius: 12px; box-shadow: none; }
+.site-shell.field-guide main .lesson-page .reading-card { border-inline-start: 4px solid #b7c8a6; }
+.site-shell.field-guide main .lesson-page .reading-card > p { max-width: 68ch; font-size: 1rem; }
+.site-shell.field-guide main .lesson-page .reading-heading { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; }
+
+/* Books have a warm shelf; the reader keeps a dark mat around real PDF pages. */
+.site-shell.field-guide main .books-heading.page-banner { background: #f5e4c5; }
+.site-shell.field-guide main .books-page .book-card { background: #fffdfa; border-color: #d8c8a8; border-radius: 12px; }
+.site-shell.field-guide main .books-page .catalog-card-art { border-block-end: 1px solid #d2c19d; background: #eed9b6; }
+.site-shell.field-guide main .book-reader .reader-heading { border-bottom: 2px solid var(--field-rule); padding-bottom: .75rem; }
+.site-shell.field-guide main .book-reader :is(.reader-message,.reader-workspace) { border-radius: 12px; }
+.site-shell.field-guide main .book-reader .reader-message .notebook-art { margin-inline: auto; }
+.site-shell.field-guide main .book-reader .field-note { margin-top: .45rem; }
+
+/* Viewing station: hold an unobstructed frame and compact instructions. */
+.site-shell.field-guide main .panorama-heading.page-banner { background: #deedf0; }
+.site-shell.field-guide main .panorama-page .viewer-frame { border: 2px solid #395b62; border-radius: 14px; box-shadow: 0 4px 0 #28414920; }
+.site-shell.field-guide main .panorama-page .viewer-toolbar { border-radius: 9px; }
+.site-shell.field-guide main .panorama-page .viewer-status { background: #233f44; }
+.site-shell.field-guide main .panorama-footer { padding: .8rem 0; }
+.site-shell.field-guide main .panorama-list .catalog-card { border-color: #becfd1; }
+
+/* Use different visual weight for worksheets and game rounds. */
+.site-shell.field-guide main .questions-page { background: transparent; }
+.site-shell.field-guide main .questions-page .intro.page-banner { background: #ebeedc; }
+.site-shell.field-guide main .questions-page .intro-inner { margin: 0; }
+.site-shell.field-guide main .questions-page .question-card { border-color: #cbd5bc; border-radius: 12px; background: #fffdf6; }
+.site-shell.field-guide main .questions-page:has(#active-set-title) .intro :is(.art,p,.notebook-kicker) { display: none; }
+.site-shell.field-guide main .questions-page:has(#active-set-title) .intro { padding-block: .8rem; margin-bottom: .8rem; }
+.site-shell.field-guide main .questions-page:has(#active-set-title) .intro h1 { font-size: clamp(1.3rem, 3vw, 2rem); margin: 0; }
+.site-shell.field-guide main .games-page .intro.page-banner { background: #f6dfad; }
+.site-shell.field-guide main .games-page .stage {
+  max-width: none; border: 2px solid #cfad62; border-radius: 15px;
+  background: #294b49; box-shadow: 0 4px 0 #34564640;
+}
+.site-shell.field-guide main .games-page .stage-lights span { text-shadow: none; animation: none; }
+.site-shell.field-guide main .games-page .question-panel { border-radius: 12px; }
+
+/* Teacher space favors visible tools over decorative art. */
+.site-shell.field-guide main :is(.teacher-page,.bank-page) { background: #f6f2e4; }
+.site-shell.field-guide main :is(.teacher-page,.bank-page) .hero {
+  padding-block: clamp(1rem, 3vw, 2.2rem); border-color: #bac9b2; background: #e6ebdc;
+}
+.site-shell.field-guide main :is(.teacher-page,.bank-page) :is(.template-card,.panel) {
+  border: 1px solid #c4cbb4; border-radius: 13px; background: #fffdf5; box-shadow: 0 3px 0 #4c5f3d19;
+}
+.site-shell.field-guide main .teacher-page .panel:not(.editor) { max-width: 36rem; }
+.site-shell.field-guide main .teacher-page .panel-icon { background: transparent; }
+.site-shell.field-guide main .teacher-page .panel-icon .notebook-stamp { width: 46px; padding: .47rem; border-radius: 10px; }
+
+/* Postcard: the existing real image or honestly captioned illustration leads. */
+.site-shell.field-guide main .region-page .region-crumbs { margin-bottom: .9rem; }
+.site-shell.field-guide main .region-page .region-hero {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: clamp(1rem, 3.8vw, 3.2rem); align-items: center;
+  padding: clamp(.9rem, 2.5vw, 2.1rem);
+  border: 1px solid #d6cfb2; border-radius: 17px; background: #fffdf3; box-shadow: 0 4px 0 #5c644226;
+}
+.site-shell.field-guide main .region-page .region-hero h1 { margin: .36rem 0 .95rem; line-height: 1.04; font-size: clamp(2.1rem, 5vw, 4.55rem); }
+.site-shell.field-guide main .region-page .region-type { display: block; color: #325d4e; font-size: .45em; letter-spacing: .03em; margin-bottom: .25em; }
+.site-shell.field-guide main .region-page .region-hero h1 em { color: #a34e34; overflow-wrap: anywhere; }
+.site-shell.field-guide main .region-page .region-hero p { margin-bottom: .15rem; }
+.site-shell.field-guide main .region-page .activity-heading { padding: 0; margin: 1.55rem 0 .85rem; border: 0; background: none; box-shadow: none; }
+.site-shell.field-guide main .region-page .region-grid { gap: .9rem; }
+.site-shell.field-guide main .region-page .region-activity { border-radius: 12px; box-shadow: 0 3px 0 #50684715; border-color: #d7d0b9; }
+.site-shell.field-guide main .region-page .region-activity .catalog-card-art { aspect-ratio: 2.3; min-height: 0; }
+.site-shell.field-guide main .region-page .region-activity .catalog-card-content { padding: .8rem .95rem; }
+.site-shell.field-guide main .region-page .activity-number { font-size: .67rem; top: .5rem; left: .5rem; }
+.site-shell.field-guide main .region-page .streetview-card { background: #e8eddb; border: 1px solid #c3ccb0; border-radius: 13px; }
+.site-shell.field-guide main .region-page .streetview-card h3 { font-size: clamp(1.35rem, 3vw, 2.2rem); margin: .65rem 0; }
+.site-shell.field-guide main .region-page .streetview-card .notebook-stamp { width: 54px; padding: .55rem; border-radius: 13px; }
+.site-shell.field-guide main .region-page .streetview-card .explore-link { margin-top: .7rem; }
+.site-shell.field-guide main .region-page .region-hero app-region-art figure { border-radius: 13px; }
+.site-shell.field-guide main .region-page .region-hero app-region-art .landscape-image { height: clamp(13rem, 30vw, 24rem); }
+.site-shell.field-guide main .region-page .region-hero app-region-art figcaption { margin-top: .4rem; }
+
+@media (max-width: 660px) {
+  .site-shell.field-guide main .page-banner { display: flex; }
+  .site-shell.field-guide main .notebook-art { width: clamp(4.5rem, 24vw, 7.2rem); }
+  .site-shell.field-guide main .notebook-stamp { width: 3.2rem; padding: .6rem; }
+  .site-shell.field-guide main .lesson-page .lesson-hero { gap: .65rem; }
+  .site-shell.field-guide main .lesson-page .lesson-art { margin-top: 0; }
+  .site-shell.field-guide main .lesson-page .hero-art { width: 7.6rem; margin: .15rem 0 0 auto; }
+  .site-shell.field-guide main .region-page .region-hero { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+  .site-shell.field-guide main .region-page .region-copy { display: contents; }
+  .site-shell.field-guide main .region-page .region-hero .notebook-kicker { order: 1; }
+  .site-shell.field-guide main .region-page .region-hero h1 { order: 2; margin-block: 0 .2rem; }
+  .site-shell.field-guide main .region-page .region-hero app-region-art { order: 3; }
+  .site-shell.field-guide main .region-page .region-story { order: 4; padding-top: .25rem; }
+  .site-shell.field-guide main .region-page .region-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+  .site-shell.field-guide main .region-page .region-activity .catalog-card-content { padding: .5rem .55rem; }
+  .site-shell.field-guide main .region-page .region-activity .catalog-card-title { font-size: 1rem; }
+  .site-shell.field-guide main .region-page .region-activity .catalog-card-cta { font-size: .72rem; }
+  .site-shell.field-guide main .region-page .region-activity .catalog-card-arrow { width: 22px; height: 22px; }
+  .site-shell.field-guide main .games-page .question-panel { padding-inline: .7rem; }
+  .site-shell.field-guide main .games-page .stage { padding-inline: .75rem; }
+  .site-shell.field-guide main .questions-page .intro .art { display: block; width: 4.3rem; }
+}
+
+@media (max-width: 359px) {
+  .site-shell.field-guide main .notebook-art { width: 3.95rem; }
+  .site-shell.field-guide main .region-page .region-grid { grid-template-columns: minmax(0,1fr); }
+}
+
+
+/* Programmatic heading focus announces navigation without outlining a decorative block. */
+.site-shell.field-guide main :is(.region-hero h1, #question-title, #active-set-title):focus {
+  outline: none;
+}

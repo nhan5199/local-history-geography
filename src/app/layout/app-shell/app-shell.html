@@ -1,9 +1,9 @@
-<div class="site-shell" [class.introduction-view]="isIntroduction()" [class.map-view]="isMap()">
+<div class="site-shell" [class.introduction-view]="isIntroduction()" [class.map-view]="isMap()" [class.field-guide]="!isMap()">
   <a class="skip-link" [href]="mainContentLink()">Đến nội dung chính</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" routerLink="/" [attr.aria-label]="siteName + ', trang chủ'" (click)="closeMobileMenu()">
-        <span class="brand-mark" aria-hidden="true">✦</span><span>{{ siteName }}</span>
+        <span class="brand-mark" aria-hidden="true">✦</span><span class="brand-name">{{ siteName }}</span><span class="brand-compact" aria-hidden="true">Đồng Nai</span>
       </a>
       <button class="menu-toggle" type="button" aria-controls="main-navigation" [attr.aria-expanded]="mobileMenuOpen()"
         (click)="mobileMenuOpen.set(!mobileMenuOpen())">
@@ -22,6 +22,7 @@
           <a routerLink="/panorama" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Góc 360°</a>
           <a routerLink="/questions" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>Câu hỏi</a>
           <a routerLink="/games" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 7h12l3 12c-2 3-5-2-6-2H9c-1 0-4 5-6 2Z"/><path d="M7 10v5m-2-2.5h4m6-1h.01m3 3h.01"/></svg>Sân chơi</a>
+          <a routerLink="/about" routerLinkActive="active" ariaCurrentWhenActive="page"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>Giới thiệu</a>
         </nav>
         <button class="nav-scroll" type="button" aria-label="Xem mục tiếp theo" aria-controls="main-navigation"
           [hidden]="!navOverflow()" [disabled]="!canScrollForward()" (click)="scrollNavigation(1)">
@@ -30,7 +31,7 @@
       </div>
       <a class="login-link" routerLink="/teacher" routerLinkActive="active" ariaCurrentWhenActive="page" aria-label="Đăng nhập giáo viên" (click)="closeMobileMenu()">
         <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>
-        Đăng nhập
+        <span class="login-label">Đăng nhập</span>
       </a>
     </div>
   </header>
@@ -40,12 +41,6 @@
     <router-outlet />
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span class="footer-brand">{{ siteName }} <span aria-hidden="true">✦</span></span
-      ><span><a routerLink="/about">Giới thiệu</a><small>Ảnh địa phương &amp; tranh thiên nhiên minh họa · <a class="credits-link" href="/scenery/credits.html" target="_blank" rel="noopener noreferrer">Nguồn ảnh (tab mới)</a></small></span>
-    </div>
-  </footer>
 </div>
 
 @if (showScrollTop()) {

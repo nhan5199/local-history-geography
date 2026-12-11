@@ -1,19 +1,14 @@
 <section class="panorama-page" aria-labelledby="panorama-title">
-  <div class="panorama-heading page-banner" appReveal>
-    <div>
-      <span class="eyebrow">Khám phá mọi hướng</span>
-      <h1 id="panorama-title">Toàn cảnh 360°</h1>
-      <p>Bước vào một không gian và nhìn quanh. Kéo để xoay, cuộn hoặc chụm hai ngón tay để phóng to, rồi trở về góc nhìn ban đầu bất cứ lúc nào.</p>
-    </div>
-    <span class="panorama-badge" aria-label="Góc nhìn tương tác 360 độ">360°</span>
-  </div>
-
-  <app-region-filter [filter]="regionFilter" />
+  <p class="eyebrow">Góc 360°</p>
+  <app-catalog-header pageId="panorama" title="Đi một vòng Đồng Nai" artwork="" [showArtwork]="false" [filtered]="!!regionFilter.value()" [(query)]="query">
+    <app-region-filter [filter]="regionFilter" />
+  </app-catalog-header>
+  <p class="intro">Chọn địa điểm từ dải ảnh bên dưới.</p>
   <div #viewerFrame class="viewer-frame" [class.is-fullscreen]="fullscreen()">
     <div
       #viewerHost
       class="viewer-host"
-      tabindex="0"
+      [attr.tabindex]="loadState() === 'ready' ? 0 : null"
       role="group"
       [attr.aria-label]="'Ảnh toàn cảnh 360 độ: ' + (selected()?.title ?? 'đang tải') + '. Dùng phím mũi tên để nhìn quanh, dấu cộng hoặc trừ để phóng to thu nhỏ, phím số không để đặt lại.'"
       (keydown)="onKeydown($event)"
@@ -42,6 +37,12 @@
     @if (loadState() === 'ready' && errorMessage()) {
       <p class="viewer-notice" role="status">{{ errorMessage() }}</p>
     }
+    @if (selected(); as asset) {
+      <div class="hero-label">{{ asset.id === 'demo-panorama' ? 'Ảnh mẫu 360°' : 'Góc nhìn 360°' }}</div>
+      @if (loadState() === 'ready') {
+        <div class="hero-caption"><h2>{{ asset.title }}</h2></div>
+      }
+    }
 
     <div class="viewer-toolbar" role="group" aria-label="Điều khiển ảnh 360 độ">
       <button type="button" title="Phóng to" aria-label="Phóng to" [disabled]="loadState() !== 'ready'" (click)="zoomIn()">+</button>
@@ -51,31 +52,59 @@
     </div>
   </div>
 
-  <div class="panorama-footer">
-    <div class="panorama-details">
-      <span class="eyebrow">Đang khám phá</span>
-      <h2>{{ selected()?.title ?? 'Thư viện ảnh 360°' }}</h2>
-      @if (selected()?.description) { <p>{{ selected()?.description }}</p> }
-      @if (selected()?.id === 'demo-panorama') {
-        <p class="attribution">Ảnh mẫu: <a href="https://pannellum.org/documentation/examples/simple-example/" target="_blank" rel="noopener noreferrer">Pannellum / Matthew Petroff</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
-      } @else if (selected()?.attribution) {
-        <p class="attribution">Nguồn ảnh: {{ selected()?.attribution }}</p>
+  @if (assets().length && !filteredAssets().length) { <p class="intro no-results" role="status">Không tìm thấy ảnh 360° theo tên này.</p> }
+  @if (filteredAssets().length) {
+    <div class="scene-browser" aria-label="Chọn ảnh toàn cảnh">
+      <div #sceneStrip class="scene-strip" role="group" aria-label="Dải ảnh, dùng phím trái phải để chọn" (keydown)="onStripKeydown($event)">
+        @for (asset of filteredAssets(); track asset.id; let i = $index) {
+          <button type="button" class="scene-choice" [attr.aria-pressed]="selected()?.id === asset.id" (click)="chooseScene(i)">
+            <span class="scene-art" [class.placeholder]="!thumbnails()[asset.id]">
+              <img [src]="thumbnails()[asset.id] || '/illustrations/panorama.svg'" alt="" width="288" height="126" loading="lazy" />
+              @if (!thumbnails()[asset.id]) { <span class="placeholder-label">Minh họa</span> }
+            </span>
+            <span class="scene-title"><b>{{ (i + 1).toString().padStart(2, '0') }}</b> · {{ asset.title }}</span>
+            @if (thumbnails()[asset.id] && asset.attribution) {
+              <span class="scene-credit">{{ asset.attribution }}</span>
+            }
+          </button>
+        }
+      </div>
+      @if (filteredAssets().length > 1) {
+        <div #slideControls class="slide-controls">
+          <div class="scene-navigation">
+            <button type="button" class="scene-step" aria-label="Địa điểm trước" (click)="stepScene(-1)">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m12 5-5 5 5 5"/></svg>
+            </button>
+            <div class="scene-dots" role="group" aria-label="Chuyển địa điểm">
+              @for (dot of visibleDots(); track dot.asset.id) {
+                <button type="button" class="scene-dot"
+                  [attr.aria-label]="'Địa điểm ' + (dot.index + 1) + ': ' + dot.asset.title"
+                  [attr.aria-current]="dot.index === activeIndex() ? 'true' : null" (click)="chooseScene(dot.index)">
+                  <span aria-hidden="true"></span>
+                </button>
+              }
+            </div>
+            <button type="button" class="scene-step" aria-label="Địa điểm tiếp theo" (click)="stepScene(1)">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m8 5 5 5-5 5"/></svg>
+            </button>
+          </div>
+          <span class="scene-count" aria-live="polite" aria-atomic="true">
+            {{ activeIndex() >= 0 ? (activeIndex() + 1) + ' / ' + filteredAssets().length : filteredAssets().length + ' địa điểm' }}
+          </span>
+        </div>
       }
     </div>
-    <p class="viewer-hint">Kéo hoặc chạm để nhìn quanh · Cuộn hoặc chụm để phóng to · Dùng phím mũi tên để di chuyển</p>
-  </div>
-
-  @if (assets().length) {
-    <div class="panorama-list page-panel" appReveal aria-label="Các ảnh 360 độ có sẵn">
-      @for (asset of assets(); track asset.id) {
-        <button type="button" appCatalogCard class="catalog-card" [class.active]="selected()?.id === asset.id" [attr.aria-pressed]="selected()?.id === asset.id" (click)="selectAsset(asset)">
-          <span class="catalog-card-art" aria-hidden="true"><img src="/illustrations/panorama.svg" alt="" width="480" height="300" loading="lazy" decoding="async" /></span>
-          <span class="catalog-card-content">
-            <span class="catalog-card-kicker">KHÁM PHÁ 360°</span>
-            <span class="catalog-card-title">{{ asset.title }}</span>
-            <span class="catalog-card-cta">{{ selected()?.id === asset.id ? 'Đang chọn' : 'Nhìn quanh nơi này' }} <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
-          </span>
-        </button>
+  }
+  @if (selected(); as asset) {
+    <div class="panorama-details">
+      @if (asset.description) { <p>{{ asset.description }}</p> }
+      @if (asset.id === 'demo-panorama') {
+        <p class="attribution">Ảnh mẫu: <a href="https://pannellum.org/documentation/examples/simple-example/" target="_blank" rel="noopener noreferrer">Pannellum / Matthew Petroff</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
+      } @else if (asset.attribution) {
+        <p class="attribution">Nguồn ảnh: {{ asset.attribution }}</p>
+      }
+      @if (loadState() === 'ready') {
+        <p class="viewer-hint">Kéo để nhìn quanh · Chụm để phóng to · Dùng phím mũi tên để di chuyển</p>
       }
     </div>
   }

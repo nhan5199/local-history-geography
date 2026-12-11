@@ -9,7 +9,7 @@
           <p>{{ lesson.subtitle }}</p>
           <div class="lesson-meta"><span>◷ {{ lesson.duration }} phút</span><span>✦ {{ lesson.level }}</span></div>
         </div>
-        <div class="col-lg-4"><div class="hero-art" [class]="'hero-art ' + lesson.color" aria-hidden="true"><span>{{ lesson.illustration }}</span></div></div>
+        <div class="col-lg-4 lesson-art"><div class="hero-art" [class]="'hero-art ' + lesson.color" aria-hidden="true"><img [src]="lesson.category === 'History' ? '/illustrations/books.svg' : '/illustrations/panorama.svg'" alt="" width="480" height="300" /></div></div>
       </div>
 
       <div class="lesson-layout row g-4 g-lg-5">
@@ -22,13 +22,13 @@
           }
         </aside>
         <div class="col-lg-8">
-          <div class="reading-heading"><span class="box-kicker">CÙNG TÌM HIỂU</span><h2>Câu chuyện bắt đầu</h2></div>
+          <div class="reading-heading"><h2>Câu chuyện bắt đầu</h2><a [routerLink]="[]" fragment="quiz-title" queryParamsHandling="preserve" class="field-quick-link">Đến phần ôn tập ↓</a></div>
           @for (section of lesson.sections; track section.heading; let sectionIndex = $index) {
             <article class="reading-card" appReveal [id]="'section-' + sectionIndex"><span class="section-number">0{{ sectionIndex + 1 }}</span><h3>{{ section.heading }}</h3><p>{{ section.bodyVi ?? section.body }}</p><div class="try-box"><span aria-hidden="true">✎</span><div><strong>Em thử nhé</strong><p>{{ section.tryItVi ?? section.tryIt }}</p></div></div></article>
           }
 
           <section class="quiz-box" aria-labelledby="quiz-title">
-            <span class="box-kicker">ÔN TẬP</span><h2 id="quiz-title">Em đã khám phá điều gì?</h2><p class="quiz-intro">Chọn đáp án cho mỗi câu. Em có thể sửa trước khi lưu bài làm.</p>
+            <h2 id="quiz-title">Ôn tập</h2><p class="quiz-intro">Chọn đáp án. Em có thể sửa trước khi lưu.</p>
             @for (question of lesson.quiz; track question.prompt; let questionIndex = $index) {
               <fieldset class="question"><legend><span>0{{ questionIndex + 1 }}</span>{{ question.prompt }}</legend>
                 <div class="choices" [class.choices-grid]="shortChoices(question.choices)">

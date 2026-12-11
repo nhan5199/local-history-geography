@@ -1,9 +1,10 @@
 <main class="bank-page">
-  <header class="hero" appReveal><div class="wrap">
-    <a routerLink="/teacher" class="back-link">← Trở về góc tạo câu hỏi</a>
+  <header class="hero" appReveal><div class="wrap teacher-cover">
+    <div><a routerLink="/teacher" class="back-link">← Trở về góc tạo câu hỏi</a>
     <span class="eyebrow">✦ DÀNH CHO THẦY CÔ</span>
     <h1>Ngân hàng câu hỏi</h1>
     <p>Chọn câu có sẵn hoặc lấy ngẫu nhiên, xem trước rồi mới đăng bài cho học sinh.</p>
+    </div><svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16m-12 4h8m-5-7h2"/></svg>
   </div></header>
   <div class="wrap content">
     @if (error()) { <p class="notice error" role="alert">{{ error() }} @if (loadError() && auth.isTeacher() && !loading()) { <button type="button" class="retry" (click)="load(true)">Thử tải lại</button> }</p> }

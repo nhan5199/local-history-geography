@@ -1,144 +1,177 @@
 <main class="questions-page">
-  <section class="intro page-banner" appReveal>
-    <div class="wrap intro-inner">
-      <div>
-        <span class="eyebrow">✦ GÓC LUYỆN TẬP</span>
-        <h1>Thử tài cùng <em>Đồng Nai!</em></h1>
-        <p>Chọn bộ đề theo môn học, chương và chủ đề. Làm trắc nghiệm hoặc viết tự luận rồi tự đối chiếu đáp án nhé.</p>
-      </div>
-      <svg class="art" viewBox="0 0 240 190" aria-hidden="true" focusable="false">
-        <path d="M30 44q45-25 91 3 40-28 87-3v111q-45-17-87 12-45-29-91-12Z" fill="#fff9e5" stroke="#315b4c" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M121 48v119M49 69h48M49 85h38m66-16h38m-38 16h30" stroke="#78a58b" stroke-width="4" stroke-linecap="round"/>
-        <path d="m95 111 18 18 39-46" fill="none" stroke="#e87450" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="m29 20-5-12m178 6 9-11m15 93 12 3" stroke="#d48945" stroke-width="5" stroke-linecap="round"/>
-      </svg>
-    </div>
-  </section>
-  <section class="wrap content page-panel--sage" [class.page-panel]="!activeSet()" appReveal aria-label="Bộ câu hỏi">
-    @if (activeSet(); as set) {
-      <button type="button" class="back" (click)="close()">← Chọn bộ câu hỏi khác</button>
-      <div class="set-heading">
-        <div><span class="eyebrow">{{ set.id === demo.id ? 'BÀI TẬP MẪU' : 'BỘ CÂU HỎI' }}</span><h2 id="active-set-title" tabindex="-1">{{ set.title }}</h2></div>
-        <p class="score">{{ set.questions.length }} câu hỏi · {{ setSubjectLabel(set) }}</p>
-      </div>
-      @for (question of set.questions; track question.id; let index = $index) {
-        <article class="question-card" [attr.aria-labelledby]="'question-' + index">
-          <div class="question-top"><span class="number">{{ index + 1 }}</span><span class="type">{{ labels[question.type] }}</span></div>
-          <h3 [id]="'question-' + index">{{ question.prompt }}</h3>
-          @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
-          @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
-            <p class="hint">{{ question.type === 'multiple' ? 'Em có thể chọn nhiều đáp án.' : 'Chọn một đáp án.' }}</p>
-            <div class="options" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" [attr.aria-labelledby]="'question-' + index">
-              @for (option of question.options; track option; let optionIndex = $index) {
-                <label class="option" [class.chosen]="selected(question, option)"
-                  [class.answer-correct]="submitted() && correctOption(question, option)"
-                  [class.answer-wrong]="submitted() && selected(question, option) && !correctOption(question, option)">
-                  <input [type]="question.type === 'multiple' ? 'checkbox' : 'radio'"
-                    [name]="'question-' + index" [checked]="selected(question, option)" [disabled]="submitted()"
-                    (change)="choose(question, option)" />
-                  <span>{{ option }}</span>
-                </label>
-              }
-            </div>
-            @if (submitted()) {
-              <div class="feedback" animate.enter="ui-feedback" [class.correct]="isCorrect(question)" role="status">
-                <strong>{{ isCorrect(question) ? 'Giỏi lắm, em trả lời đúng!' : !(selection()[question.id]?.length) ? 'Em chưa trả lời câu này.' : 'Mình cùng xem lại nhé!' }}</strong>
-                @if (!isCorrect(question)) { <span>Đáp án đúng: {{ correctAnswer(question) }}.</span> }
-                @if (question.explanation) { <span>{{ question.explanation }}</span> }
-              </div>
-            }
-          } @else if (question.type === 'essay') {
-            <p class="hint" [id]="'essay-help-' + index">Viết câu trả lời của em. Sau khi lưu bài, đáp án sẽ hiện bên cạnh để em tự so sánh. Câu này không chấm đúng/sai.</p>
-            <div class="essay-comparison" [class.is-submitted]="submitted()">
-              <div>
-                <label class="essay-label" [for]="'essay-' + index">Câu trả lời của em</label>
-                <textarea [id]="'essay-' + index" rows="7" maxlength="10000" [readOnly]="submitted()"
-                  [attr.aria-describedby]="'essay-help-' + index" [value]="selection()[question.id]?.[0] || ''"
-                  (input)="writeEssay(question, $any($event.target).value)"></textarea>
-                @if (submitted() && !(selection()[question.id]?.[0]?.trim())) { <p class="hint">Em chưa viết câu trả lời.</p> }
-              </div>
-              @if (submitted()) {
-                <section class="essay-reference" [attr.aria-labelledby]="'reference-' + index">
-                  <h4 [id]="'reference-' + index">Đáp án tham khảo</h4>
-                  <p>{{ question.answers[0] }}</p>
-                  @if (question.explanation) { <p>{{ question.explanation }}</p> }
-                </section>
-              }
-            </div>
-          } @else {
-            <p class="hint">Dạng câu hỏi này dành cho trò chơi tương tác.</p>
-          }
-        </article>
-      } @empty {
-        <p class="status">Bộ câu hỏi này chưa có câu nào.</p>
-      }
-      @if (set.questions.length) {
-        <div class="practice-actions">
-          @if (submitted()) {
-            <div class="result" animate.enter="ui-enter" id="practice-result" tabindex="-1" role="status">
-              @if (score().total) { <strong>Em làm đúng {{ score().correct }}/{{ score().total }} câu{{ score().essays ? ' trắc nghiệm' : '' }}.</strong> }
-              @if (score().unanswered) { <span>{{ score().unanswered }} câu chưa trả lời được tính là chưa đúng.</span> }
-              @if (score().essays) { <span>Đã lưu bài làm. {{ score().essays }} câu tự luận để em tự so sánh với đáp án bên cạnh, không tính điểm.</span> }
-            </div>
-            <button type="button" class="submit" (click)="retry()">Làm lại</button>
-          } @else {
-            <button type="button" class="submit" (click)="submit()">Lưu bài làm</button>
-          }
-        </div>
-      }
-    } @else {
-      <div class="list-heading"><div><h2 id="question-catalog-title" tabindex="-1">Chọn bài để bắt đầu</h2><p>Trắc nghiệm một đáp án, nhiều đáp án, đúng/sai và tự luận để tự đối chiếu.</p></div><a routerLink="/games">Đến góc trò chơi ↗</a></div>
-      @if (loading()) { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
-      @else if (error()) {
-        <div class="status error" role="alert"><p>{{ error() }}</p><button type="button" (click)="load()">Thử tải lại</button></div>
-      } @else if (sets().length === 0) { <p class="status">Chưa có bộ câu hỏi nào từ thư viện. Em có thể thử bài mẫu bên dưới.</p> }
-      <app-region-filter [filter]="regionFilter" />
-      <app-subject-filter [questions]="subjectQuestions()" [value]="subject()" (valueChange)="changeSubject($event)" />
-      <app-curriculum-filter [questions]="curriculumQuestions()" [(grade)]="grade" [(chapter)]="chapter" [(topic)]="topic" />
-      <div class="catalog-order">
-        <label for="question-sort">Sắp xếp</label>
-        <select id="question-sort" (change)="changeSort($any($event.target).value)">
-          <option value="title-asc" [selected]="sortOrder() === 'title-asc'">Tên A–Z</option>
-          <option value="title-desc" [selected]="sortOrder() === 'title-desc'">Tên Z–A</option>
-          <option value="newest" [selected]="sortOrder() === 'newest'">Mới nhất</option>
-          <option value="oldest" [selected]="sortOrder() === 'oldest'">Cũ nhất</option>
-        </select>
-      </div>
-      @if (grade() || chapter() || topic()) { <p class="hint">Bộ lọc tìm đề có chứa lớp, chương và chủ đề đã chọn; khi mở vẫn giữ toàn bộ câu trong đề.</p> }
-      @if (!loading() && !error() && (regionFilter.value() || subject() || grade() || chapter() || topic()) && !filteredSets().length) { <p class="status" role="status">Chưa có bài kiểm tra phù hợp với bộ lọc hiện tại. Em hãy thử môn học, chương, chủ đề khác hoặc xóa bộ lọc nhé.</p> }
-      <div class="set-grid">
-        @for (set of filteredSets(); track set.id) {
-          <button type="button" appCatalogCard class="set-card catalog-card" (click)="open(set)">
-            <span class="catalog-card-art" aria-hidden="true">
-              <img src="/illustrations/tests.svg" alt="" loading="lazy" width="480" height="300" />
-            </span>
-            <span class="catalog-card-content">
-              <span class="catalog-card-kicker">Bộ câu hỏi của lớp</span>
-              <span class="catalog-card-title">{{ set.title }}</span>
-              <span class="catalog-card-meta">{{ set.questions.length }} câu hỏi · {{ setSubjectLabel(set) }}</span>
-              <span class="catalog-card-cta">Bắt đầu làm bài <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
-            </span>
+  <header class="review-intro wrap">
+    <p class="eyebrow">CÂU HỎI ÔN TẬP</p>
+    <h1 id="review-title">Mở sổ ôn tập</h1>
+    <p class="intro-sub">Chọn chủ đề, rồi mở một bộ câu hỏi.</p>
+  </header>
+  <section class="wrap notebook" aria-label="Sổ ôn tập">
+    <aside class="book-left">
+      <div class="left-head"><span>CHỌN CHỦ ĐỀ</span><span aria-hidden="true">✦</span></div>
+      <div class="subjects" role="group" aria-label="Chọn chủ đề ôn tập">
+        <button type="button" class="subject" [attr.aria-pressed]="!subject()" (click)="changeSubject('')"><i aria-hidden="true">✦</i><span>Tất cả</span></button>
+        @for (item of availableSubjects(); track item.value) {
+          <button type="button" class="subject" [attr.aria-pressed]="subject() === item.value" (click)="changeSubject(item.value)">
+            <i class="subject-icon" [attr.data-icon]="subjectIcon(item.label)" aria-hidden="true">
+              <ng-container *ngTemplateOutlet="subjectGlyph; context: { $implicit: subjectIcon(item.label) }" />
+            </i><span>{{ item.label }}</span>
           </button>
         }
       </div>
-      @if (showDemo()) {
-      <section class="demo-block" aria-labelledby="test-demo-title">
-        <div class="demo-copy"><span class="eyebrow">BÀI TẬP MẪU</span><h3 id="test-demo-title">Thử trước một vòng nhé!</h3><p>Dữ liệu minh họa để làm quen cách trả lời; không phải bài học chính thức.</p></div>
-        <div class="demo-grid">
-          <button type="button" appCatalogCard class="demo-button catalog-card" (click)="open(demo)">
-            <span class="catalog-card-art" aria-hidden="true">
-              <img src="/illustrations/tests.svg" alt="" loading="lazy" width="480" height="300" />
-            </span>
-            <span class="catalog-card-content">
-              <span class="catalog-card-kicker">Bài tập mẫu</span>
-              <span class="catalog-card-title">{{ demo.title }}</span>
-              <span class="catalog-card-meta">{{ demo.questions.length }} câu hỏi · Dữ liệu minh họa</span>
-              <span class="catalog-card-cta">Làm bài mẫu <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
-            </span>
-          </button>
-        </div>
-      </section>
+      @if (!activeSet() && (sets().length || regionFilter.value())) {
+        <details class="review-filters">
+          <summary>Bộ lọc và sắp xếp</summary>
+          <div class="filter-controls">
+            <div class="catalog-order">
+              <label for="review-region">Địa phương</label>
+              <select id="review-region" (change)="regionFilter.set($any($event.target).value)">
+                <option value="" [selected]="!regionFilter.value()">Tất cả địa phương</option>
+                @if (regionFilter.value() && !regionFilter.region()) {
+                  <option [value]="regionFilter.value()" selected>{{ regionFilter.label() }}</option>
+                }
+                @for (region of regionFilter.catalog.regions(); track region.id) {
+                  <option [value]="region.id" [selected]="regionFilter.value() === region.id">{{ region.type }} {{ region.name }}</option>
+                }
+              </select>
+              @if (regionFilter.region(); as region) { <a [routerLink]="['/regions', region.id]">← Về {{ region.name }}</a> }
+            </div>
+            <app-curriculum-filter [questions]="curriculumQuestions()" [(grade)]="grade" [(chapter)]="chapter" [(topic)]="topic" />
+            <div class="catalog-order">
+              <label for="question-sort">Sắp xếp</label>
+              <select id="question-sort" (change)="changeSort($any($event.target).value)">
+                <option value="title-asc" [selected]="sortOrder() === 'title-asc'">Tên A–Z</option>
+                <option value="title-desc" [selected]="sortOrder() === 'title-desc'">Tên Z–A</option>
+                <option value="newest" [selected]="sortOrder() === 'newest'">Mới nhất</option>
+                <option value="oldest" [selected]="sortOrder() === 'oldest'">Cũ nhất</option>
+              </select>
+            </div>
+            @if (grade() || chapter() || topic()) { <p class="hint">Khi mở đề, em vẫn thấy tất cả câu trong đề.</p> }
+          </div>
+        </details>
       }
-    }
+      @if (showDemo()) {
+        <button type="button" class="demo-button" [attr.aria-pressed]="activeSet()?.id === demo.id" (click)="activeSet()?.id !== demo.id && open(demo)">Làm bài mẫu <span aria-hidden="true">→</span></button>
+      }
+      <a class="play-link" routerLink="/games">Đến góc trò chơi ↗</a>
+      <div class="milo-note"><img src="/mascot/milo.svg" alt="" width="48" height="48" /><p>Chọn bộ câu hỏi để cùng ôn tập nhé!</p></div>
+    </aside>
+    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="book-right">
+      @if (loading()) { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
+      @else if (error()) { <div class="status" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="load()">Thử tải lại</button></div> }
+      @if (activeSet(); as set) {
+        <div class="q-top">
+          <h2 id="active-set-title" tabindex="-1">{{ set.title }}</h2>
+          <button type="button" class="back" (click)="close()">← Danh sách</button>
+        </div>
+        <div class="q-meta"><span class="q-tag">{{ set.id === demo.id ? 'Dữ liệu minh họa' : setSubjectLabel(set) }}</span>
+          @if (question()) { <span class="page-num" aria-label="Tiến độ">Câu {{ index() + 1 }} / {{ set.questions.length }}</span> }
+        </div>
+        @if (question(); as question) {
+          <article class="question-card" aria-labelledby="review-prompt">
+            <h3 id="review-prompt" tabindex="-1">{{ question.prompt }}</h3>
+            @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
+            @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
+              @if (question.type === 'multiple') { <p class="hint">Em có thể chọn nhiều đáp án.</p> }
+              <div class="options" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" aria-labelledby="review-prompt">
+                @for (option of question.options; track $index; let optionIndex = $index) {
+                  <label class="option" [class.chosen]="selected(question, option)"
+                    [class.answer-correct]="feedbackVisible() && correctOption(question, option)"
+                    [class.answer-wrong]="feedbackVisible() && selected(question, option) && !correctOption(question, option)">
+                    <input [type]="question.type === 'multiple' ? 'checkbox' : 'radio'" [name]="'review-option-' + index()"
+                      [checked]="selected(question, option)" [disabled]="feedbackVisible()" (change)="choose(question, option)" />
+                    <span>{{ option }}</span>
+                  </label>
+                }
+              </div>
+              @if (feedbackVisible()) {
+                <div class="feedback" id="review-feedback" tabindex="-1" [class.correct]="isCorrect(question)" role="status">
+                  <strong>{{ isCorrect(question) ? 'Giỏi lắm, em trả lời đúng!' : !(selection()[question.id]?.length) ? 'Em chưa trả lời câu này.' : 'Mình cùng xem lại nhé!' }}</strong>
+                  @if (!isCorrect(question)) { <span>Đáp án đúng: {{ correctAnswer(question) }}.</span> }
+                  @if (question.explanation) { <span>{{ question.explanation }}</span> }
+                </div>
+              } @else if (question.type === 'multiple') {
+                <button type="button" class="secondary check-answer" [disabled]="!selectionLength()" (click)="check(question)">Kiểm tra đáp án</button>
+              }
+            } @else if (question.type === 'essay') {
+              <p class="hint" id="review-essay-help">Viết câu trả lời của em và tự đối chiếu sau khi lưu bài. Câu này không chấm đúng/sai.</p>
+              <div class="essay-comparison" [class.is-submitted]="submitted()">
+                <div>
+                  <label class="essay-label" for="review-essay">Câu trả lời của em</label>
+                  <textarea id="review-essay" rows="5" maxlength="10000" [readOnly]="submitted()" aria-describedby="review-essay-help"
+                    [value]="selection()[question.id]?.[0] || ''" (input)="writeEssay(question, $any($event.target).value)"></textarea>
+                  @if (submitted() && !(selection()[question.id]?.[0]?.trim())) { <p class="hint">Em chưa viết câu trả lời.</p> }
+                </div>
+                @if (submitted()) {
+                  <section class="essay-reference" aria-labelledby="review-reference-title">
+                    <h4 id="review-reference-title">Đáp án tham khảo</h4>
+                    <p>{{ question.answers[0] }}</p>
+                    @if (question.explanation) { <p>{{ question.explanation }}</p> }
+                  </section>
+                }
+              </div>
+            } @else { <p class="hint">Dạng câu hỏi này dành cho trò chơi tương tác.</p> }
+          </article>
+          <div class="page-controls" aria-label="Điều hướng câu hỏi">
+            <button type="button" class="secondary prev-question" [disabled]="index() === 0" (click)="navigate(-1)">← Câu trước</button>
+            @if (index() + 1 < set.questions.length) { <button type="button" class="submit-next" (click)="navigate(1)">Câu tiếp →</button> }
+            @else if (!submitted()) { <button type="button" class="submit" (click)="submit()">Lưu bài làm</button> }
+          </div>
+          @if (submitted()) {
+            <div class="result" id="practice-result" tabindex="-1" role="status">
+              @if (score().total) { <strong>Em làm đúng {{ score().correct }}/{{ score().total }} câu{{ score().essays ? ' trắc nghiệm' : '' }}.</strong> }
+              @if (score().unanswered) { <span>{{ score().unanswered }} câu chưa trả lời được tính là chưa đúng.</span> }
+              @if (score().essays) { <span>{{ score().essays }} câu tự luận để tự so sánh, không tính điểm.</span> }
+              <button type="button" class="submit" (click)="retry()">Làm lại</button>
+            </div>
+          }
+        } @else { <p class="status">Bộ câu hỏi này chưa có câu nào.</p> }
+      } @else if (!loading() && !error()) {
+        <div class="set-list-head">
+          <div><span class="q-tag">{{ activeSubjectLabel() }}</span><h2 id="review-catalog-title" tabindex="-1">Bộ câu hỏi</h2></div>
+          <span class="set-count" role="status">{{ filteredSets().length }} bộ</span>
+        </div>
+        @if (filteredSets().length) {
+          <ul class="set-list" aria-labelledby="review-catalog-title">
+            @for (row of listRows(); track row.set.id) {
+              <li>
+                <button type="button" class="set-row" [attr.data-set-id]="row.set.id" (click)="open(row.set)">
+                  @if (row.photo; as photo) {
+                    <img class="set-thumb photo" [src]="photo.src" [alt]="photo.alt" [style.object-position]="photo.objectPosition || 'center'"
+                      width="112" height="67" loading="lazy" decoding="async" />
+                  } @else {
+                    <span class="set-thumb subject-thumb" [attr.data-icon]="row.glyph" role="img" [attr.aria-label]="'Biểu tượng môn: ' + row.subject">
+                      <ng-container *ngTemplateOutlet="subjectGlyph; context: { $implicit: row.glyph }" />
+                    </span>
+                  }
+                  <span><strong>{{ row.set.title }}</strong><small>{{ row.set.questions.length }} câu · {{ row.subject }}</small></span>
+                  <span class="set-arrow" aria-hidden="true">→</span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (imageCredits().length) {
+            <details class="set-attribution">
+              <summary>Nguồn ảnh ({{ imageCredits().length }})</summary>
+              <ul>
+                @for (photo of imageCredits(); track photo.sourceUrl) {
+                  <li><a [href]="photo.sourceUrl" target="_blank" rel="noopener noreferrer">{{ photo.alt }} · {{ photo.author }}</a>
+                    · <a [href]="photo.licenseUrl" target="_blank" rel="noopener noreferrer">{{ photo.license }}</a> (ảnh cắt khung)</li>
+                }
+              </ul>
+            </details>
+          }
+        } @else {
+          <p class="status">{{ !sets().length ? 'Chưa có bộ câu hỏi nào từ thư viện.' : 'Chưa có bộ câu hỏi phù hợp với bộ lọc hiện tại.' }}</p>
+        }
+      }
+    </div>
   </section>
 </main>
+<ng-template #subjectGlyph let-kind>
+              @switch (kind) {
+                @case ('history') { <svg viewBox="0 0 32 32"><path d="M3 13h26l-4-3-2-5-7 2-7-2-2 5z" fill="#c16845"/><path d="M7 14v12m6-12v12m6-12v12m6-12v12M4 27h24" stroke="#466150" stroke-width="2.8" stroke-linecap="round"/><path d="M7 10h18" stroke="#f5d38b" stroke-width="1.4"/></svg> }
+                @case ('geography') { <svg viewBox="0 0 32 32"><path d="M2 20 10 9l7 11 6-7 7 8v6H2z" fill="#73a181"/><path d="M3 24c6 2 9-3 14-2s8 4 13 1v5H3z" fill="#418c91"/><circle cx="23" cy="8" r="3.8" fill="#d89349"/></svg> }
+                @case ('culture') { <svg viewBox="0 0 32 32"><path d="M7 4h18l5 8-5 15H7L2 12z" fill="#e9b86f"/><path d="m8 15 8-7 8 7-8 7z" fill="#ac5f4b"/><path d="m13 15 3-3 3 3-3 3z" fill="#f7de9b"/></svg> }
+                @default { <svg viewBox="0 0 32 32"><path d="M16 9c-4-3-9-3-13-2v19c5-1 9-1 13 2 4-3 8-3 13-2V7c-4-1-9-1-13 2z" fill="#fdf6e0" stroke="#466150" stroke-width="2"/><path d="M16 9v19" stroke="#466150" stroke-width="2"/></svg> }
+              }
+</ng-template>

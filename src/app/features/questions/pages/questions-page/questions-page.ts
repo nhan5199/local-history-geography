@@ -1,22 +1,29 @@
-import { Reveal } from '../../../../shared/directives/reveal';
-import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
+import { NgTemplateOutlet } from '@angular/common';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
-import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
-import { SubjectFilter } from '../../../../shared/components/subject-filter/subject-filter';
-import { matchesSubject, setSubjectLabel, subjectValue } from '../../../../core/firebase/question-subjects';
+import { matchesSubject, setSubjectLabel, subjectOptions, subjectValue } from '../../../../core/firebase/question-subjects';
 import { CurriculumFilter } from '../../../../shared/components/curriculum-filter/curriculum-filter';
 import { matchesCurriculum } from '../../../../core/firebase/question-curriculum';
-import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
-import { QUESTION_TYPE_LABELS, type LearningQuestion, type QuestionSet } from '../../../../core/firebase/question.models';
+import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { DEMO_QUESTION_SETS } from '../../data/demo-question-sets';
+import { questionSetPhoto } from './question-set-photos';
+import type { PlacePhotoEntry } from '../../../map/data/place-photos';
+
+interface ReviewAttempt {
+  setId: string;
+  index: number;
+  selection: Record<string, string[]>;
+  checked: string[];
+  submitted: boolean;
+}
 
 @Component({
   selector: 'app-questions-page',
-  imports: [Reveal, CatalogCard, RouterLink, RegionFilter, SubjectFilter, CurriculumFilter],
+  imports: [RouterLink, CurriculumFilter, NgTemplateOutlet],
   templateUrl: './questions-page.html',
-  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-catalog.scss'],
+  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss'],
 })
 export class QuestionsPage implements OnInit {
   readonly regionFilter = new RegionDiscovery();
@@ -40,18 +47,48 @@ export class QuestionsPage implements OnInit {
         default: return titleOrder;
       }
     }));
+  readonly listRows = computed(() => this.filteredSets().map(set => {
+    const subject = setSubjectLabel(set);
+    return { set, subject, glyph: this.subjectIcon(subject), photo: questionSetPhoto(set.title) };
+  }));
+  readonly imageCredits = computed(() => {
+    const credits = new Map<string, PlacePhotoEntry>();
+    for (const { photo } of this.listRows()) if (photo) credits.set(photo.sourceUrl, photo);
+    return [...credits.values()];
+  });
   readonly showDemo = computed(() => this.matchesFilters(this.demo) && this.regionFilter.matches(this.demo, this.demo.title));
   private readonly library = inject(QuestionLibraryService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
-  readonly labels = QUESTION_TYPE_LABELS;
   readonly demo = DEMO_QUESTION_SETS.find((set) => set.mode === 'questions')!;
   readonly sets = signal<QuestionSet[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
-  readonly activeSet = signal<QuestionSet | null>(null);
-  readonly selection = signal<Record<string, string[]>>({});
-  readonly submitted = signal(false);
+  private readonly pickedSet = signal<string | null>(null);
+  private readonly attempt = signal<ReviewAttempt | null>(null);
+  readonly availableSubjects = computed(() => subjectOptions(this.sets().flatMap(set => set.questions)));
+  readonly activeSubjectLabel = computed(() => this.availableSubjects().find(item => item.value === this.subject())?.label ?? 'Tất cả chủ đề');
+  readonly activeSet = computed(() => {
+    const picked = this.pickedSet();
+    if (picked === this.demo.id && this.showDemo()) return this.demo;
+    return picked === null ? null : this.filteredSets().find(set => set.id === picked) ?? null;
+  });
+  private readonly currentAttempt = computed(() => {
+    const attempt = this.attempt();
+    return attempt && attempt.setId === this.activeSet()?.id ? attempt : null;
+  });
+  readonly index = computed(() => Math.max(0, Math.min(this.currentAttempt()?.index ?? 0, (this.activeSet()?.questions.length ?? 1) - 1)));
+  readonly selection = computed(() => this.currentAttempt()?.selection ?? {});
+  readonly submitted = computed(() => this.currentAttempt()?.submitted ?? false);
+  readonly question = computed(() => this.activeSet()?.questions[this.index()]);
+  readonly selectionLength = computed(() => {
+    const q = this.question();
+    return q ? (this.selection()[q.id]?.length ?? 0) : 0;
+  });
+  readonly feedbackVisible = computed(() => {
+    const q = this.question();
+    return !!q && (this.submitted() || !!this.currentAttempt()?.checked.includes(q.id));
+  });
   readonly score = computed(() => {
     const all = this.activeSet()?.questions ?? [];
     const questions = all.filter(question => question.type !== 'essay');
@@ -63,7 +100,25 @@ export class QuestionsPage implements OnInit {
     };
   });
 
+  constructor() {
+    effect(() => {
+      const attempt = this.attempt();
+      if (attempt && attempt.setId !== this.activeSet()?.id) this.attempt.set(null);
+    });
+  }
+
+  subjectIcon(label: string): string {
+    const key = label.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
+    if (key.includes('lich su')) return 'history';
+    if (key.includes('dia li') || key.includes('dia ly') || key.includes('tu nhien')) return 'geography';
+    if (key.includes('van hoa') || key.includes('mi thuat') || key.includes('my thuat')) return 'culture';
+    return 'book';
+  }
+
   changeSubject(value: string): void {
+    this.pickedSet.set(null);
+    this.attempt.set(null);
+    if (value === this.subject()) return;
     this.subject.set(value);
     this.grade.set(''); this.chapter.set(''); this.topic.set('');
   }
@@ -80,10 +135,10 @@ export class QuestionsPage implements OnInit {
 
   writeEssay(question: LearningQuestion, value: string): void {
     if (question.type !== 'essay' || this.submitted()) return;
-    this.selection.update(all => ({ ...all, [question.id]: value ? [value.slice(0, 10000)] : [] }));
+    this.editAttempt(attempt => ({ ...attempt, selection: { ...attempt.selection, [question.id]: value ? [value.slice(0, 10000)] : [] } }));
   }
 
-  ngOnInit(): void { void this.load(); }
+  ngOnInit(): void { void this.load(); void this.regionFilter.catalog.load(); }
 
   async load(): Promise<void> {
     this.loading.set(true);
@@ -98,31 +153,60 @@ export class QuestionsPage implements OnInit {
   }
 
   open(set: QuestionSet): void {
-    this.activeSet.set(set);
-    this.selection.set({});
-    this.submitted.set(false);
+    this.pickedSet.set(set.id);
+    this.attempt.set(this.freshAttempt(set.id));
     this.focusAfterRender('#active-set-title');
   }
 
   close(): void {
-    this.activeSet.set(null);
-    this.focusAfterRender('#question-catalog-title');
+    const id = this.activeSet()?.id;
+    this.pickedSet.set(null);
+    this.attempt.set(null);
+    if (id === this.demo.id) this.focusAfterRender('.demo-button');
+    else this.focusAfterRender('#review-catalog-title', id);
   }
 
-  private focusAfterRender(selector: string): void {
+  private freshAttempt(setId: string): ReviewAttempt {
+    return { setId, index: 0, selection: {}, checked: [], submitted: false };
+  }
+
+  private editAttempt(transform: (attempt: ReviewAttempt) => ReviewAttempt): void {
+    const set = this.activeSet();
+    if (!set) return;
+    this.attempt.set(transform(this.currentAttempt() ?? this.freshAttempt(set.id)));
+  }
+
+  navigate(delta: number): void {
+    const target = this.index() + delta;
+    if (target < 0 || target >= (this.activeSet()?.questions.length ?? 0)) return;
+    this.editAttempt(attempt => ({ ...attempt, index: target }));
+    this.focusAfterRender('#review-prompt');
+  }
+
+  check(question: LearningQuestion): void {
+    if (this.submitted() || question.id !== this.question()?.id || !this.selectionLength() || this.feedbackVisible()) return;
+    this.editAttempt(attempt => ({ ...attempt, checked: [...attempt.checked, question.id] }));
+    this.focusAfterRender('#review-feedback');
+  }
+
+  private focusAfterRender(selector: string, rowId?: string): void {
     runInInjectionContext(this.injector, () => afterNextRender(() => {
-      (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>(selector)?.focus();
+      const element: HTMLElement = this.host.nativeElement;
+      const row = rowId ? Array.from(element.querySelectorAll<HTMLButtonElement>('.set-row'))
+        .find(item => item.dataset['setId'] === rowId) : undefined;
+      (row ?? element.querySelector<HTMLElement>(selector))?.focus();
     }));
   }
 
   choose(question: LearningQuestion, option: string): void {
-    if (this.submitted()) return;
+    if (this.submitted() || this.currentAttempt()?.checked.includes(question.id)) return;
     const value = question.type === 'yesno' ? (option === 'Đúng' ? 'true' : 'false') : option;
     const current = this.selection()[question.id] ?? [];
     const next = question.type === 'multiple'
       ? current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
       : [value];
-    this.selection.update((all) => ({ ...all, [question.id]: next }));
+    this.editAttempt(attempt => ({ ...attempt, selection: { ...attempt.selection, [question.id]: next } }));
+    if (question.type === 'single' || question.type === 'yesno') this.check(question);
   }
 
   selected(question: LearningQuestion, option: string): boolean {
@@ -137,13 +221,14 @@ export class QuestionsPage implements OnInit {
 
   submit(): void {
     if (this.submitted() || !this.activeSet()?.questions.length) return;
-    this.submitted.set(true);
+    this.editAttempt(attempt => ({ ...attempt, submitted: true }));
     this.focusAfterRender('#practice-result');
   }
 
   retry(): void {
-    this.selection.set({});
-    this.submitted.set(false);
+    const set = this.activeSet();
+    if (!set) return;
+    this.attempt.set(this.freshAttempt(set.id));
     this.focusAfterRender('#active-set-title');
   }
 

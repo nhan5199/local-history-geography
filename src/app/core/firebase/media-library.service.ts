@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { firstValueFrom, timeout, TimeoutError } from 'rxjs';
 import { FirebaseStorageService } from './firebase-storage.service';
 import { RealtimeDatabaseService } from './realtime-database.service';
 import { useFirebaseEmulators } from './firebase-emulators';
@@ -28,6 +29,7 @@ export const DEMO_MEDIA: readonly MediaAsset[] = [
 
 /** Blaze is enabled by the project owner. Catalogs come from Firebase; emulators remain opt-in. */
 export const MEDIA_CLOUD_ENABLED = true;
+const CATALOG_RESPONSE_MS = 6_000;
 
 export function validateMediaRecord(id: string, value: unknown, kind: MediaKind): MediaAsset | null {
   if (!/^[\w-]{1,80}$/.test(id) || !value || typeof value !== 'object') return null;
@@ -71,7 +73,18 @@ export class MediaLibraryService {
 
   private async readCatalog(kind: MediaKind): Promise<MediaAsset[]> {
     const { orderByChild, equalTo, limitToFirst } = await import('firebase/database');
-    const records = await this.database.read(`media/${kind}`, [orderByChild('published'), equalTo(true), limitToFirst(24)]);
+    const catalog = this.database.watch(`media/${kind}`, [
+      orderByChild('published'), equalTo(true), limitToFirst(24),
+    ]);
+    // Wait for a single result. A slow or offline connection must release the listener,
+    // clear the failed cached promise, and return the page to a retryable state.
+    let records: unknown;
+    try {
+      records = await firstValueFrom(catalog.pipe(timeout({ first: CATALOG_RESPONSE_MS })));
+    } catch (error) {
+      if (error instanceof TimeoutError) throw new Error('Kho tài liệu chưa phản hồi. Hãy thử lại.');
+      throw error;
+    }
     if (!records || typeof records !== 'object') return [];
     return Object.entries(records).slice(0,24)
       .map(([id, value]) => validateMediaRecord(id, value, kind))

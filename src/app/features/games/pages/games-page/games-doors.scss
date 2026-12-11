@@ -1,0 +1,65 @@
+.door-intro { color: #506754; margin: -.55rem 0 1.1rem; }
+.catalog-section { margin-block: clamp(1rem, 2.7vw, 2.1rem); }
+.door-stage {
+  position: relative; isolation: isolate; overflow: hidden; border: 1px solid #dce0c8;
+  border-radius: 1.35rem; background: #eff0df; padding: clamp(1rem, 3.7vw, 2.25rem) clamp(.6rem, 5vw, 3.75rem) clamp(1.1rem, 3.7vw, 2.45rem);
+}
+.door-stage::before {
+  content: ''; position: absolute; z-index: -1; left: -13%; right: -13%; bottom: -5rem; height: 54%;
+  background: #dce5c9; border-radius: 50% 50% 0 0;
+}
+.door-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(.8rem, 4vw, 3rem); max-width: 80rem; margin: auto; }
+.door-grid:has(.game-door:only-child) { grid-template-columns: minmax(0, 15rem); justify-content: center; }
+.door-grid:has(.game-door:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 15rem)); justify-content: center; }
+.game-door {
+  --tone: #42664e; --frame: #66846b; --dark: #224231; --cream: #f7e7b7;
+  display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; padding: .5rem .15rem;
+  border: none; background: none; color: #264638; text-align: center; border-radius: .75rem; font: inherit;
+}
+.game-door.door-clay { --tone: #a4533b; --frame: #ca9071; --dark: #703729; }
+.game-door.door-ink { --tone: #535f86; --frame: #8390ac; --dark: #303b65; }
+.game-door:focus-visible { outline: 3px solid #943e2c; outline-offset: 3px; }
+.game-door[aria-disabled='true']:not(.door-opening) { cursor: default; }
+.door-arch {
+  position: relative; display: block; width: min(100%, 12.5rem); aspect-ratio: 4 / 4.7; transform: translateY(0) scale(1); transform-origin: 50% 88%;
+  border: clamp(.26rem, .85vw, .63rem) solid var(--frame); border-radius: 50% 50% .38rem .38rem / 40% 40% .38rem .38rem;
+  background: var(--dark); box-shadow: 0 .44rem 0 #284c4325, .44rem .65rem 0 #284c4314; perspective: 36rem; transition: transform .34s cubic-bezier(.22,.72,.28,1), box-shadow .34s ease;
+}
+.door-leaf, .door-interior { position: absolute; inset: 0; display: block; border-radius: 50% 50% .12rem .12rem / 41% 41% .12rem .12rem; }
+.door-interior { z-index: 1; overflow: hidden; background: radial-gradient(ellipse at 50% 66%, #f4d580, var(--tone) 78%, var(--dark)); color: #fff4d2; }
+.door-interior span { position: absolute; top: 19%; right: 28%; font-size: 1.8rem; }
+.door-interior span:nth-child(2) { top: 44%; right: 17%; font-size: 1.2rem; }
+.door-interior span:nth-child(3) { top: 64%; right: 35%; font-size: 1rem; }
+.door-leaf {
+  z-index: 2; transform-origin: 0 center; backface-visibility: hidden; transition: transform .42s cubic-bezier(.22,.72,.28,1);
+  border: 2px solid color-mix(in srgb, var(--cream) 24%, var(--tone));
+  background: repeating-linear-gradient(90deg, transparent 0 23%, #fff7d31f 23.5% 24.5%, transparent 25% 25%), var(--tone);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .game-door:not([aria-disabled='true']):not(:disabled):hover .door-arch {
+    transform: translateY(-.35rem) scale(1.08);
+    box-shadow: 0 .62rem .85rem #284c4340, .46rem .82rem 0 #284c4314;
+  }
+  .game-door:not([aria-disabled='true']):not(:disabled):hover .door-leaf { transform: rotateY(-68deg); }
+}
+.game-door.door-opening .door-leaf { transform: rotateY(-87deg); }
+.door-emblem {
+  width: 43%; aspect-ratio: 1; display: grid; place-items: center; position: absolute; border-radius: 50%;
+  top: 21%; left: 28.5%; background: var(--cream); border: 3px solid #fff5d6; color: var(--dark);
+}
+.door-emblem svg { width: 59%; height: 59%; display: block; }
+.door-knob { position: absolute; width: 7%; aspect-ratio: 1; top: 66%; right: 14%; background: var(--cream); border-radius: 50%; box-shadow: 0 2px 3px var(--dark); }
+.door-title { display: block; margin-top: .9rem; font: 900 clamp(1rem, 2.35vw, 1.55rem) / 1.18 var(--ui-font); overflow-wrap: anywhere; }
+.door-meta { display: block; margin-top: .31rem; max-width: 22em; color: #496050; font-size: clamp(.72rem, 1.35vw, .91rem); line-height: 1.22; overflow-wrap: anywhere; }
+.door-milo { position: absolute; width: clamp(2.8rem, 5.5vw, 4.5rem); height: auto; right: .6rem; bottom: .5rem; pointer-events: none; }
+@media (max-width: 43rem) {
+  .door-grid { gap: .45rem .45rem; }
+  .door-milo { display: none; }
+  .door-stage { padding-inline: .5rem; }
+  .door-title { margin-top: .7rem; }
+  .door-emblem { border-width: 2px; }
+  .door-leaf { border-width: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-arch, .door-leaf { transition: none; }
+}

@@ -1,21 +1,5 @@
 :host { display: block; }
 
-.map-card {
-  --map-radius: clamp(18px, 2.5vw, 28px);
-  display: grid;
-  grid-template: 'intro canvas' auto 'discovery canvas' minmax(0, 1fr) / minmax(310px, min(32%, 360px)) minmax(0, 1fr);
-  height: clamp(575px, calc(100svh - var(--header-clearance, 110px) - 1.5rem), 920px);
-  margin-bottom: var(--section-gap);
-  border: 1px solid var(--ui-line);
-  border-radius: var(--map-radius);
-  background: var(--ui-surface);
-  box-shadow: var(--ui-shadow);
-}
-
-.map-intro { grid-area: intro; position: relative; z-index: 5; min-width: 0; padding: 1.3rem 1rem .8rem; }
-.map-intro h1 { margin: 0 0 .75rem; font-size: clamp(1.45rem, 2.5vw, 2.1rem); font-weight: 900; letter-spacing: -.035em; }
-app-map-discovery { grid-area: discovery; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-
 .search-control { position: relative; }
 .search-field { display: flex; align-items: center; gap: .55rem; min-height: 46px; padding-inline: .7rem; border: 1px solid #b9ccc0; border-radius: 12px; background: #f5f8f5; }
 .search-field:focus-within { outline: 3px solid #6953a4; outline-offset: 2px; }
@@ -42,8 +26,7 @@ app-map-discovery { grid-area: discovery; overflow: auto; overscroll-behavior: c
 .empty-results { margin: 0; padding: .8rem; color: var(--ui-muted); font-size: .85rem; }
 
 .map-stage {
-  grid-area: canvas; position: relative; min-width: 0; overflow: hidden; isolation: isolate;
-  border: 1px solid #dbe7de; border-radius: 0 var(--map-radius) var(--map-radius) 0;
+  position: absolute; inset: 0; min-width: 0; overflow: hidden; isolation: isolate;
   background: linear-gradient(90deg, #bfd5c44d 1px, transparent 1px) 0 0 / 30px 30px,
     linear-gradient(#bfd5c44d 1px, transparent 1px) 0 0 / 30px 30px,
     radial-gradient(ellipse at center, #f9fcf5, #e9f2ec);
@@ -73,15 +56,15 @@ app-map-discovery { grid-area: discovery; overflow: auto; overscroll-behavior: c
 .route-pin, .device-pin { pointer-events: none; }
 .route-pin .pin-disc { fill: #493c88; stroke: #fff; stroke-width: 2.5px; }
 .locate-button {
-  position: absolute; z-index: 2; top: .75rem; left: .65rem; display: inline-flex; align-items: center; gap: .35rem;
-  min-height: 44px; padding-inline: .65rem; border: 1px solid var(--ui-line); border-radius: 12px;
+  position: absolute; z-index: 2; top: 13.1rem; right: .75rem; display: grid; place-items: center; width: 46px;
+  min-height: 44px; padding: 0; border: 1px solid var(--ui-line); border-radius: 12px;
   background: #fff; color: var(--storybook-ink); box-shadow: var(--ui-shadow); font-size: .83rem; font-weight: 850;
 }
 .locate-button:not(:disabled):is(:hover, .located) { background: #fff4ce; }
 .locate-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
 .locate-button .locate-center { fill: currentColor; stroke: none; }
 .map-notices {
-  position: absolute; z-index: 2; top: 3.8rem; left: .65rem; max-width: calc(100% - 4.6rem);
+  position: absolute; z-index: 2; bottom: 3rem; left: .65rem; max-width: calc(100% - 4.6rem);
   display: grid; justify-items: start; gap: .3rem; pointer-events: none;
 }
 .map-callout {
@@ -110,11 +93,17 @@ app-map-discovery { grid-area: discovery; overflow: auto; overscroll-behavior: c
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
-  .map-card { height: auto; grid-template: 'intro' auto 'canvas' clamp(270px, 47svh, 490px) 'discovery' auto / minmax(0, 1fr); }
-  .map-stage { border-radius: 0; border-inline: 0; }
-  .map-intro { padding: .85rem .75rem .65rem; }
-  app-map-discovery { overflow: visible; padding-top: .75rem; }
-  .compass, .zoom-tools { right: .55rem; }
+  .compass, .zoom-tools, .locate-button { right: .55rem; }
+  .map-attribution > span { display: none; }
+
+}
+@media (max-width: 520px) {
+  .regions-map { top: 8.9rem; height: calc(100% - 10.85rem); }
+}
+@media (max-height: 430px) {
+  .compass { display: none; }
+  .zoom-tools { top: .6rem; }
+  .locate-button { top: 9.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .region { transition: none; }

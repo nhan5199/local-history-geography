@@ -125,6 +125,8 @@ describe('section and route scenery', () => {
     await router.navigateByUrl('/');
     await fixture.whenStable();
     expect(page.querySelector('app-map-page h1')?.textContent).toBe('Bản đồ Đồng Nai');
+    expect(page.querySelector('.site-shell.map-view .site-footer')).toBeNull();
+    expect(page.querySelector('.main-nav a[href="/about"]')?.textContent).toContain('Giới thiệu');
     expect(page.querySelector('.main-nav a[aria-current="page"]')?.getAttribute('href')).toBe('/');
     expect(page.querySelector('.main-nav a[href="/panorama"]')?.textContent).toContain('Góc 360°');
     const login = page.querySelector<HTMLAnchorElement>('a.login-link')!;
@@ -132,6 +134,7 @@ describe('section and route scenery', () => {
     login.click();
     await fixture.whenStable();
     expect(router.url).toBe('/teacher');
+    expect(page.querySelector('.site-footer')).toBeNull();
     expect(login.getAttribute('aria-current')).toBe('page');
     await router.navigateByUrl('/map?region=test#main-content');
     await fixture.whenStable();

@@ -1,11 +1,14 @@
+import { CatalogHeader, matchesCatalogTitle } from '../../../../shared/components/catalog-header/catalog-header';
 import { Reveal } from '../../../../shared/directives/reveal';
-import { CatalogCard } from '../../../../shared/components/catalog-card/catalog-card';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
 import { RegionFilter } from '../../../../shared/components/region-filter/region-filter';
 import { SubjectFilter } from '../../../../shared/components/subject-filter/subject-filter';
 import { matchesSubject, setSubjectLabel } from '../../../../core/firebase/question-subjects';
-import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, runInInjectionContext, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, runInInjectionContext, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { DEMO_QUESTION_SETS } from '../../../questions/data/demo-question-sets';
@@ -26,22 +29,30 @@ function shuffled<T>(items: readonly T[]): T[] {
 
 @Component({
   selector: 'app-games-page',
-  imports: [Reveal, CatalogCard, FormsModule, RegionFilter, SubjectFilter],
+  imports: [CatalogHeader, Reveal, NgTemplateOutlet, FormsModule, RegionFilter, SubjectFilter],
   templateUrl: './games-page.html',
-  styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss'],
+  styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss', './games-doors.scss'],
 })
 export class GamesPage {
+  readonly query = signal('');
   readonly regionFilter = new RegionDiscovery();
   readonly subject = signal('');
   readonly subjectQuestions = computed(() => [...this.sets(), ...this.demoSets].flatMap(set => set.questions));
   readonly setSubjectLabel = setSubjectLabel;
-  readonly filteredSets = computed(() => this.sets().filter(set => matchesSubject(set, this.subject()) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
-  readonly filteredDemos = computed(() => this.demoSets.filter(set => matchesSubject(set, this.subject()) && this.regionFilter.matches(set, set.title)));
+  readonly filteredSets = computed(() => this.sets().filter(set => matchesCatalogTitle(set.title, this.query()) && matchesSubject(set, this.subject()) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`)));
+  readonly filteredDemos = computed(() => this.demoSets.filter(set => matchesCatalogTitle(set.title, this.query()) && matchesSubject(set, this.subject()) && this.regionFilter.matches(set, set.title)));
   private readonly library = inject(QuestionLibraryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly params = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   private loadId = 0;
+  private doorwayTimer: ReturnType<typeof setTimeout> | null = null;
+  private routeRound: string | null = null;
+  private returnDoor: string | null = null;
+  readonly openingDoor = signal<string | null>(null);
   private drag: { pointerId: number; source: number; target: number; startX: number; startY: number; active: boolean; element: HTMLElement } | null = null;
   private matchObserver: ResizeObserver | null = null;
   private matchFrame = 0;
@@ -50,6 +61,15 @@ export class GamesPage {
   readonly sets = signal<QuestionSet[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
+  private readonly requestedId = computed(() => this.params().get('vong'));
+  private readonly requestedDemo = computed(() => this.params().get('mau') === '1');
+  private readonly requestedRound = computed(() => {
+    const id = this.requestedId();
+    if (!id) return null;
+    return (this.requestedDemo() ? this.demoSets : this.sets()).find(set => set.id === id && set.questions.length > 0) ?? null;
+  });
+  readonly roundUnavailable = computed(() => !!this.requestedId() && !this.requestedRound() && (this.requestedDemo() || (!this.loading() && !this.error())));
+
   readonly activeSet = signal<QuestionSet | null>(null);
   readonly rounds = signal<LearningQuestion[]>([]);
   readonly index = signal(0);
@@ -97,7 +117,57 @@ export class GamesPage {
 
   constructor() {
     void this.load();
-    this.destroyRef.onDestroy(() => this.clearInteractions());
+    this.destroyRef.onDestroy(() => {
+      this.clearInteractions();
+      if (this.doorwayTimer !== null) clearTimeout(this.doorwayTimer);
+    });
+    effect(() => {
+      const id = this.requestedId();
+      const demo = this.requestedDemo();
+      const round = this.requestedRound();
+      const unavailable = this.roundUnavailable();
+      untracked(() => {
+        if (!round) {
+          if (this.routeRound) this.resetCatalog();
+          if (id && unavailable) this.focusAfterRender('#game-catalog-title');
+          return;
+        }
+        const key = this.doorKey(round, demo);
+        if (this.routeRound === key) return;
+        this.routeRound = key;
+        this.returnDoor = key;
+        this.start(round);
+      });
+    });
+  }
+
+  doorKey(set: QuestionSet, demo: boolean): string { return (demo ? 'mau:' : 'lop:') + set.id; }
+  doorColor(index: number): string { return ['door-green', 'door-clay', 'door-ink'][index % 3]; }
+  doorSymbol(set: QuestionSet): 'quiz' | 'puzzle' | 'pin' {
+    if (set.questions.some(q => q.type === 'match' || q.type === 'order') && set.questions.every(q => q.type === 'match' || q.type === 'order')) return 'puzzle';
+    const title = set.title.toLocaleLowerCase('vi');
+    if (title.includes('địa danh') || title.includes('bản đồ')) return 'pin';
+    return 'quiz';
+  }
+
+  openDoor(set: QuestionSet, demo = false): void {
+    if (!set.questions.length || this.openingDoor()) return;
+    const key = this.doorKey(set, demo);
+    this.openingDoor.set(key);
+    const go = () => {
+      this.doorwayTimer = null;
+      if (this.destroyRef.destroyed || this.openingDoor() !== key) return;
+      void this.router.navigate([], {
+        relativeTo: this.route, queryParams: { vong: set.id, mau: demo ? '1' : null }, queryParamsHandling: 'merge',
+      }).catch(() => false).then(navigated => {
+        if (!this.destroyRef.destroyed && this.openingDoor() === key) {
+          this.openingDoor.set(null);
+          if (!navigated) this.restoreDoorFocus(key);
+        }
+      });
+    };
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) go();
+    else this.doorwayTimer = setTimeout(go, 420);
   }
 
   private graphemes(value: string): string[] {
@@ -139,12 +209,41 @@ export class GamesPage {
   }
 
   backToCatalog(): void {
+    if (this.requestedId()) {
+      const hadRound = !!this.routeRound;
+      void this.router.navigate([], {
+        relativeTo: this.route, queryParams: { vong: null, mau: null }, queryParamsHandling: 'merge', replaceUrl: true,
+      }).catch(() => false).then(navigated => {
+        if (navigated && !hadRound && !this.destroyRef.destroyed) this.focusAfterRender('#game-catalog-title');
+      });
+      return;
+    }
+    this.resetCatalog();
+  }
+
+  private resetCatalog(): void {
+    this.routeRound = null;
+    this.openingDoor.set(null);
+    if (this.doorwayTimer !== null) clearTimeout(this.doorwayTimer);
+    this.doorwayTimer = null;
     this.clearInteractions();
     this.activeSet.set(null);
     this.rounds.set([]);
     this.finished.set(false);
     this.checked.set(false);
-    this.focusAfterRender('#game-catalog-title');
+    if (this.returnDoor) this.restoreDoorFocus(this.returnDoor);
+    else this.focusAfterRender('#game-catalog-title');
+  }
+
+  private restoreDoorFocus(key: string): void {
+    runInInjectionContext(this.injector, () => afterNextRender(() => {
+      const host = this.host.nativeElement as HTMLElement;
+      const source = [...host.querySelectorAll<HTMLButtonElement>('[data-game-door]')]
+        .find(door => door.dataset['gameDoor'] === key && !door.disabled)
+        ?? host.querySelector<HTMLElement>('#game-catalog-title');
+      source?.focus({ preventScroll: true });
+      source?.scrollIntoView?.({ behavior: 'auto', block: 'nearest' });
+    }));
   }
 
   private prepareQuestion(): void {

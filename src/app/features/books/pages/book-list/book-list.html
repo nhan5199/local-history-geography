@@ -1,36 +1,70 @@
 <section class="container books-page">
-  <header class="books-heading page-banner" appReveal>
-    <span class="books-eyebrow">THƯ VIỆN KHÁM PHÁ</span>
-    <h1>Mở một cuốn sách<span>.</span></h1>
-    <p>Chọn tài liệu PDF để đọc và lật từng trang theo nhịp của bạn.</p>
-  </header>
+  <app-catalog-header pageId="books" title="Tủ sách Đồng Nai" artwork="/illustrations/books.svg" theme="books" [(query)]="query"></app-catalog-header>
 
-  <section class="page-panel page-panel--sage" appReveal aria-label="Thư viện sách">
-  @if (loading()) {
-    <p class="books-state" role="status">Đang tải thư viện…</p>
-  } @else if (error()) {
-    <div class="books-state" role="alert">
-      <p>Chưa tải được danh sách sách.</p>
-      <button type="button" (click)="load()">Thử lại</button>
-    </div>
-  } @else if (books().length === 0) {
-    <p class="books-state">Thư viện chưa có sách. Hãy quay lại sau nhé.</p>
-  } @else {
-    <div class="books-grid">
-      @for (book of books(); track book.id) {
-        <a appCatalogCard class="book-card catalog-card" [routerLink]="['/books', book.id]">
-          <div class="catalog-card-art" aria-hidden="true">
-            <img src="/illustrations/books.svg" alt="" width="480" height="300" loading="lazy" decoding="async" />
-          </div>
-          <div class="book-copy catalog-card-content">
-            <span class="book-kind">SÁCH TƯƠNG TÁC</span>
-            <h2>{{ book.title }}</h2>
-            <p>{{ book.description }}</p>
-            <span class="catalog-card-cta">Mở sách PDF <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
-          </div>
-        </a>
-      }
-    </div>
-  }
+  <section class="bookcase" aria-label="Thư viện sách">
+    @if (loading()) {
+      <p class="books-state" role="status">Đang tải thư viện…</p>
+    } @else if (error()) {
+      <div class="books-state" role="alert">
+        <p>Chưa tải được danh sách sách.</p>
+        <button type="button" (click)="load()">Thử lại</button>
+      </div>
+    } @else if (books().length === 0) {
+      <p class="books-state">Thư viện chưa có sách. Hãy quay lại sau nhé.</p>
+    } @else if (!filteredBooks().length) {
+      <p class="books-state" role="status">Không tìm thấy sách theo tên này.</p>
+    } @else {
+      <div class="shelf-heading">
+        <h2>Tài liệu theo lớp</h2>
+        <small>Bìa minh họa</small>
+      </div>
+      <ul class="book-shelf">
+        @for (entry of filteredBooks(); track entry.book.id) {
+          <li>
+            <a #cover class="book-volume" [attr.data-color]="entry.color" [href]="readerHref(entry.book.id)"
+              aria-haspopup="dialog" [title]="entry.book.title" (click)="openBook($event, entry, cover)">
+              <span class="book-face">
+                <span class="book-kind">TỦ SÁCH ĐỒNG NAI</span>
+                <span class="book-title">{{ entry.book.title }}</span>
+                <svg aria-hidden="true" class="book-landscape" viewBox="0 0 128 64" preserveAspectRatio="xMidYMid slice">
+                  <rect width="128" height="64" fill="#f5e8c6" />
+                  <circle cx="90" cy="17" r="9" fill="#f6c970" />
+                  <path d="M0 46 30 19l26 19 25-28 47 36v18H0Z" fill="#7da385" />
+                  <path d="M0 49q35-11 65-1t63-1v17H0Z" fill="#486d58" />
+                  <path d="M0 60q32-16 65-4t63-3v11H0Z" fill="#79ab9d" />
+                </svg>
+                <span class="book-grade">{{ entry.grade ? 'Lớp ' + entry.grade : 'Sách PDF' }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+      <p class="shelf-hint">Chạm vào bìa để mở sách.</p>
+    }
   </section>
 </section>
+
+<dialog #readerDialog class="books-dialog" [class.cover-opening]="opening()" aria-labelledby="popup-book-title" (close)="onDialogClosed()">
+  <div class="book-dialog-content">
+    <div class="book-dialog-bar">
+      <h2 id="popup-book-title">{{ selectedBook()?.title || 'Tủ sách Đồng Nai' }}</h2>
+      <button type="button" autofocus class="book-dialog-close" aria-label="Đóng sách" (click)="closeBook()">×</button>
+    </div>
+    @if (!opening()) {
+      @if (selectedBook(); as book) {
+        @defer (on immediate) {
+          <app-book-reader [popupBook]="book" [popup]="true" />
+        } @placeholder {
+          <p role="status" class="book-opening-status">Đang mở sách…</p>
+        } @error {
+          <p role="alert" class="book-opening-status">Chưa tải được trình đọc. <a [routerLink]="['/books', book.id]">Mở trang đọc riêng</a></p>
+        }
+      }
+    } @else {
+      <p class="book-opening-status" role="status">Đang mở sách…</p>
+    }
+  </div>
+  <div #openingShell class="opening-shell" [hidden]="!opening()" aria-hidden="true">
+    <span #coverFlap class="opening-flap"><span #openingFront class="opening-front"></span></span>
+  </div>
+</dialog>

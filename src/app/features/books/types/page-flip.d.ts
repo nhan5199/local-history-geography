@@ -5,6 +5,7 @@ declare module 'page-flip' {
       width: number; height: number; size: 'stretch'; minWidth: number; maxWidth: number;
       minHeight: number; maxHeight: number; showCover: boolean; usePortrait: boolean;
       flippingTime: number; mobileScrollSupport: boolean;
+      autoSize?: boolean; showPageCorners?: boolean;
     });
     loadFromHTML(pages: HTMLElement[]): void;
     on(name: 'flip', callback: (event: FlipEvent<number>) => void): this;
@@ -12,6 +13,7 @@ declare module 'page-flip' {
     on(name: 'changeOrientation', callback: (event: FlipEvent<'portrait' | 'landscape'>) => void): this;
     getCurrentPageIndex(): number;
     getOrientation(): 'portrait' | 'landscape';
+    userMove(pos: {x: number; y: number}, isTouch: boolean): void;
     getState(): 'user_fold' | 'fold_corner' | 'flipping' | 'read';
     turnToPage(page: number): void;
     turnToNextPage(): void;

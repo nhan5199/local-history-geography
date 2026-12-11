@@ -1,0 +1,66 @@
+/* Shared atlas layout. Only the map locks the document to its viewport. */
+app-shell .site-shell.map-view {
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  background: #e9f2ec;
+}
+
+app-shell .site-shell.map-view > .site-header { flex: none; padding-block: env(safe-area-inset-top) 0; }
+app-shell .site-shell.map-view > main { flex: 1 1 0; min-height: 0; }
+app-shell .site-shell.map-view > main > app-map-page {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+app-map-page .map-card {
+  --atlas-inset: clamp(.6rem, 1.7vw, 1.5rem);
+  --atlas-side: min(24rem, calc(100% - 4.3rem));
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+}
+
+app-map-page .map-intro,
+app-map-page .map-discovery-panel {
+  position: absolute;
+  inset-inline-start: max(var(--atlas-inset), env(safe-area-inset-left));
+  width: var(--atlas-side);
+  border: 1px solid #cbdad2;
+  border-radius: 17px;
+  background: #fffefa;
+  box-shadow: 0 8px 28px #254f3e24;
+}
+
+app-map-page .map-intro { top: var(--atlas-inset); z-index: 5; padding: .68rem .75rem .75rem; }
+app-map-page .map-intro-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .24rem .4rem; margin-bottom: .45rem; }
+app-map-page .map-intro h1 { margin: 0; font-size: clamp(1.05rem, 2vw, 1.36rem); font-weight: 900; letter-spacing: -.035em; }
+app-map-page .discovery-toggle {
+  display: inline-flex; align-items: center; gap: .34rem; min-height: 44px; padding: .25rem .55rem;
+  border: 1px solid #bfd0c4; border-radius: 10px; background: #eaf3ea; color: #264d40;
+  font-size: .78rem; font-weight: 850; line-height: 1.2; text-align: start;
+}
+app-map-page .discovery-toggle[aria-expanded='true'] { background: #315b49; color: #fff; }
+app-map-page .discovery-toggle svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+app-map-page .map-discovery-panel {
+  z-index: 4;
+  top: calc(var(--atlas-inset) + 7.65rem);
+  bottom: auto;
+  max-height: max(3.2rem, calc(100% - var(--atlas-inset) - 10.1rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-top: .75rem;
+}
+
+@media (max-width: 520px) {
+  app-map-page .map-intro { padding: .45rem .5rem .5rem; }
+  app-map-page .map-discovery-panel { top: calc(var(--atlas-inset) + 9.2rem); max-height: max(3.2rem, calc(100% - var(--atlas-inset) - 12rem)); }
+}
+
+@media (max-height: 430px) and (min-width: 521px) {
+  app-map-page .map-card { --atlas-side: min(18.5rem, calc(100% - 4rem)); }
+  app-map-page .map-intro { padding-block: .35rem; }
+  app-map-page .map-intro-line { margin-bottom: .18rem; }
+  app-map-page .map-discovery-panel { top: calc(var(--atlas-inset) + 6.6rem); max-height: max(3.2rem, calc(100% - var(--atlas-inset) - 8.3rem)); }
+}

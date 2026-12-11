@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { MapPage } from './map-page';
 import { previewPlacement } from '../../components/area-preview/area-preview';
 
@@ -158,29 +158,15 @@ describe('Đồng Nai map', () => {
     expect(page.querySelector('.search-results')).toBeNull();
   });
 
-  it('opens a region dialog from keyboard, restores focus, and fits a searched region by its bounds', async () => {
+  it('previews searched regions, restores map focus, and fits their bounds', async () => {
     const fixture = await readyMap();
     const page = fixture.nativeElement as HTMLElement;
-    const firstRegion = page.querySelector<SVGPathElement>('.region')!;
-
-    firstRegion.focus();
-    firstRegion.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(page.querySelector('dialog[open] h2')?.textContent).toContain('Biên Hòa');
-    expect(page.querySelector('.region-cta')?.getAttribute('href')).toBe('/regions/25001');
-    expect(page.querySelector('.region-highlight')).not.toBeNull();
-
-    page.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
-    fixture.detectChanges();
-    expect(page.querySelector('dialog')).toBeNull();
-    expect(fixture.componentInstance.selectedRegion()).toBeNull();
-    expect(document.activeElement).toBe(firstRegion);
-
     const input = page.querySelector<HTMLInputElement>('input[type="search"]')!;
     input.dispatchEvent(new Event('focus'));
+    input.value = 'da bac';
+    input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    page.querySelectorAll<HTMLButtonElement>('.region-item')[1].click();
+    page.querySelector<HTMLButtonElement>('.region-item:not(.place-result)')!.click();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -198,6 +184,39 @@ describe('Đồng Nai map', () => {
     expect(document.activeElement).toBe(page.querySelector('svg.regions-map'));
   });
 
+  it('navigates directly to the exact locality for map clicks and keyboard selection', async () => {
+    const fixture = await readyMap();
+    const page = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const [first, second] = [...page.querySelectorAll<SVGPathElement>('.region')];
+
+    first.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(navigate).toHaveBeenNthCalledWith(1, ['/regions', '25001']);
+    second.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    expect(navigate).toHaveBeenNthCalledWith(2, ['/regions', '25002']);
+    expect(page.querySelector('dialog')).toBeNull();
+  });
+
+  it('keeps discovery collapsed without unmounting it and closes on Escape with focus restoration', async () => {
+    const fixture = await readyMap();
+    const page = fixture.nativeElement as HTMLElement;
+    const toggle = page.querySelector<HTMLButtonElement>('.discovery-toggle')!;
+    const discovery = page.querySelector<HTMLElement>('.map-discovery-panel')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(discovery.hidden).toBe(true);
+    expect(discovery.querySelector('app-map-discovery')).not.toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(discovery.hidden).toBe(false);
+    discovery.querySelector<HTMLButtonElement>('button')!.focus();
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(discovery.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+  });
+
   it('drags the map without selecting the region under the pointer', async () => {
     const fixture = await readyMap();
     const page = fixture.nativeElement as HTMLElement;
@@ -210,6 +229,7 @@ describe('Đồng Nai map', () => {
 
     const pointer = (x: number, y: number) => ({ button: 0, pointerId: 1, clientX: x, clientY: y,
       currentTarget: svg, preventDefault: vi.fn() }) as unknown as PointerEvent;
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.componentInstance.onMapPointerDown(pointer(100, 100));
     fixture.componentInstance.onMapPointerMove(pointer(120, 110));
     expect(fixture.componentInstance.dragging()).toBe(true);
@@ -217,6 +237,7 @@ describe('Đồng Nai map', () => {
     fixture.componentInstance.onMapPointerUp(pointer(120, 110));
     fixture.componentInstance.selectRegion(sampleMap.regions[0] as never, { type: 'click', currentTarget: region } as unknown as Event);
     expect(fixture.componentInstance.selectedRegion()).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('zooms around the wheel cursor and respects the zoom limits', async () => {

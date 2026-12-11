@@ -1,5 +1,8 @@
 <main class="teacher-page">
-  <header class="hero" appReveal><div class="wrap"><span class="eyebrow">✦ DÀNH CHO THẦY CÔ</span><h1>Góc tạo câu hỏi</h1><p>Nhập câu hỏi từ Excel vào ngân hàng, rồi chọn lúc nào tạo bài cho các em.</p></div></header>
+  <header class="hero" appReveal><div class="wrap teacher-cover">
+    <div><span class="notebook-kicker">DÀNH CHO THẦY CÔ</span><h1>Góc giáo viên</h1><p>Nhập câu hỏi Excel, lưu vào ngân hàng, rồi tạo bài khi cần.</p></div>
+    <svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 3v3m8-3v3M8 9h8m-8 4h5m-5 4h3"/></svg>
+  </div></header>
   <div class="wrap body">
     <section class="template-card" appReveal aria-labelledby="template-title">
       <div><h2 id="template-title">Tải mẫu Excel</h2><p>Chọn loại nội dung rồi điền câu hỏi và độ khó từ 1 đến 5 theo mẫu.</p></div>
@@ -19,13 +22,13 @@
       <div class="panel" appReveal role="status">Đang kiểm tra tài khoản giáo viên…</div>
     } @else if (auth.ready() && auth.user() && !auth.isTeacher()) {
       <section class="panel" appReveal aria-labelledby="permission-title">
-        <span class="panel-icon" aria-hidden="true">🔒</span><h2 id="permission-title">Chưa có quyền biên tập</h2>
+        <span class="panel-icon" aria-hidden="true"><svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16m-12 4h8m-5-7h2"/></svg></span><h2 id="permission-title">Chưa có quyền biên tập</h2>
         <p>Tài khoản này đã đăng nhập nhưng chưa được cấp quyền giáo viên để đăng câu hỏi. Thầy cô hãy liên hệ người quản trị.</p>
         <button type="button" class="secondary" [disabled]="busy()" (click)="logout()">Đăng xuất</button>
       </section>
     } @else if (auth.ready() && !auth.user()) {
       <section class="panel" appReveal aria-labelledby="login-title">
-        <span class="panel-icon" aria-hidden="true">✎</span><h2 id="login-title">Đăng nhập giáo viên</h2>
+        <span class="panel-icon" aria-hidden="true"><svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 3v3m8-3v3M8 9h8m-8 4h5m-5 4h3"/></svg></span><h2 id="login-title">Đăng nhập giáo viên</h2>
         <p>Chỉ tài khoản được cấp quyền mới có thể nhập và đăng bộ câu hỏi.</p>
         <form (submit)="$event.preventDefault(); login()">
           <label for="teacher-username">Tên đăng nhập hoặc email</label>

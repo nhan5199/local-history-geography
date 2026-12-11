@@ -1,0 +1,16 @@
+.set-row{min-height:88px;gap:.85rem}
+.set-thumb{width:100%;aspect-ratio:112/67;height:auto;border-radius:9px}
+.set-thumb.photo{display:block;object-fit:cover;background:#e5ead8}
+.subject-thumb{display:grid;place-items:center;background:#e8ebdc}
+.subject-thumb[data-icon=history]{background:#f1e2c4}
+.subject-thumb[data-icon=geography]{background:#d8e8da}
+.subject-thumb[data-icon=culture]{background:#f0ddd4}
+.subject-thumb svg{width:35px;height:35px}
+.set-attribution{margin:.75rem 0 0;color:#475f51;font-size:.78rem}
+.set-attribution summary{cursor:pointer;width:fit-content;min-height:44px;padding-block:.6rem}
+.set-attribution a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.set-attribution li+li{margin-top:.25rem}
+@media(max-width:700px){
+ .set-row{--thumb-width:clamp(54px,18vw,80px);gap:.52rem;min-height:64px}
+ .set-thumb{border-radius:7px}.subject-thumb svg{width:27px;height:27px}
+}

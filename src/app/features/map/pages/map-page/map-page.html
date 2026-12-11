@@ -1,6 +1,15 @@
 <section class="map-card" aria-labelledby="map-title">
   <div class="map-intro">
-    <h1 id="map-title">Bản đồ Đồng Nai</h1>
+    <div class="map-intro-line">
+      <h1 id="map-title">Bản đồ Đồng Nai</h1>
+      @if (loadState() === 'ready') {
+        <button #discoveryToggle class="discovery-toggle" type="button" aria-controls="map-discovery-panel"
+          [attr.aria-expanded]="discoveryOpen()" (click)="discoveryOpen.set(!discoveryOpen())">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14M14 9h3m-3 4h3"/></svg>
+          Địa điểm &amp; chỉ đường
+        </button>
+      }
+    </div>
     @if (loadState() === 'ready') {
       <div class="search-control" role="search" aria-label="Tìm trên bản đồ">
         <label class="search-field">
@@ -45,8 +54,10 @@
   </div>
 
   @if (loadState() === 'ready') {
-    <app-map-discovery (frame)="frameCoordinates($event)" (viewMap)="viewRouteMap()"
-      (hoverPlace)="previewPlaceOnPointer($event.place, $event.pointer)" (leavePlace)="leavePlacePreview()" />
+    <aside id="map-discovery-panel" class="map-discovery-panel" aria-label="Địa điểm và chỉ đường" [hidden]="!discoveryOpen()">
+      <app-map-discovery (frame)="frameCoordinates($event)" (viewMap)="viewRouteMap()"
+        (hoverPlace)="previewPlaceOnPointer($event.place, $event.pointer)" (leavePlace)="leavePlacePreview()" />
+    </aside>
   }
 
   <div #mapStage class="map-stage" (pointerleave)="hidePreview()">
@@ -65,10 +76,10 @@
       <div class="compass" title="Hướng Bắc" aria-hidden="true">
         <span>B</span><svg viewBox="0 0 20 22"><path d="M10 2 3 19l7-4 7 4Z"/></svg>
       </div>
-      <button type="button" class="locate-button" [class.located]="devicePin()" [disabled]="location.locating()"
+      <button type="button" class="locate-button" title="Vị trí của tôi" [class.located]="devicePin()" [disabled]="location.locating()"
         (click)="findMyLocation()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2" class="locate-center"/></svg>
-        Vị trí của tôi
+        <span class="visually-hidden">Vị trí của tôi</span>
       </button>
       <div class="zoom-tools" role="group" aria-label="Điều chỉnh bản đồ">
         <button type="button" aria-label="Phóng to" title="Phóng to" [disabled]="zoom() >= 8" (click)="zoomIn()">+</button>
@@ -115,7 +126,7 @@
             fill-rule="evenodd"
             tabindex="0"
             role="button"
-            [attr.aria-label]="region.type + ' ' + region.name + ', mã ' + region.id"
+            [attr.aria-label]="'Mở trang ' + region.type + ' ' + region.name + ', mã ' + region.id"
             [attr.aria-describedby]="hoverPreview()?.region?.id === region.id ? 'map-area-preview' : null"
             (pointerenter)="onRegionHover(region, $event)"
             (pointermove)="onRegionHover(region, $event)"

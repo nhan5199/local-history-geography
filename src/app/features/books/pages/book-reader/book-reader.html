@@ -1,25 +1,30 @@
-<section class="container book-reader">
+<section class="book-reader" [class.container]="!popup()" [class.book-reader--popup]="popup()">
+  @if (!popup()) {
   <nav aria-label="Điều hướng sách" class="reader-crumbs">
     <a routerLink="/books">Thư viện sách</a>
   </nav>
+  }
 
   @if (missing()) {
     <div class="reader-message">
+      <img class="notebook-art" src="/illustrations/books.svg" alt="" width="480" height="300" decoding="async" />
       <h1>Không tìm thấy cuốn sách này.</h1>
       <a routerLink="/books">Quay lại thư viện</a>
     </div>
   } @else {
+    @if (!popup()) {
     <header class="reader-heading">
       <div>
-        <span class="reader-eyebrow">ĐỌC VÀ KHÁM PHÁ</span>
-        <h1>{{ asset()?.title || 'Đang mở sách…' }}</h1>
-        @if (asset()?.description) { <p>{{ asset()?.description }}</p> }
+        <span class="notebook-kicker">ĐANG ĐỌC</span>
+        <h1>{{ asset()?.title || (loading() ? 'Đang mở sách…' : 'Trình đọc sách') }}</h1>
+        @if (asset()?.description) { <details class="field-note"><summary>Về cuốn sách</summary><p>{{ asset()?.description }}</p></details> }
       </div>
       <div class="reader-links">
         @if (pdfUrl()) { <a [href]="pdfUrl()" target="_blank" rel="noopener noreferrer">Mở PDF gốc ↗</a> }
         <a routerLink="/books">← Tất cả sách</a>
       </div>
     </header>
+    }
 
     @if (asset()?.id === 'demo-book') {
       <p class="demo-label">PDF mẫu của Mozilla để thử tính năng lật trang; không phải tài liệu học tập địa phương.</p>
@@ -36,7 +41,9 @@
 
     <section class="reader-workspace" [class.reader-hidden]="loading() || !!error()" aria-label="Trang sách">
       @if (!readerReady()) { <p class="reader-stage-status" role="status">Đang chuẩn bị các trang sách…</p> }
-      <div #stage class="book-stage" [class.stage-loading]="!readerReady()" [class.touch-paused]="!touchReady() || navigationBusy()"></div>
+      <div #stage class="book-stage" [class.stage-loading]="!readerReady()" [class.touch-paused]="!touchReady() || navigationBusy()"
+        (touchstart)="rememberEdgeTap($event)" (touchmove)="keepEdgeTap($event)"
+        (touchend)="finishEdgeTap($event)" (touchcancel)="cancelEdgeTap()"></div>
       <div class="reader-controls">
         <button type="button" (click)="previous()" [disabled]="!readerReady() || navigationBusy() || currentPage() <= 1" aria-label="Trang trước">← <span>Trang trước</span></button>
         <form (submit)="$event.preventDefault(); goToPage(pageInput.value)">
@@ -48,8 +55,11 @@
         <button type="button" (click)="next()" [disabled]="!readerReady() || navigationBusy() || currentPage() >= pageCount()" aria-label="Trang sau"><span>Trang sau</span> →</button>
       </div>
       @if (navigationBusy()) { <p class="reader-progress" role="status">Đang chuẩn bị trang tiếp theo…</p> }
-      <p class="reader-hint">Kéo góc trang, vuốt trên màn hình cảm ứng, hoặc dùng phím ← → để lật.</p>
+      <p class="reader-hint">{{ popup() ? 'Giữ rồi kéo góc giấy, bấm mép trang, hoặc dùng phím ← → để lật.' : 'Kéo góc trang, vuốt trên màn hình cảm ứng, hoặc dùng phím ← → để lật.' }}</p>
     </section>
+    @if (popup() && pdfUrl()) {
+      <div class="reader-links popup-source"><a [href]="pdfUrl()" target="_blank" rel="noopener noreferrer">Mở PDF gốc ↗</a></div>
+    }
     @if (asset()?.attribution) { <p class="reader-attribution">Nguồn: {{ asset()?.attribution }}</p> }
   }
 </section>

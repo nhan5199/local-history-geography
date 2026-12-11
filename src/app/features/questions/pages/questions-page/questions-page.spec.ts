@@ -1,249 +1,211 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
-import type { QuestionSet } from '../../../../core/firebase/question.models';
+import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { QuestionsPage } from './questions-page';
 
-async function createPage(list: () => Promise<QuestionSet[]>) {
+const base: LearningQuestion = { id: 'q', type: 'single', prompt: 'Chọn A?', options: ['A', 'B'], answers: ['A'], explanation: 'Giải thích A.', subject: 'Địa lí' };
+const makeSet = (id: string, title: string, createdAt: number, questions: LearningQuestion[] = [base]): QuestionSet =>
+  ({ id, title, createdAt, createdBy: 'teacher', mode: 'questions', questions });
+
+async function createPage(list: () => Promise<QuestionSet[]>, region = '') {
+  const queryParamMap = convertToParamMap(region ? { region } : {});
   await TestBed.configureTestingModule({
     imports: [QuestionsPage],
-    providers: [provideRouter([]), { provide: QuestionLibraryService, useValue: { list } }],
+    providers: [provideRouter([]), { provide: QuestionLibraryService, useValue: { list } },
+      ...(region ? [{ provide: ActivatedRoute, useValue: { snapshot: { queryParamMap }, queryParamMap: of(queryParamMap) } }] : [])],
   }).compileComponents();
   const fixture = TestBed.createComponent(QuestionsPage);
-  fixture.detectChanges();
-  await fixture.whenStable();
-  fixture.detectChanges();
-  return { fixture, page: fixture.nativeElement as HTMLElement, component: fixture.componentInstance };
+  const refresh = async () => { fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges(); };
+  await refresh();
+  const page = fixture.nativeElement as HTMLElement;
+  const click = async (selector: string) => { page.querySelector<HTMLButtonElement>(selector)!.click(); await refresh(); };
+  const select = async (selector: string, value: string) => {
+    const input = page.querySelector<HTMLSelectElement>(selector)!;
+    input.value = value; input.dispatchEvent(new Event('change')); await refresh();
+  };
+  return { page, component: fixture.componentInstance, click, select, refresh };
 }
 
-describe('QuestionsPage', () => {
-  it('sorts filtered tests by Vietnamese numeric title or creation time and retains the order after closing a test', async () => {
-    const question = { id: 'q', type: 'single' as const, prompt: 'A?', options: ['A', 'B'], answers: ['A'], explanation: '', subject: 'Địa lí' };
-    const set = (id: string, title: string, createdAt: number, subject = 'Địa lí'): QuestionSet =>
-      ({ id, title, createdAt, createdBy: 'teacher', mode: 'questions', questions: [{ ...question, subject }] });
-    const sets = [set('ten', 'Bài 10. Khí hậu', 10), set('two', 'Bài 2. Bản đồ', 30), set('one', 'Bài 1. Địa lí', 20), set('math', 'Toán', 40, 'Toán')];
-    const { fixture, page } = await createPage(() => Promise.resolve(sets));
-    const titles = () => [...page.querySelectorAll('.set-card .catalog-card-title')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bài 1. Địa lí', 'Bài 2. Bản đồ', 'Bài 10. Khí hậu', 'Toán']);
-    const subject = page.querySelector<HTMLSelectElement>('app-subject-filter select')!;
-    subject.value = 'subject:địa lí'; subject.dispatchEvent(new Event('change')); await fixture.whenStable();
+describe('Sổ ôn tập', () => {
+  it('opens the catalog initially, sorts the visible rows, and restores focus to the original row', async () => {
+    const sets = [makeSet('ten', 'Bài 10', 10), makeSet('two', 'Bài 2', 30),
+      makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
+    const { page, component, select, click, refresh } = await createPage(async () => sets);
+    const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
+    expect(titles()).toEqual(['Bài 1', 'Bài 2', 'Bài 10', 'Toán']);
+    expect(component.activeSet()).toBeNull();
+    expect(page.querySelector('.question-card')).toBeNull();
+    component.changeSubject('subject:địa lí'); await refresh();
     for (const [value, expected] of [
-      ['title-asc', ['Bài 1. Địa lí', 'Bài 2. Bản đồ', 'Bài 10. Khí hậu']],
-      ['title-desc', ['Bài 10. Khí hậu', 'Bài 2. Bản đồ', 'Bài 1. Địa lí']],
-      ['newest', ['Bài 2. Bản đồ', 'Bài 1. Địa lí', 'Bài 10. Khí hậu']],
-      ['oldest', ['Bài 10. Khí hậu', 'Bài 1. Địa lí', 'Bài 2. Bản đồ']],
+      ['title-asc', ['Bài 1', 'Bài 2', 'Bài 10']],
+      ['title-desc', ['Bài 10', 'Bài 2', 'Bài 1']],
+      ['newest', ['Bài 2', 'Bài 1', 'Bài 10']],
+      ['oldest', ['Bài 10', 'Bài 1', 'Bài 2']],
     ] as const) {
-      const select = page.querySelector<HTMLSelectElement>('#question-sort')!;
-      select.value = value; select.dispatchEvent(new Event('change')); await fixture.whenStable();
+      await select('#question-sort', value);
       expect(titles()).toEqual(expected);
     }
-    expect(sets.map(item => item.id)).toEqual(['ten', 'two', 'one', 'math']);
-    page.querySelector<HTMLButtonElement>('.set-card')!.click(); await fixture.whenStable();
-    page.querySelector<HTMLButtonElement>('.back')!.click(); await fixture.whenStable();
+    await click('.set-row[data-set-id="two"]');
+    expect(component.activeSet()?.id).toBe('two');
+    expect(document.activeElement).toBe(page.querySelector('#active-set-title'));
+    await click('.back');
+    expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="two"]'));
+    expect(component.subject()).toBe('subject:địa lí');
     expect(page.querySelector<HTMLSelectElement>('#question-sort')!.value).toBe('oldest');
-    expect(titles()).toEqual(['Bài 10. Khí hậu', 'Bài 1. Địa lí', 'Bài 2. Bản đồ']);
+    expect(titles()).toEqual(['Bài 10', 'Bài 1', 'Bài 2']);
+    expect(sets.map(item => item.id)).toEqual(['ten', 'two', 'one', 'math']);
   });
 
-  it('keeps the displayed subject and curriculum selections when returning from a test', async () => {
-    const question = { id: 'q', type: 'single' as const, prompt: 'A?', options: ['A', 'B'], answers: ['A'], explanation: '', subject: 'Địa lí', grade: '10', chapter: 'Chương 1', topic: 'Bài 1' };
-    const set: QuestionSet = { id: 'geo', title: 'Địa lí', mode: 'questions', createdAt: 1, createdBy: 'teacher', questions: [question] };
-    const { fixture, page } = await createPage(() => Promise.resolve([set]));
-    const select = async (selector: string, value: string) => {
-      const input = page.querySelector<HTMLSelectElement>(selector)!;
-      input.value = value; input.dispatchEvent(new Event('change'));
-      await fixture.whenStable();
-    };
-    await select('app-subject-filter select', 'subject:địa lí');
+  it('chooses subjects without entering the matching set, even when only one exists', async () => {
+    const sets = [makeSet('geo', 'Địa lí', 10), makeSet('history', 'Lịch sử', 20, [{ ...base, prompt: 'Câu lịch sử?', subject: 'Lịch sử' }]),
+      makeSet('legacy', 'Bài cũ', 30, [{ ...base, subject: undefined }])];
+    const { page, component, refresh, click } = await createPage(async () => sets);
+    const buttons = [...page.querySelectorAll<HTMLButtonElement>('.subject')];
+    buttons.find(b => b.textContent?.includes('Lịch sử'))!.click(); await refresh();
+    expect(page.querySelector('#review-prompt')).toBeNull();
+    expect(buttons.find(b => b.textContent?.includes('Lịch sử'))!.getAttribute('aria-pressed')).toBe('true');
+    expect(component.activeSet()).toBeNull();
+    expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('history');
+    expect(page.querySelector('.demo-button')).toBeNull();
+    await click('.set-row[data-set-id="history"]');
+    expect(page.querySelector('#review-prompt')?.textContent).toBe('Câu lịch sử?');
+    buttons.find(b => b.textContent?.includes('Lịch sử'))!.click(); await refresh();
+    expect(page.querySelector('.question-card')).toBeNull();
+    buttons.find(b => b.textContent?.includes('Chưa phân môn'))!.click(); await refresh();
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(1);
+    expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
+    buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
+    expect(component.activeSet()).toBeNull();
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(3);
+  });
+
+  it('keeps curriculum filters and resets dependent filters when changing subject', async () => {
+    const q = { ...base, grade: '10', chapter: 'Chương 1', topic: 'Bài 1' };
+    const { page, component, select, click, refresh } = await createPage(async () => [makeSet('geo', 'Địa lí Việt Nam', 10, [q])]);
+    component.changeSubject('subject:địa lí'); await refresh();
     await select('app-curriculum-filter select:nth-of-type(1)', '10');
     await select('app-curriculum-filter label:nth-of-type(2) select', 'Chương 1');
     await select('app-curriculum-filter label:nth-of-type(3) select', 'Bài 1');
-    page.querySelector<HTMLButtonElement>('.set-card')!.click(); await fixture.whenStable();
-    page.querySelector<HTMLButtonElement>('.back')!.click(); await fixture.whenStable();
-    expect(page.querySelector<HTMLSelectElement>('app-subject-filter select')!.value).toBe('subject:địa lí');
+    await click('.set-row'); expect(component.activeSet()?.id).toBe('geo');
+    await click('.back');
     expect([...page.querySelectorAll<HTMLSelectElement>('app-curriculum-filter select')].map(input => input.value))
       .toEqual(['10', 'Chương 1', 'Bài 1']);
-    expect(page.querySelectorAll('.set-card')).toHaveLength(1);
+    component.changeSubject(''); await refresh();
+    expect(component.topic()).toBe('');
+    expect(component.chapter()).toBe('');
+    expect(component.grade()).toBe('');
   });
 
-  it('shows essay answers beside the submitted response, excludes them from scores, and resets both kinds of answer', async () => {
-    const set: QuestionSet = { id: 'mixed-essay', title: 'Địa lí 10', mode: 'questions', createdAt: 1, createdBy: 'teacher', questions: [
-      { id: 'mc', type: 'single', prompt: 'Chọn A', options: ['A', 'B'], answers: ['A'], explanation: '' },
-      { id: 'essay', type: 'essay', prompt: 'Giải thích', options: [], answers: ['Đáp án chuẩn\nGiải thích đầy đủ.'], explanation: '', context: 'Bảng số liệu' },
-      { id: 'empty-essay', type: 'essay', prompt: 'So sánh', options: [], answers: ['Tham khảo'], explanation: '' },
-    ] };
-    const { fixture, page, component } = await createPage(() => Promise.resolve([set]));
-    component.open(set);
-    await fixture.whenStable();
-    expect(page.querySelector('.essay-reference')).toBeNull();
-    expect(page.querySelector('.question-context')?.textContent).toContain('Bảng số liệu');
-    const essay = page.querySelector<HTMLTextAreaElement>('textarea')!;
-    essay.value = 'Bài làm riêng của em'; essay.dispatchEvent(new Event('input'));
-    component.choose(set.questions[0], 'A');
-    component.submit();
-    await fixture.whenStable();
-    expect(page.querySelector('.essay-reference')?.textContent).toContain('Đáp án chuẩn');
-    expect(essay.value).toBe('Bài làm riêng của em');
-    expect(essay.readOnly).toBe(true);
-    expect(page.querySelector('.result')?.textContent).toContain('1/1 câu trắc nghiệm');
-    expect(page.querySelector('.result')?.textContent).not.toContain('chưa trả lời được tính');
-    expect(page.querySelectorAll('.essay-comparison .feedback,.essay-comparison .answer-wrong,.essay-comparison .answer-correct')).toHaveLength(0);
-    expect(page.querySelectorAll('.essay-comparison')[1].textContent).toContain('Em chưa viết câu trả lời');
-    component.writeEssay(set.questions[1], 'Không được thay bài sau nộp');
-    expect(component.selection()['essay']).toEqual(['Bài làm riêng của em']);
-    component.retry();
-    await fixture.whenStable();
-    expect(page.querySelector('.essay-reference')).toBeNull();
-    expect(page.querySelector<HTMLTextAreaElement>('textarea')?.value).toBe('');
-    expect(page.querySelector<HTMLTextAreaElement>('textarea')?.readOnly).toBe(false);
-    component.open({ ...set, questions: [set.questions[1]] }); component.submit();
-    await fixture.whenStable();
-    expect(page.querySelector('.result')?.textContent).not.toContain('0/0');
-    expect(page.querySelector('.result')?.textContent).toContain('không tính điểm');
+  it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
+    const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
+    const { page, click } = await createPage(async () => sets);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(40);
+    expect(page.querySelector('.set-count')?.textContent).toContain('40 bộ');
+    expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
+    expect(page.querySelector('.question-card')).toBeNull();
+    await click('.set-row[data-set-id="geo-39"]');
+    expect(page.querySelectorAll('.question-card')).toHaveLength(1);
+    await click('.back');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(40);
+    expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 
-  it('filters on curriculum tags of the same question and resets dependent filters on subject changes', async () => {
-    const question = { id: 'q', type: 'single' as const, prompt: 'A?', options: ['A', 'B'], answers: ['A'], explanation: '', subject: 'Địa lí', grade: '10', chapter: 'Chương 1', topic: 'Bài 1' };
-    const set: QuestionSet = { id: 'geo', title: 'Địa lí', mode: 'questions', createdAt: 1, createdBy: 'teacher', questions: [question] };
-    const { fixture, page, component } = await createPage(() => Promise.resolve([set]));
-    component.topic.set('Bài 1'); await fixture.whenStable();
-    expect(page.querySelectorAll('.set-card')).toHaveLength(1);
-    component.chapter.set('Chương 2'); await fixture.whenStable();
-    expect(page.querySelectorAll('.set-card')).toHaveLength(0);
-    component.changeSubject('subject:địa lí'); await fixture.whenStable();
-    expect(component.topic()).toBe(''); expect(component.chapter()).toBe('');
-    expect(page.querySelectorAll('.set-card')).toHaveLength(1);
-    expect(page.querySelector('app-curriculum-filter')?.textContent).toContain('Bài 1');
-  });
-  it('filters published tests and samples by subject, including legacy and mixed-subject tests, with a full filter reset', async () => {
-    const question = { id: 'q', type: 'yesno' as const, prompt: 'Đúng hay sai?', options: ['Đúng', 'Sai'], answers: ['true'], explanation: '' };
-    const maths: QuestionSet = { id: 'maths', title: 'Ôn Toán', mode: 'questions', questions: [{ ...question, subject: 'Toán' }], createdAt: 1, createdBy: 'teacher' };
-    const legacy: QuestionSet = { ...maths, id: 'old', title: 'Bài cũ', questions: [question] };
-    const mixed: QuestionSet = { ...maths, id: 'mixed', title: 'Liên môn', questions: [{ ...question, subject: 'Toán' }, { ...question, id: 'q2', subject: 'Tiếng Việt' }] };
-    const { fixture, page } = await createPage(() => Promise.resolve([maths, legacy, mixed]));
-    const select = page.querySelector<HTMLSelectElement>('app-subject-filter select')!;
-    select.value = 'subject:tiếng việt';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(Array.from(page.querySelectorAll('.set-card .catalog-card-title')).map(el => el.textContent?.trim())).toEqual(['Liên môn']);
-    expect(page.querySelector('.set-card')?.textContent).toContain('Tiếng Việt');
-    expect(page.querySelector('.demo-button')).toBeNull();
-    page.querySelector<HTMLButtonElement>('app-subject-filter button')!.click();
-    fixture.detectChanges();
-    expect(page.querySelectorAll('.set-card')).toHaveLength(3);
-    expect(page.querySelector('.demo-button')).not.toBeNull();
-    select.value = 'unassigned';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(page.querySelectorAll('.set-card')).toHaveLength(1);
-    expect(page.querySelector('.set-card')?.textContent).toContain('Bài cũ');
+  it('honors an existing region deep link without exposing a search box', async () => {
+    const sets = [
+      { ...makeSet('tri-an', 'Địa danh thứ nhất', 10), regionIds: ['tri-an'] },
+      { ...makeSet('tan-binh', 'Địa danh thứ hai', 20), regionIds: ['tan-binh'] },
+    ];
+    const { page, component } = await createPage(async () => sets, 'tri-an');
+    expect(component.regionFilter.value()).toBe('tri-an');
+    expect(component.filteredSets().map(set => set.id)).toEqual(['tri-an']);
+    expect(page.querySelectorAll('.set-row')).toHaveLength(1);
+    expect(page.querySelector('input[type="search"]')).toBeNull();
   });
 
-  it('reveals correct choices and selected mistakes only after saving, and clears them on retry', async () => {
-    const { fixture, page, component } = await createPage(() => Promise.resolve([]));
-    component.open(component.demo);
-    fixture.detectChanges();
-    const questions = component.demo.questions;
-    component.choose(questions[0], questions[0].options[1]);
-    component.choose(questions[1], questions[1].options[0]);
-    component.choose(questions[1], questions[1].options[2]);
-    component.choose(questions[2], 'Sai');
-    fixture.detectChanges();
-    expect(page.querySelector('.answer-correct,.answer-wrong')).toBeNull();
-    component.submit();
-    fixture.detectChanges();
-    expect(page.querySelectorAll('.answer-wrong')).toHaveLength(3);
-    expect(page.querySelectorAll('.answer-correct')).toHaveLength(4);
-    const yesno = page.querySelectorAll('.question-card')[2];
-    expect(yesno.querySelector('.answer-correct')?.textContent).toContain('Đúng');
-    expect(yesno.querySelector('.answer-wrong')?.textContent).toContain('Sai');
-    component.retry();
-    fixture.detectChanges();
-    expect(page.querySelector('.answer-correct,.answer-wrong')).toBeNull();
+  it('uses lazy named-place thumbnails, deduplicates credits, and falls back to the subject illustration', async () => {
+    const sets = [
+      makeSet('water', 'Hồ và đập thủy điện Trị An', 10),
+      makeSet('water-repeat', 'Chuyện quanh hồ Trị An', 20),
+      makeSet('island', 'Đảo Ó trên hồ Trị An', 30),
+      makeSet('wetland', 'Bàu Sấu, Vườn quốc gia Cát Tiên', 40),
+      makeSet('theory', 'Ôn tập: Tỉ lệ bản đồ', 50, [{ ...base, prompt: 'Vườn quốc gia Cát Tiên nằm ở đâu?' }]),
+    ];
+    const { page } = await createPage(async () => sets);
+    const image = (id: string) => page.querySelector<HTMLImageElement>('.set-row[data-set-id="' + id + '"] img');
+    expect(image('water')?.getAttribute('src')).toBe('/scenery/tri-an.jpg');
+    expect(image('water')?.getAttribute('alt')).toContain('Trị An');
+    expect(image('water')?.getAttribute('loading')).toBe('lazy');
+    expect(image('island')?.getAttribute('src')).toBe('/places/dao-o.webp');
+    expect(image('wetland')?.getAttribute('src')).toBe('/places/bau-sau.webp');
+    expect(image('theory')).toBeNull();
+    const glyph = page.querySelector('.set-row[data-set-id="theory"] .subject-thumb');
+    expect(glyph?.getAttribute('aria-label')).toContain('Địa lí');
+    expect(glyph?.querySelector('svg')).not.toBeNull();
+    expect(page.querySelectorAll('.set-attribution li')).toHaveLength(3);
+    expect(page.querySelector('.set-attribution a[href^="https://commons.wikimedia.org/"]')).not.toBeNull();
+    expect(page.querySelector('.set-attribution a[href^="https://creativecommons.org/"]')).not.toBeNull();
   });
-  it('shows a catalog error and opens the sample only on request', async () => {
-    const { fixture, page } = await createPage(() => Promise.reject(new Error('offline')));
+
+  it('keeps samples opt-in if publication fails, and preserves the retry notice', async () => {
+    const { page, click } = await createPage(async () => { throw new Error('offline'); });
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('Chưa tải được');
     expect(page.querySelector('.question-card')).toBeNull();
-    page.querySelector<HTMLButtonElement>('.demo-button')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(page.querySelectorAll('.question-card')).toHaveLength(3);
+    await click('.demo-button');
+    expect(page.querySelectorAll('.question-card')).toHaveLength(1);
+    expect(page.querySelector('.q-tag')?.textContent).toContain('Dữ liệu minh họa');
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Chưa tải được');
     expect(document.activeElement).toBe(page.querySelector('#active-set-title'));
-    page.querySelector<HTMLButtonElement>('.back')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(document.activeElement).toBe(page.querySelector('#question-catalog-title'));
   });
 
-  it('grades the whole test once, counting unanswered questions, only after saving', async () => {
-    const { fixture, page, component } = await createPage(() => Promise.resolve([]));
-    page.querySelector<HTMLButtonElement>('.demo-button')!.click();
-    fixture.detectChanges();
-    const cards = page.querySelectorAll<HTMLElement>('.question-card');
-    cards[0].querySelector<HTMLInputElement>('input')!.click();
-    cards[1].querySelector<HTMLInputElement>('input')!.click();
-    fixture.detectChanges();
-    expect(page.querySelector('.feedback')).toBeNull();
-    expect(page.querySelector('.result')).toBeNull();
-    expect(page.querySelectorAll('.submit')).toHaveLength(1);
-    expect(cards[0].querySelector('input')?.type).toBe('radio');
-    expect(cards[1].querySelector('input')?.type).toBe('checkbox');
+  it('checks single/yes-no immediately, waits for explicit multiple confirmation and preserves per-question state', async () => {
+    const { page, click } = await createPage(async () => []);
+    await click('.demo-button');
+    await click('.option:nth-of-type(2) input');
+    expect(page.querySelector('.feedback')?.textContent).toContain('Đáp án đúng: Sông Đồng Nai');
+    expect(page.querySelector('.feedback')?.textContent).toContain('dòng sông quen thuộc');
+    expect(page.querySelectorAll('.answer-wrong')).toHaveLength(1);
+    expect(document.activeElement).toBe(page.querySelector('#review-feedback'));
+    await click('.submit-next');
+    expect(page.querySelector('.page-num')?.textContent).toBe('Câu 2 / 3');
+    await click('.option:first-of-type input'); await click('.option:nth-of-type(2) input');
+    expect(page.querySelectorAll('.answer-correct,.answer-wrong')).toHaveLength(0);
+    await click('.check-answer');
+    expect(page.querySelectorAll('.answer-correct')).toHaveLength(2);
+    await click('.submit-next');
+    await click('.option:first-of-type input');
+    expect(page.querySelector('.feedback.correct')).not.toBeNull();
+    await click('.prev-question');
+    expect(page.querySelector('.feedback.correct')).not.toBeNull();
+    expect(page.querySelectorAll('.question-card')).toHaveLength(1);
+    await click('.submit-next'); await click('.submit');
+    expect(page.querySelector('.result')?.textContent).toContain('2/3 câu');
+    await click('.result .submit');
+    expect(page.querySelector('.feedback,.result,input:checked,input:disabled')).toBeNull();
+    expect(page.querySelector('.page-num')?.textContent).toBe('Câu 1 / 3');
+  });
 
-    page.querySelector<HTMLButtonElement>('.submit')!.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(page.querySelector('.result')?.textContent).toContain('1/3 câu');
+  it('counts skipped questions and does not grade essays', async () => {
+    const essay: LearningQuestion = { id: 'essay', type: 'essay', prompt: 'Giải thích', options: [], answers: ['Đáp án chuẩn\nGiải thích.'], explanation: '', context: 'Bảng số liệu' };
+    const set = makeSet('mixed', 'Địa lí 10', 1, [base, { ...base, id: 'skip' }, essay, { ...essay, id: 'skip-essay' }]);
+    const { page, component, click, refresh } = await createPage(async () => [set]);
+    await click('.set-row');
+    await click('.option:first-of-type input'); await click('.submit-next'); await click('.submit-next');
+    expect(page.querySelector('.question-context')?.textContent).toContain('Bảng số liệu');
+    const input = page.querySelector<HTMLTextAreaElement>('textarea')!;
+    input.value = 'Bài của em'; input.dispatchEvent(new Event('input')); await refresh();
+    await click('.submit-next'); await click('.submit');
+    expect(page.querySelector('.result')?.textContent).toContain('1/2 câu trắc nghiệm');
     expect(page.querySelector('.result')?.textContent).toContain('1 câu chưa trả lời');
-    expect(page.querySelectorAll('.feedback')).toHaveLength(3);
-    expect(cards[2].querySelector('.feedback')?.textContent).toContain('chưa trả lời');
-    expect(cards[2].querySelector('.feedback')?.textContent).toContain('Đáp án đúng: Đúng');
-    expect(page.querySelectorAll('input:disabled')).toHaveLength(8);
+    expect(page.querySelector('.result')?.textContent).toContain('không tính điểm');
     expect(document.activeElement).toBe(page.querySelector('#practice-result'));
-    component.submit();
-    fixture.detectChanges();
-    expect(page.querySelector('.result')?.textContent).toContain('1/3 câu');
-  });
-
-  it('resets all answers and changes sets without carrying over results', async () => {
-    const other: QuestionSet = {
-      id: 'other', title: 'Bộ khác', mode: 'questions', createdAt: 1, createdBy: 'teacher',
-      questions: [{ id: 'q', type: 'yesno', prompt: 'Đúng hay sai?', options: ['Đúng', 'Sai'], answers: ['false'], explanation: '' }],
-    };
-    const { fixture, page } = await createPage(() => Promise.resolve([other]));
-    page.querySelector<HTMLButtonElement>('.demo-button')!.click();
-    fixture.detectChanges();
-    page.querySelector<HTMLInputElement>('.question-card input')!.click();
-    page.querySelector<HTMLButtonElement>('.submit')!.click();
-    fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.submit')!.click();
-    fixture.detectChanges();
-    expect(page.querySelectorAll('input:checked')).toHaveLength(0);
-    expect(page.querySelector('.result')).toBeNull();
-    expect(page.querySelector('.feedback')).toBeNull();
-    expect(page.querySelectorAll('input:disabled')).toHaveLength(0);
-    page.querySelector<HTMLButtonElement>('.back')!.click();
-    fixture.detectChanges();
-    page.querySelector<HTMLButtonElement>('.set-card')!.click();
-    fixture.detectChanges();
-    expect(page.querySelector('#active-set-title')?.textContent).toContain('Bộ khác');
-    expect(page.querySelector('.result')).toBeNull();
-  });
-
-  it('switches the entire choice grid to one column when an option is long', async () => {
-    const set: QuestionSet = {
-      id: 'layout', title: 'Bố cục', mode: 'questions', createdAt: 1, createdBy: 'teacher',
-      questions: [
-        { id: 'short', type: 'single', prompt: 'Ngắn', options: ['Một', 'Hai', 'Ba', 'Bốn'], answers: ['Một'], explanation: '' },
-        { id: 'long', type: 'multiple', prompt: 'Dài', options: ['Một', 'Hai', 'Một lựa chọn dài hơn bốn mươi tám ký tự để được hiển thị trên cả hàng', 'Bốn'], answers: ['Một'], explanation: '' },
-      ],
-    };
-    const { fixture, page } = await createPage(() => Promise.resolve([set]));
-    page.querySelector<HTMLButtonElement>('.set-card')!.click();
-    fixture.detectChanges();
-    const grids = page.querySelectorAll('.options');
-    expect(grids[0].classList.contains('long-options')).toBe(false);
-    expect(grids[1].classList.contains('long-options')).toBe(true);
-    expect(grids[0].querySelectorAll('label.option')).toHaveLength(4);
-    expect(grids[1].querySelectorAll('label.option')).toHaveLength(4);
+    expect(page.querySelector('.essay-comparison .hint')?.textContent).toContain('Em chưa viết câu trả lời');
+    await click('.prev-question');
+    expect(page.querySelector('.essay-reference')?.textContent).toContain('Đáp án chuẩn\nGiải thích.');
+    expect(page.querySelector('textarea')?.value).toBe('Bài của em');
+    expect(page.querySelector('textarea')?.readOnly).toBe(true);
+    component.writeEssay(essay, 'Sửa sau nộp');
+    expect(component.selection()['essay']).toEqual(['Bài của em']);
   });
 });

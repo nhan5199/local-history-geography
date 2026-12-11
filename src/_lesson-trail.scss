@@ -1,0 +1,265 @@
+@keyframes track-arrival { from { opacity: .75; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+:is(app-lesson-list:has(.lesson-trail), app-collection-coverflow) {
+  /* An illustrated field-trip trail, only on the lesson catalog route. */
+  .trail-banner { position: relative; margin: 0; overflow: hidden; border-radius: clamp(12px, 2vw, 20px); background: #344936; }
+  .trail-banner img { display: block; width: 100%; height: clamp(14rem, 35vw, 30rem); object-fit: cover; object-position: center 54%; }
+  .trail-banner figcaption { position: absolute; inset: auto clamp(.6rem, 3vw, 2rem) .55rem auto; }
+  .trail-banner a { display: flex; align-items: center; min-height: 44px; padding: .25rem .65rem; border-radius: 4px; background: #203a2be8; color: white; font-size: .72rem; text-underline-offset: 3px; }
+  .lesson-trail { padding-block: clamp(1.35rem, 4vw, 3rem); background: #f8f4e8; }
+  .lesson-trail > .container { max-width: 1250px; }
+  .trail-toolbar { position: relative; }
+  .trail-heading { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
+  .trail-heading h1 { margin: 0 0 .4rem; font-size: clamp(1.6rem, 3.7vw, 3.15rem); line-height: 1.12; color: #243e30; overflow-wrap: anywhere; }
+  .trail-heading .sample-pill { display: inline-block; padding: 0; margin: 0; color: #625844; background: none; }
+  .trail-search-toggle { display: grid; place-items: center; position: relative; flex: none; width: 48px; height: 48px; background: #fffdf6; color: #294f3b; border: 1px solid #819583; border-radius: 50%; cursor: pointer; }
+  .trail-search-toggle[aria-expanded='true'] { background: #d8e6d7; border-color: #3b5945; }
+  .trail-search-toggle svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .filter-marker { position: absolute; inset: 3px 3px auto auto; width: 12px; height: 12px; border: 2px solid #fffdf6; border-radius: 50%; background: #a84d30; }
+  .lesson-trail .trail-toolbar .lesson-discovery {
+    position: absolute; z-index: 12; inset-block-start: calc(100% + .55rem); inset-inline-end: 0;
+    width: min(38rem, 100%); max-block-size: min(28rem, var(--search-room, 44dvh));
+    margin: 0; padding: .6rem .8rem; overflow: auto; overscroll-behavior: contain; background: #fffcf3;
+    border: 1px solid #809583; border-radius: 14px; box-shadow: 0 12px 30px #233d302e;
+  }
+  .lesson-trail .trail-toolbar .tools { margin-top: .38rem; padding-top: .38rem; }
+  .lesson-trail .lesson-discovery[hidden] { display: none; }
+  .lesson-trail .lesson-discovery:not([hidden]) { animation: track-arrival 180ms ease-out both; }
+  .trail-result { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 64px; }
+  .lesson-trail .result-count { margin: .5rem 0; }
+  .slide-controls { display: inline-flex; align-items: center; gap: .4rem; }
+  .slide-controls button {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+    border: 1px solid #809583; border-radius: 50%; color: #31523f; background: #fffdf6;
+  }
+  .slide-controls button:not([aria-disabled='true']):hover { background: #e5ebd9; }
+  .slide-controls svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .postcard-previews { display: none; }
+  .postcard-track {
+    --postcard-gap: clamp(.65rem, 1.5vw, 1.2rem); --glide-lean: 0deg;
+    position: relative; min-width: 0; max-width: 100%;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding: 1.1rem 0 1.4rem; visibility: hidden;
+  }
+  .postcard-track.carousel-ready { visibility: visible; }
+  .postcard-track::-webkit-scrollbar { display: none; }
+  .trail-stations {
+    --postcard-width: min(33%, 27rem);
+    display: flex; gap: var(--postcard-gap); align-items: stretch;
+    list-style: none; padding: 0; margin: 0;
+  }
+  .trail-stations::before, .trail-stations::after {
+    content: ''; flex: 0 0 calc((100% - var(--postcard-width)) / 2 - var(--postcard-gap));
+  }
+  .postcard-slot {
+    display: grid; min-width: 0; flex: 0 0 var(--postcard-width);
+    position: relative; scroll-snap-align: center;
+  }
+  .single-postcard .postcard-slot { margin: 0 auto; }
+  .single-postcard::before, .single-postcard::after { display: none; }
+  .station-link {
+    position: relative; min-width: 0; display: grid; grid-template-rows: auto 1fr;
+    color: #233d30; text-decoration: none; border: 1px solid #cabf9e; border-radius: 12px 12px 5px 5px;
+    padding: .45rem .45rem .12rem; background: #fffef7; box-shadow: 0 3px 0 #67624a1d;
+    transform: scale(.85) rotate(var(--glide-lean));
+    transition: transform 125ms ease-out, box-shadow 170ms ease-out;
+  }
+  .station-centered .station-link {
+    z-index: 1; transform: scale(var(--active-postcard-scale, 1)) rotate(var(--glide-lean)); box-shadow: 0 8px 14px #403a2c29;
+  }
+  .slide-dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: -.7rem 0 .1rem; }
+  .slide-dots button {
+    display: grid; place-items: center; width: 24px; height: 34px; padding: 0; border: 0; border-radius: 10px;
+    background: transparent; color: #5e705b; cursor: pointer;
+  }
+  .slide-dots button span {
+    display: block; width: 8px; height: 8px; border: 1px solid #62795d;
+    border-radius: 20px; background: #e0e8d4; transition: width 160ms ease-out, background 160ms ease-out;
+  }
+  .slide-dots button[aria-current='true'] span { width: 17px; background: #386047; border-color: #386047; }
+  .slide-dots button:focus-visible { outline: 2px solid #6c5496; outline-offset: -2px; }
+  .station-link::after {
+    content: ''; position: absolute; bottom: .15rem; inset-inline: .6rem;
+    border-bottom: 1px dashed #dbd0b4; pointer-events: none;
+  }
+  .station-link:hover { color: #183b27; border-color: #709072; }
+  .station-link:focus-visible, .postcard-track:focus-visible { outline: 3px solid #6c5496; outline-offset: -3px; }
+  .station-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.60; min-width: 0; overflow: hidden; border-radius: 8px 8px 3px 3px; background: #e4ebd8; }
+  .station-art :is(svg,img) { display: block; width: 100%; height: 100%; transition: transform 180ms ease-out; }
+  .station-art img { object-fit: cover; }
+  .station-art svg { width: 82%; }
+  .station-art.peach { background: #f2e3cd; }
+  .station-art.sky { background: #dcece6; }
+  .station-art.lavender { background: #ece5ef; }
+  .station-pin {
+    position: absolute; top: .55rem; left: .55rem; display: grid; place-items: center;
+    min-width: 2.12rem; height: 2.12rem; color: #31523f; background: #fffcf0; border: 1px solid #7a9271;
+    border-radius: 50%; font-size: .82rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .station-credit { position: absolute; right: .35rem; bottom: .3rem; padding: .25rem .32rem; color: white; background: #24382ae8; border-radius: 3px; font-size: .59rem; }
+  .station-copy { display: grid; align-content: start; gap: .25rem; margin: .8rem .55rem .85rem; padding-inline-end: 2rem; }
+  .station-copy h3 { font-size: clamp(1.05rem, 1.55vw, 1.38rem); line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+  .station-meta { font-size: .78rem; color: #4e6155; }
+  .station-arrow { position: absolute; right: .95rem; bottom: .9rem; display: grid; place-items: center; width: 28px; height: 28px; color: #295a41; border: 1px solid #b6c5a8; border-radius: 50%; }
+  .station-arrow svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .station-link:is(:focus-visible, :hover) .station-arrow { background: #eff2df; }
+  @media (hover: hover) and (pointer: fine) {
+    .station-link:hover .station-art :is(svg,img) { transform: scale(1.035); }
+  }
+  @media (min-width: 821px) { .slide-controls { margin-inline-end: 4.4rem; } }
+  @media (max-width: 1050px) {
+    .trail-stations { --postcard-width: 55%; }
+  }
+  @media (max-width: 560px) {
+    /* The blurry side previews share a hard, safe viewport gutter with the active rail. */
+    .postcard-stage {
+      --mobile-safe-gutter: max(23px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --mobile-viewport: min(100vw, var(--postcard-viewport, 100vw));
+      --rail-inset: calc((100% - var(--mobile-viewport)) / 2 + var(--mobile-safe-gutter));
+      position: relative;
+      isolation: isolate;
+    }
+    .postcard-track {
+      --postcard-gap: 12px;
+      z-index: 1;
+      margin-inline: var(--rail-inset);
+      max-width: none;
+      padding-block: 1.55rem 1.8rem;
+    }
+    .postcard-previews {
+      position: absolute; z-index: 0; inset: 0 var(--rail-inset); display: block;
+      overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 120ms ease-out;
+    }
+    .postcard-stage:has(.carousel-ready:not(.carousel-gliding)) .postcard-previews { opacity: 1; }
+    .preview-card {
+      position: absolute; top: 50%; width: 46%; height: 69%;
+      transform: translateY(-50%); filter: blur(1.9px) saturate(.64);
+      opacity: .76; border: 1px solid #a99d82; border-radius: 11px;
+      background: #eae7d7; padding: 4px; box-shadow: 0 3px 5px #514b3530;
+    }
+    .preview-card[data-side='previous'] { inset-inline-start: 2px; }
+    .preview-card[data-side='next'] { inset-inline-end: 2px; }
+    .preview-art { width: 100%; height: 72%; border-radius: 7px; overflow: hidden; background: #cad7b7; }
+    .preview-art.peach { background: #dfbd98; }
+    .preview-art.sky { background: #bad7d0; }
+    .preview-art.lavender { background: #cdbbd8; }
+    .preview-art :is(svg,img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .preview-rule { display: block; width: 75%; border-block-start: 5px solid #9e9d7d; margin: .8rem auto 0; }
+    @media (prefers-reduced-motion: reduce) { .postcard-previews { transition: none; } }
+    .trail-stations { --postcard-width: 100%; }
+    .trail-stations::before, .trail-stations::after { display: none; }
+    .single-postcard .postcard-slot { flex-basis: 100%; }
+    .single-postcard .station-link { margin-inline: 12px; }
+    .postcard-slot .station-link {
+      margin-inline: 18px;
+      transform: scale(calc(.85 - var(--glide-inset, 0))) rotate(var(--glide-lean));
+    }
+    .station-centered .station-link { transform: scale(calc(1 - var(--glide-inset, 0))) rotate(var(--glide-lean)); }
+    .trail-result { min-height: 58px; }
+    .station-copy { margin-inline: .4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lesson-trail .lesson-discovery:not([hidden]) { animation: none; }
+    .station-link, .slide-dots button span { transition: none; }
+    .station-art :is(svg,img), .station-link:hover .station-art :is(svg,img) { transition: none; transform: none; }
+  }
+}
+
+/* Give the existing floating guide its own narrow rail on the mobile trail. */
+@media (max-width: 820px) {
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) {
+    inset-inline: auto max(.35rem, env(safe-area-inset-right));
+  }
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) .character-button {
+    position: relative; display: grid; place-items: center; width: 44px; height: 44px;
+    border: 1px solid #b8c5a7; border-radius: 50%; background: #fffdf6;
+  }
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) .character-button img {
+    width: 35px; height: 39px; filter: none;
+  }
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) .character-caption {
+    position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden;
+    clip-path: inset(50%); padding: 0; border: 0; white-space: nowrap;
+  }
+}
+
+/* The lesson controls stay unobstructed; the launcher returns on dismissal. */
+app-shell:has(.trail-search-toggle[aria-expanded='true']) app-project-companion .companion:not(.is-open) {
+  visibility: hidden;
+}
+
+/* On lesson phones, park the closed helper above the full-width image rail. */
+@media (max-width: 560px) {
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) {
+    position: absolute;
+    z-index: 5;
+    top: calc(env(safe-area-inset-top) + 4.4rem);
+    bottom: auto;
+  }
+}
+
+/* Desktop coverflow: one unmistakable focus with readable, equally inset neighbours. */
+@media (min-width: 992px) {
+  app-lesson-list:has(.lesson-trail) {
+    .postcard-track { padding-block: 2.1rem 2.2rem; }
+    .postcard-track .trail-stations { --postcard-width: min(33.5%, 28.25rem); }
+    .station-link { transform: scale(calc(.8 - var(--glide-inset, 0))) rotate(var(--glide-lean)); }
+    .station-centered .station-link {
+      transform: scale(calc(1.11 - var(--glide-inset, 0))) rotate(var(--glide-lean));
+    }
+  }
+
+  app-shell:has(app-lesson-list .lesson-trail) app-project-companion .companion:not(.is-open) {
+    position: absolute;
+    z-index: 5;
+    top: calc(env(safe-area-inset-top) + 7.7rem);
+    bottom: auto;
+    inset-inline-end: 2.8rem;
+  }
+}
+
+
+app-collection-coverflow { display: none; }
+@media (max-width: 560px) {
+  .collection-desktop { display: none !important; }
+  app-collection-coverflow {
+    display: block; min-width: 0;
+    .slide-controls.collection-controls { display: flex; justify-content: flex-end; }
+    .station-link { width: auto; text-align: start; font: inherit; cursor: pointer; }
+    button.station-link:disabled { opacity: .65; cursor: default; }
+    .station-copy strong { display: block; font-size: 1.1rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .station-copy .station-meta { line-height: 1.35; }
+    .station-art img { object-fit: contain; }
+  }
+}
+
+/* Desktop collections use the same centered focal scale as lessons. */
+@media (min-width: 992px) {
+  .collection-desktop { display: none !important; }
+
+  app-collection-coverflow:has(.postcard-track) {
+    display: block;
+    min-width: 0;
+    .slide-controls.collection-controls { display: flex; justify-content: flex-end; margin-inline-end: 0; }
+    .postcard-track { padding-block: 2.1rem 2.2rem; }
+    .postcard-track .trail-stations { --postcard-width: min(33.5%, 28.25rem); }
+    .station-link {
+      width: auto; text-align: start; font: inherit; cursor: pointer;
+      transform: scale(calc(.8 - var(--glide-inset, 0))) rotate(var(--glide-lean));
+    }
+    .station-centered .station-link {
+      transform: scale(calc(1.11 - var(--glide-inset, 0))) rotate(var(--glide-lean));
+    }
+    button.station-link:disabled { opacity: .65; cursor: default; }
+    .station-copy strong { display: block; font-size: clamp(1.1rem, 1.65vw, 1.42rem); line-height: 1.24; overflow-wrap: anywhere; }
+    .station-copy .station-meta { line-height: 1.35; }
+    .station-art img { object-fit: contain; }
+  }
+  app-shell:has(app-collection-coverflow .carousel-ready) app-project-companion .companion:not(.is-open) {
+    position: absolute;
+    z-index: 5;
+    top: calc(env(safe-area-inset-top) + 5.5rem);
+    bottom: auto;
+    inset-inline-end: 2.8rem;
+  }
+}

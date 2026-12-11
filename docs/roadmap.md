@@ -1,12 +1,25 @@
 # Educational website roadmap and work checklist
 
-Requested: 2026-10-23. Last updated: 2026-12-03 (Asia/Saigon).
+Requested: 2026-10-23. Last updated: 2026-12-10 (Asia/Saigon).
 
 This is the ongoing checklist for the owner's requested improvements. Completed
 follow-up implementation is recorded separately below; other tasks remain pending.
 Keep student-facing copy in friendly Vietnamese and preserve the working map.
 
 ## How to track work
+
+- [x] **FIELD-NOTEBOOK-21 — Complementary page designs.** Give the remaining
+  route templates route-specific visual covers, reuse credited photography and
+  existing illustrations, and disclose optional detail without removing
+  lessons or sources. Cloud Chromium: 30 screen/state captures and 95 locality
+  captures; teacher screens signed out. Firebase catalog HTTP status was unavailable on this cloud; a timed-out
+  read now shows Retry. Live PDF and panorama playback are unverified.
+
+- [x] **MAP-ATLAS-20 — Full-viewport Đồng Nai atlas.** Open the 95-region map
+  immediately, keep the homepage free of document scroll, and open the exact
+  locality directly from each polygon. Widen routed content with responsive
+  gutters, preserving reading scroll, the menu, search, location, and route
+  controls. Verified on the cloud build; no production deployment.
 
 - [x] **TEST-UNIQUE-19 — Distinct questions within each test.** Trace repeated
   Geography 10 prompts to the original Word and published data; retain all source
@@ -399,6 +412,8 @@ deployment. Update related feature documentation when its described behavior cha
 
 | Date | Task IDs | Work and evidence | State |
 | --- | --- | --- | --- |
+| 2026-12-10 | FIELD-NOTEBOOK-21 | Redesigned all 12 non-map layouts and three representative states in the restored full-viewport worktree, preserving 95 localities, Firebase, book/360 controls and lesson copy. Angular production build, 217/217 unit tests. Cloud Chromium verifies five unchanged no-scroll home viewports, both responsive widths, navigation/content and media retry checks, and captures all 95 locality title/route pairs. | Cloud only; no Git push, production deployment, or teacher authentication. |
+| 2026-12-10 | MAP-ATLAS-20 | Updated shared app shell, map layout/camera, locality focus and regression tests on verified Git base 52183b2. Production build completes; 216/216 unit tests pass. Cloud Chromium: 5 viewport sizes (320–1920 px) without document scroll, 36 route/viewport layouts without horizontal overflow, 9 navigation/drawer/direct-load checks, no uncaught JS errors. Firebase, route data and borders unchanged. | Cloud-only; not pushed or deployed. |
 | 2026-12-03 | TEST-UNIQUE-19; production release | Pushed fix b016280 to origin/main and verified the remote SHA. Built the exact staged tree independently of pending UI/content edits: 212/212 Angular tests, 8/8 publisher checks and production build pass. Promoted dpl_GBNVfB3N4fQskgiTpdZXnWnMMJY4 on the existing Vercel project. The custom domain matches all 84 artifact SHA-256 hashes and 10 SPA routes; normalized live Firebase data matches all 64 clean source sets. Owner Chrome catalog shows corrected counts, including Bài 1 at 10 questions. [Evidence](geography10-question-sets.md#phát-hành-bản-sửa-ngày-03122026). | Committed, pushed and deployed. No Firebase data/rule writes; unrelated working changes preserved. |
 | 2026-12-03 | TEST-UNIQUE-19 | Confirmed 57 repeated source-content groups in the original Word and 24/64 affected published Geography sets. Keep all 420 source records; remove 114 repeated occurrences from generated sets, normalize legacy reads, reject duplicate publication, and sample distinct bank content. All 214 Angular tests (28 files), 8 publisher checks, reproducible extraction, production build and diff checks pass. Owner Chrome with local frontend read the real public Firebase catalog and completed/submitted/reset all 64 sets without duplicates; reviewed 390px touch/reduced-motion rendering. [Evidence](geography10-question-sets.md#sửa-câu-trùng-ngày-03122026). | Local and tested; not committed, pushed or deployed. No production data/rule writes. |
 | 2026-11-30 | TEST-DISPLAY-18 | Removed the chapter/topic and source rows from student question cards as requested in the screenshot. 74/74 question-page tests, including all 64 real Geography sets, and production build passed; existing build warnings remain. Owner Chrome verified all 13 Bài 6 questions hide both metadata rows, with the original prompt and four answer choices present; no console errors. Production matched all 84 file hashes and 10 SPA routes. | Released and verified on the existing custom domain, source 7ce948a, deployment dpl_9o9T3CvcNteYJDB1kBCG9CM5HS2q. Ready for GitHub push; unrelated pending work remains separate. |
@@ -433,3 +448,10 @@ Those builds warned for the initial bundle (504.11 kB against a
 Original feature-group tasks remain pending unless individually checked above.
 Add subsequent rows using: date, completed task IDs, changed files, actual check
 results, and local/committed/deployed state.
+
+## 2026-12-11 — Đồng Nai notebook and catalog release
+
+- [x] Keep the fullscreen Đồng Nai map; use a winding trail for lessons, directional signs for regions, book-cover opening and a large interactive PDF reader, a centered 360° thumbnail strip, and game doors.
+- [x] Show question sets by subject before opening any question. Use a photo when the set title identifies a credited location; otherwise show a subject illustration. Keep source/license credits, direct subject and regional navigation, and a list that grows without an internal scrollbar.
+- [x] Verify the production build and 228 automated tests. Chromium checks of the question catalog at 1440, 390, and 320 px covered a 36-set list, no search control, no internal scroll, subject and region selection, row focus restoration, answer feedback, and labeled sample/error handling.
+- [x] Verify pointer-only hover, reduced motion, and click/touch controls. Test data was installed only in a disposable QA build; the production build uses the existing authenticated services and public catalog data.

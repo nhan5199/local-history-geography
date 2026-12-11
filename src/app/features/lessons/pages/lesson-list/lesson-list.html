@@ -112,43 +112,68 @@
       stroke-linecap="round"
     />
   </symbol>
+  <symbol id="lesson-art-textile" viewBox="0 0 280 190">
+    <rect x="0" y="28" width="280" height="18" fill="#d59266" />
+    <rect x="0" y="144" width="280" height="18" fill="#d59266" />
+    <path d="m49 52 36 43-36 43-36-43zm91 0 36 43-36 43-36-43zm91 0 36 43-36 43-36-43z" fill="#aa584d" />
+    <path d="m49 72 19 23-19 23-19-23zm91 0 19 23-19 23-19-23zm91 0 19 23-19 23-19-23z" fill="#ffebb0" />
+    <path d="M0 22h280M0 168h280" stroke="#885c57" stroke-width="4" stroke-dasharray="6 6" />
+  </symbol>
+  <symbol id="lesson-art-cacao" viewBox="0 0 280 190">
+    <path d="M0 171 88 55 227 26" stroke="#795841" fill="none" stroke-width="11" stroke-linecap="round" />
+    <path d="M96 69C46 82 26 55 18 37c45-6 66 6 78 32Zm20-22c27-34 66-37 114-26-30 34-72 47-114 26Zm46 20c47-5 72 10 98 31-40 14-74 7-98-31Z" fill="#718954" />
+    <path d="M105 52c-9 26-19 48-35 62-22 20-6 51 20 51 30 0 56-23 53-52-3-22-19-48-38-61Z" fill="#cc8b45" stroke="#88543a" stroke-width="4" />
+    <path d="M105 68c-14 20-18 54-18 81m24-75c5 19 13 40 5 66" fill="none" stroke="#eca758" stroke-width="5" stroke-linecap="round" />
+    <ellipse cx="216" cy="139" rx="43" ry="24" fill="#f7ead0" stroke="#9b774b" stroke-width="3" />
+    <path d="M193 141q-8-11 5-15 12-2 16 11 9-15 21-10 14 8 4 15-16 15-28 11-11-2-18-12Z" fill="#905e45" />
+  </symbol>
+  <symbol id="lesson-art-pottery" viewBox="0 0 280 190">
+    <path d="M0 150H280v40H0Z" fill="#b6a381" />
+    <path d="M34 80h53v16c24 18 18 49 2 59H32c-16-10-18-41 3-59z" fill="#b9694b" stroke="#895345" stroke-width="3" />
+    <path d="M115 55h59v22c28 22 26 63 2 78H112c-23-13-27-51 2-78z" fill="#d89261" stroke="#9b6146" stroke-width="3" />
+    <path d="M199 110h57c-2 28-14 44-28 45-17-2-26-23-29-45Z" fill="#578579" stroke="#3a665c" stroke-width="3" />
+    <path d="M27 127h69m-57 12h48m24-24 12 12 12-12 12 12 12-12 12 12 12-12" fill="none" stroke="#f1cd98" stroke-width="4" />
+    <ellipse cx="144" cy="55" rx="30" ry="8" fill="#774b3e" /><ellipse cx="61" cy="80" rx="27" ry="7" fill="#894e3f" /><ellipse cx="228" cy="110" rx="29" ry="8" fill="#3c675e" />
+  </symbol>
 </svg>
 
 @if (!isCatalog) {
 <section class="hero" aria-labelledby="home-heading">
-  <app-explorer-scene />
+  <app-explorer-scene [scenery]="aboutScenery" />
   <div class="container hero-content">
     <div class="hero-copy" appReveal>
-      <span class="eyebrow"><span aria-hidden="true">✦</span> CÙNG KHÁM PHÁ ĐỒNG NAI</span>
-      <h1 id="home-heading">Ba lô sẵn sàng,<br /><span>khám phá thôi!</span></h1>
+      <span class="eyebrow">SỔ TAY ĐỒNG NAI</span>
+      <h1 id="home-heading">Một chuyến đi<br /><span>qua Đồng Nai</span></h1>
       <div class="hero-actions">
-        <a class="primary-cta" routerLink="/lessons">Khám phá bài học <span aria-hidden="true">↗</span></a>
+        <a class="primary-cta" routerLink="/lessons">Khám phá bài học <span aria-hidden="true">→</span></a>
         <a class="text-cta" routerLink="/map">Xem bản đồ <span aria-hidden="true">→</span></a>
+        <a class="text-cta" href="/scenery/credits.html" target="_blank" rel="noopener noreferrer">Nguồn ảnh <span class="visually-hidden">(tab mới)</span></a>
       </div>
     </div>
   </div>
+  <a class="hero-photo-credit" [href]="aboutScenery.sourceUrl" target="_blank" rel="noopener noreferrer">Ảnh Trị An · {{ aboutScenery.author }} (tab mới)</a>
 </section>
 
 <section class="adventure-section page-panel" appReveal aria-labelledby="adventure-heading">
   <div class="container">
     <div class="section-intro" appReveal>
-      <h2 id="adventure-heading">Chọn một chuyến phiêu lưu <span>✦</span></h2>
+      <h2 id="adventure-heading">Chọn một điểm dừng</h2>
     </div>
     <div class="adventure-grid">
       <a class="adventure-card adventure-map" routerLink="/map" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><svg viewBox="0 0 280 190" focusable="false"><use href="#lesson-art-mint" /></svg></span><span class="adventure-text"
           ><strong>Khám phá bản đồ</strong></span
-        ><span class="adventure-arrow" aria-hidden="true">↗</span></a
+        ><span class="adventure-arrow" aria-hidden="true">→</span></a
       >
       <a class="adventure-card adventure-books" routerLink="/books" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><img src="/illustrations/books.svg" alt="" width="120" height="90" loading="lazy" /></span><span class="adventure-text"
           ><strong>Đọc sách cùng em</strong></span
-        ><span class="adventure-arrow" aria-hidden="true">↗</span></a
+        ><span class="adventure-arrow" aria-hidden="true">→</span></a
       >
       <a class="adventure-card adventure-panorama" routerLink="/panorama" appReveal appDepthHover
         ><span class="adventure-icon" aria-hidden="true"><img src="/illustrations/panorama.svg" alt="" width="120" height="90" loading="lazy" /></span><span class="adventure-text"
           ><strong>Ngắm nhìn 360°</strong></span
-        ><span class="adventure-arrow" aria-hidden="true">↗</span></a
+        ><span class="adventure-arrow" aria-hidden="true">→</span></a
       >
     </div>
   </div>
@@ -157,23 +182,23 @@
 <section class="adventure-section page-panel page-panel--sage" appReveal aria-labelledby="practice-heading">
   <div class="container">
     <div class="section-intro" appReveal>
-      <h2 id="practice-heading">Học vui, nhớ lâu <span>★</span></h2>
+      <h2 id="practice-heading">Thử tài sau chuyến đi</h2>
     </div>
     <div class="adventure-grid">
       <a class="adventure-card adventure-books" routerLink="/questions" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/tests.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Câu hỏi ôn tập</strong></span>
-        <span class="adventure-arrow" aria-hidden="true">↗</span>
+        <span class="adventure-arrow" aria-hidden="true">→</span>
       </a>
       <a class="adventure-card adventure-panorama" routerLink="/games" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/games.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Sân chơi kiến thức</strong></span>
-        <span class="adventure-arrow" aria-hidden="true">↗</span>
+        <span class="adventure-arrow" aria-hidden="true">→</span>
       </a>
       <a class="adventure-card adventure-map" routerLink="/teacher" appReveal appDepthHover>
         <span class="adventure-icon" aria-hidden="true"><img src="/illustrations/books.svg" alt="" width="120" height="90" loading="lazy" /></span>
         <span class="adventure-text"><strong>Góc giáo viên</strong></span>
-        <span class="adventure-arrow" aria-hidden="true">↗</span>
+        <span class="adventure-arrow" aria-hidden="true">→</span>
       </a>
     </div>
   </div>
@@ -182,82 +207,146 @@
 }
 
 @if (isCatalog) {
-  <header class="lesson-heading page-banner" appReveal aria-labelledby="lessons-heading">
-    <h1 id="lessons-heading" class="catalog-heading">Cùng khám phá bài học <span>✿</span></h1>
-    <span class="sample-pill">✦ {{ curriculumCount }} bài từ tài liệu · 4 bài mẫu</span>
-  </header>
+  <figure class="field-banner">
+    <img [src]="bannerScenery.imageUrl" [alt]="bannerScenery.label" fetchpriority="high" width="1440" height="480" />
+    <figcaption>
+      <a [href]="bannerScenery.sourceUrl" target="_blank" rel="noopener noreferrer">Rừng Cát Tiên · {{ bannerScenery.author }} · {{ bannerScenery.license }} (tab mới)</a>
+    </figcaption>
+  </figure>
 }
 
-<section class="lesson-section page-panel page-panel--lilac" id="lessons" appReveal aria-labelledby="lessons-heading">
-  <div class="container">
-    @if (!isCatalog) {
+@if (isCatalog) {
+  <section class="field-trip" id="lessons" aria-labelledby="lessons-heading">
+    <div class="container field-container">
+      <header class="field-heading">
+        <span class="field-eyebrow">SỔ TAY KHÁM PHÁ</span>
+        <h1 id="lessons-heading">Cùng khám phá bài học</h1>
+        <p>Ghé từng trạm và chọn câu chuyện em muốn khám phá.</p>
+      </header>
+      <div class="field-route">
+        <div class="field-summary">
+          <h2 id="field-route-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l6-5 5 2 6-8m-5 0h5v5"/><circle cx="5" cy="5" r="1.5"/></svg>
+            Tuyến khám phá
+          </h2>
+          @if (regionFilter.value()) {
+            <a class="field-reset" routerLink="/lessons" [queryParams]="{ region: null }" queryParamsHandling="merge">Xem tất cả bài học</a>
+          } @else {
+            <p class="sample-pill">{{ curriculumCount }} bài từ tài liệu · {{ sampleCount }} bài mẫu</p>
+          }
+        </div>
+        <div #trailMap class="field-map">
+          <svg class="field-path" aria-hidden="true" focusable="false">
+            <path [attr.d]="trailPath()" />
+          </svg>
+          <ol class="field-stops" role="list" aria-labelledby="field-route-title">
+            @for (lesson of trailLessons(); track lesson.id; let index = $index) {
+              <li class="field-stop"
+                  [class.field-stop-start]="index === 0"
+                  [style.--stop-col]="trailPosition(index).column"
+                  [style.--stop-span]="trailPosition(index).span"
+                  [style.--stop-row]="trailRow(index)"
+                  [style.--stop-shift]="trailPosition(index).shift + 'px'"
+                  [style.--stop-height]="trailPosition(index).height + 'px'"
+                  [style.--stop-angle]="trailPosition(index).angle + 'deg'">
+                <a class="field-stop-link lesson-card" [routerLink]="['/lessons', lesson.id]" queryParamsHandling="preserve">
+                  <span class="field-marker" #trailMarker><span class="visually-hidden">Trạm </span>{{ index + 1 }}</span>
+                  <span [class]="'field-art ' + lesson.color">
+                    @if (trailPhotos[lesson.id]; as photo) {
+                      <img [src]="photo.imageUrl" [alt]="photo.label" width="720" height="445"
+                           [attr.loading]="index < 3 ? 'eager' : 'lazy'" decoding="async" />
+                      <span class="field-photo-credit">{{ photo.author }} · {{ photo.license }}</span>
+                    } @else {
+                      <svg viewBox="0 0 280 190" aria-hidden="true" focusable="false">
+                        <use [attr.href]="'#lesson-art-' + (trailArt[lesson.id] || lesson.color)" />
+                      </svg>
+                    }
+                  </span>
+                  <span class="field-meta">{{ lesson.level }} · {{ lesson.source ? categoryLabels[lesson.category] : 'Bài mẫu' }}</span>
+                  <h3>{{ lesson.title }}</h3>
+                  <span class="field-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            } @empty {
+              <li class="empty-state">
+                <h3>Chưa có trạm cho vùng này.</h3>
+                <p>Chọn “Xem tất cả bài học” để trở lại tuyến khám phá.</p>
+              </li>
+            }
+          </ol>
+        </div>
+        <div class="field-source">
+          <a href="/scenery/credits.html" target="_blank" rel="noopener noreferrer">Nguồn ảnh <span class="visually-hidden">(tab mới)</span></a>
+          @if (trailPhotos['cu-lao-pho']?.sourceUrl; as sourceUrl) {
+            <span aria-hidden="true">·</span><a [href]="sourceUrl" target="_blank" rel="noopener noreferrer">Ảnh chùa Đại Giác <span class="visually-hidden">(tab mới)</span></a>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="lesson-section page-panel page-panel--lilac" id="lessons" aria-labelledby="lessons-heading">
+    <div class="container">
       <div class="lesson-heading" appReveal>
         <div>
           <h2 id="lessons-heading">Hôm nay mình học gì? <span>✿</span></h2>
           <a routerLink="/lessons">Xem tất cả bài học →</a>
         </div>
-        <span class="sample-pill">✦ {{ curriculumCount }} bài từ tài liệu · 4 bài mẫu</span>
+        <span class="sample-pill">✦ {{ curriculumCount }} bài từ tài liệu · {{ sampleCount }} bài mẫu</span>
       </div>
-    }
-    <div class="lesson-discovery" role="search" aria-label="Tìm và lọc bài học">
-      <div class="discovery-fields">
-        <label class="lesson-search">
-          <span>Tìm bài học</span>
-          <span class="search-box">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-            <input #lessonSearch type="search" placeholder="Tên bài học, chủ đề…"
-              [value]="searchTerm()" (input)="setSearch($event)" />
-          </span>
-        </label>
-        <app-region-filter [filter]="regionFilter" [compact]="true" />
+      <div class="lesson-discovery" role="search" aria-label="Tìm và lọc bài học">
+        <div class="discovery-fields">
+          <label class="lesson-search">
+            <span>Tìm bài học</span>
+            <span class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+              <input #searchInput type="search" placeholder="Tên bài học, chủ đề…"
+                [value]="searchTerm()" (input)="setSearch($event)" />
+            </span>
+          </label>
+          <app-region-filter [filter]="regionFilter" [compact]="true" />
+        </div>
+        <div class="tools">
+          <div class="filters" role="group" aria-label="Chọn chủ đề bài học">
+            @for (category of categories; track category) {
+              <button type="button" class="filter-button"
+                [class.selected]="activeCategory() === category"
+                [attr.aria-pressed]="activeCategory() === category"
+                (click)="activeCategory.set(category)">{{ categoryLabels[category] }}</button>
+            }
+          </div>
+          @if (hasFilters()) {
+            <button class="filter-button reset-filter" type="button" (click)="resetFiltersAndFocus()">
+              Xóa bộ lọc <span aria-hidden="true">↻</span>
+            </button>
+          }
+        </div>
       </div>
-      <div class="tools">
-      <div class="filters" role="group" aria-label="Chọn chủ đề bài học">
-        @for (category of categories; track category) {
-          <button
-            type="button"
-            class="filter-button"
-            [class.selected]="activeCategory() === category"
-            [attr.aria-pressed]="activeCategory() === category"
-            (click)="activeCategory.set(category)"
-          >
-            {{ categoryLabels[category] }}
-          </button>
+      <p class="result-count" role="status"><strong>{{ lessons().length }}</strong> {{ hasFilters() ? 'bài học phù hợp' : 'bài học đang chờ em' }}</p>
+      <div class="lesson-grid">
+        @for (lesson of lessons(); track lesson.id; let lessonIndex = $index) {
+          <a appCatalogCard [revealDelay]="lessonIndex * 45" class="lesson-card catalog-card" [routerLink]="['/lessons', lesson.id]" queryParamsHandling="preserve">
+            <div [class]="'card-art catalog-card-art ' + lesson.color">
+              <svg viewBox="0 0 280 190" aria-hidden="true" focusable="false">
+                <use [attr.href]="'#lesson-art-' + lesson.color" />
+              </svg>
+            </div>
+            <div class="card-body">
+              <span class="card-category">{{ categoryLabels[lesson.category] }}</span>
+              <h3>{{ lesson.title }}</h3>
+              <div class="card-meta"><span>◷ {{ lesson.duration }} phút</span><span>{{ lesson.level }}</span></div>
+              <span class="catalog-card-cta">Khám phá bài học <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        } @empty {
+          <div class="empty-state" animate.enter="ui-enter">
+            <span aria-hidden="true">⌕</span>
+            <h3>Chưa tìm thấy bài học</h3>
+            <p>Thử từ khóa khác hoặc chọn một chủ đề nhé.</p>
+            <button class="filter-button" type="button" (click)="resetFiltersAndFocus()">Xem lại tất cả bài học ↻</button>
+          </div>
         }
       </div>
-      @if (hasFilters()) {
-        <button class="filter-button reset-filter" type="button" (click)="resetFilters(); lessonSearch.focus()">
-          Xóa bộ lọc <span aria-hidden="true">↻</span>
-        </button>
-      }
-      </div>
     </div>
-    <p class="result-count" role="status"><strong>{{ lessons().length }}</strong> {{ hasFilters() ? 'bài học phù hợp' : 'bài học đang chờ em' }}</p>
-    <div class="lesson-grid">
-      @for (lesson of lessons(); track lesson.id; let lessonIndex = $index) {
-        <a appCatalogCard [revealDelay]="lessonIndex * 45" class="lesson-card catalog-card" [routerLink]="['/lessons', lesson.id]" queryParamsHandling="preserve">
-          <div [class]="'card-art catalog-card-art ' + lesson.color">
-            <svg viewBox="0 0 280 190" aria-hidden="true" focusable="false">
-              <use [attr.href]="'#lesson-art-' + lesson.color" />
-            </svg>
-          </div>
-          <div class="card-body">
-            <span class="card-category">{{ categoryLabels[lesson.category] }}</span>
-            <h3>{{ lesson.title }}</h3>
-            <div class="card-meta">
-              <span>◷ {{ lesson.duration }} phút</span><span>{{ lesson.level }}</span>
-            </div>
-            <span class="catalog-card-cta">Khám phá bài học <span class="catalog-card-arrow" aria-hidden="true">→</span></span>
-          </div>
-        </a>
-      } @empty {
-        <div class="empty-state" animate.enter="ui-enter">
-          <span aria-hidden="true">⌕</span>
-          <h3>Chưa tìm thấy bài học</h3>
-          <p>Thử từ khóa khác hoặc chọn một chủ đề nhé.</p>
-          <button class="filter-button" type="button" (click)="resetFilters(); lessonSearch.focus()">Xem lại tất cả bài học ↻</button>
-        </div>
-      }
-    </div>
-  </div>
-</section>
+  </section>
+}

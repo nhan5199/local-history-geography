@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, ViewChild, inject, signal, AfterViewInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, ViewChild, inject, input, signal, AfterViewInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GlobalWorkerOptions, getDocument, type PDFDocumentLoadingTask, type PDFDocumentProxy, type RenderTask } from 'pdfjs-dist';
@@ -38,6 +38,8 @@ export class BookReader implements AfterViewInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   @ViewChild('stage') private stage?: ElementRef<HTMLElement>;
 
+  readonly popup = input(false);
+  readonly popupBook = input<MediaAsset>();
   readonly asset = signal<MediaAsset | null>(null);
   readonly pdfUrl = signal('');
   readonly loading = signal(true);
@@ -56,16 +58,23 @@ export class BookReader implements AfterViewInit {
   private epoch = 0;
   private touchEpoch = 0;
   private turnUnlockTimer: ReturnType<typeof setTimeout> | null = null;
+  private edgeTap: { id: number; x: number; y: number; left: number; width: number; time: number; page: number; direction: -1 | 1; moved: boolean } | null = null;
 
   constructor() { this.destroyRef.onDestroy(() => this.cleanup()); }
 
   ngAfterViewInit(): void {
+    const popupBook = this.popupBook();
+    if (popupBook) {
+      // Let the first modal render settle before measuring/altering the PDF stage.
+      queueMicrotask(() => { if (!this.destroyRef.destroyed) void this.open(popupBook.id); });
+      return;
+    }
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       void this.open(params.get('id'));
     });
   }
 
-  async retry(): Promise<void> { await this.open(this.route.snapshot.paramMap.get('id')); }
+  async retry(): Promise<void> { await this.open(this.popupBook()?.id ?? this.route.snapshot.paramMap.get('id')); }
 
   private async open(id: string | null): Promise<void> {
     this.cleanup();
@@ -80,7 +89,8 @@ export class BookReader implements AfterViewInit {
     this.touchReady.set(false);
     this.navigationBusy.set(false);
     try {
-      const book = (await this.library.list('book')).find(item => item.id === id);
+      const selected = this.popupBook();
+      const book = selected?.id === id ? selected : (await this.library.list('book')).find(item => item.id === id);
       if (epoch !== this.epoch) return;
       if (!book) { this.missing.set(true); return; }
       this.asset.set(book);
@@ -102,7 +112,7 @@ export class BookReader implements AfterViewInit {
       this.loading.set(false);
       this.changeDetector.detectChanges();
       const session = this.createBook(pdf, viewport.width / viewport.height);
-      const firstSpread = [0, ...this.spreadPages(1, pdf.numPages, this.flip!.getOrientation())];
+      const firstSpread = this.spreadPages(0, pdf.numPages, this.flip!.getOrientation());
       const settled = await this.waitForPages(session, firstSpread);
       if (epoch !== this.epoch || !settled) return;
       this.readerReady.set(true);
@@ -136,14 +146,19 @@ export class BookReader implements AfterViewInit {
     const mount = document.createElement('div');
     mount.className = 'book-mount';
     stage.append(mount);
-    const width = Math.max(240, Math.min(570, Math.round(600 * ratio)));
+    const popup = this.popup();
+    const height = popup ? 900 : 600;
+    const width = Math.round(height * ratio);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const session: BookSession = { pdf, pages, cache: new Map(), desired: new Set(), queue: [], pending: new Set(),
       ready: new Set(), failed: new Set(), waiters: new Map(), retiredUrls: new Set(), active: 0 };
     this.session = session;
     this.flip = new PageFlip(mount, {
-      width, height: 600, size: 'stretch', minWidth: Math.max(180, Math.round(width * .52)),
-      maxWidth: width, minHeight: 310, maxHeight: 600, showCover: true,
+      width, height, size: 'stretch',
+      minWidth: popup ? Math.min(width, 400) : Math.max(180, Math.round(width * .52)),
+      maxWidth: width, minHeight: popup ? 180 : 310, maxHeight: height,
+      // The shelf opening animation already shows the cover; use a full first spread here.
+      showCover: !popup, autoSize: !popup, showPageCorners: !reduced,
       usePortrait: true, flippingTime: reduced ? 1 : 650, mobileScrollSupport: false,
     });
     this.flip.on('flip', event => {
@@ -306,14 +321,15 @@ export class BookReader implements AfterViewInit {
 
   private spreadPages(index: number, count: number, orientation: 'portrait' | 'landscape'): number[] {
     if (index < 0 || index >= count) return [];
-    if (orientation === 'portrait' || index === 0) return [index];
-    const first = index % 2 === 0 ? index - 1 : index;
+    if (orientation === 'portrait' || (!this.popup() && index === 0)) return [index];
+    const first = this.popup() ? index - index % 2 : (index % 2 === 0 ? index - 1 : index);
     return [first, first + 1].filter(page => page < count);
   }
 
   private destination(index: number, direction: -1 | 1): number {
     if (!this.flip) return -1;
     if (this.flip.getOrientation() === 'portrait') return index + direction;
+    if (this.popup()) return index + direction * 2;
     return direction > 0 ? (index === 0 ? 1 : index + 2) : (index <= 1 ? 0 : index - 2);
   }
 
@@ -330,6 +346,64 @@ export class BookReader implements AfterViewInit {
       if (token === this.touchEpoch && session === this.session) this.touchReady.set(settled);
     });
   }
+
+  rememberEdgeTap(event: TouchEvent): void {
+    this.edgeTap = null;
+    if (!this.popup() || event.touches.length !== 1 || !this.touchReady() || this.navigationBusy() ||
+      !this.flip || !this.session || this.flip.getState() !== 'read') return;
+    const finger = event.changedTouches.item(0);
+    if (!finger) return;
+
+    const page = this.flip.getCurrentPageIndex();
+    const visible = this.spreadPages(page, this.session.pages.length, this.flip.getOrientation())
+      .map(index => this.session!.pages[index].getBoundingClientRect()).filter(rect => rect.width && rect.height);
+    if (!visible.length) return;
+    const left = Math.min(...visible.map(rect => rect.left));
+    const right = Math.max(...visible.map(rect => rect.right));
+    const { clientX: x, clientY: y } = finger;
+    if (x < left || x > right || !visible.some(rect => y >= rect.top && y <= rect.bottom)) return;
+    const hit = Math.min(44, (right - left) / 4);
+    const direction = x - left <= hit ? -1 : right - x <= hit ? 1 : null;
+    if (direction !== null) this.edgeTap = { id: finger.identifier, x, y, left, width: right - left, time: event.timeStamp, page, direction, moved: false };
+  }
+
+  keepEdgeTap(event: TouchEvent): void {
+    const press = this.edgeTap;
+    if (!press) return;
+    for (const finger of Array.from(event.changedTouches)) {
+      if (finger.identifier === press.id && Math.hypot(finger.clientX - press.x, finger.clientY - press.y) > 8) {
+        press.moved = true;
+      }
+    }
+  }
+
+  finishEdgeTap(event: TouchEvent): void {
+    const press = this.edgeTap;
+    this.cancelEdgeTap();
+    if (!press) return;
+    const finger = Array.from(event.changedTouches).find(touch => touch.identifier === press.id);
+    if (!finger) return;
+    if (press.moved) {
+      // The library normally makes portrait readers pull beyond the physical screen edge.
+      // If a held forward fold crossed 60% of the paper, finish that same fold on release.
+      const flip = this.flip;
+      if (press.direction === 1 && press.x - finger.clientX >= press.width * .60 &&
+          Math.abs(finger.clientY - press.y) <= press.width * .4 &&
+          flip?.getOrientation() === 'portrait' && flip.getState() === 'user_fold') {
+        const block = this.stage?.nativeElement.querySelector('.stf__block')?.getBoundingClientRect();
+        if (block) flip.userMove({ x: press.left - block.left - press.width * .22, y: finger.clientY - block.top }, true);
+      }
+      return;
+    }
+    if (event.timeStamp - press.time >= 180 || Math.hypot(finger.clientX - press.x, finger.clientY - press.y) > 8) return;
+    // PageFlip waits 250 ms before grabbing a finger. Cover only quick taps that it
+    // would otherwise ignore; let its window touchend process and clear the timer first.
+    queueMicrotask(() => {
+      if (!this.destroyRef.destroyed && this.flip?.getCurrentPageIndex() === press.page) void this.turn(press.direction);
+    });
+  }
+
+  cancelEdgeTap(): void { this.edgeTap = null; }
 
   previous(): void { this.turn(-1); }
   next(): void { this.turn(1); }
@@ -398,6 +472,7 @@ export class BookReader implements AfterViewInit {
   }
 
   private cleanup(): void {
+    this.cancelEdgeTap();
     this.epoch++;
     this.touchEpoch++;
     this.clearTurnTimer();

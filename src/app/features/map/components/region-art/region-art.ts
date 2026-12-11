@@ -9,12 +9,12 @@ import { illustratedScenery, regionScenery } from '../../../../shared/data-acces
     <figure>
       <div class="landscape">
         <img class="landscape-image" [src]="imageUrl()" [alt]="isPhoto() ? scenery().label : 'Tranh thiên nhiên minh họa cho ' + region().name" (error)="useIllustration()" />
-        <span class="boundary"><img [src]="thumbnail()" [alt]="'Sơ đồ ranh giới ' + region().type.toLowerCase() + ' ' + region().name" /><span>Ranh giới tham khảo · Bắc ↑</span></span>
+        <span class="boundary"><img [src]="thumbnail()" [alt]="'Sơ đồ ranh giới ' + region().type.toLowerCase() + ' ' + region().name" /><span>Ranh giới tham khảo</span></span>
       </div>
       <figcaption>
         @if (isPhoto()) {
-          <a [href]="scenery().sourceUrl" target="_blank" rel="noopener noreferrer">{{ scenery().label }} · {{ scenery().author }} ↗</a>
-          · <a [href]="scenery().licenseUrl" target="_blank" rel="noopener noreferrer">{{ scenery().license }} ↗</a>
+          <a [href]="scenery().sourceUrl" target="_blank" rel="noopener noreferrer">{{ scenery().label }} · {{ scenery().author }}</a>
+          · <a [href]="scenery().licenseUrl" target="_blank" rel="noopener noreferrer">{{ scenery().license }}</a>
           <small>Ảnh được thu nhỏ và cắt khung khi hiển thị. Liên kết mở trong tab mới.</small>
         } @else {
           Thiên nhiên minh họa · {{ region().name }}<small>Tranh trang trí, không phải ảnh chụp địa phương.</small>

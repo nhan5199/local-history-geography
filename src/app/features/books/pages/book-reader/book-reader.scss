@@ -51,3 +51,52 @@
 .reader-controls button { min-height: 44px; border-radius: 12px; }
 .reader-controls input { min-height: 44px; border-radius: 12px; }
 .reader-heading { @include ui.surface; padding: 1.25rem; }
+
+// Let the declared modal size go to the PDF, not a decorative frame.
+.book-reader--popup {
+  min-height: 0;
+  padding: 0 0 .4rem;
+  .demo-label { display: block; margin: 0; padding: .3rem .55rem; border-radius: 0; font-size: .68rem; }
+  .reader-workspace { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .book-stage { min-height: 0; overflow: hidden; }
+  .book-mount {
+    // The library writes its spread breakpoint as an inline min-width (400 px).
+    // Keep that orientation threshold but let portrait mounts fit a 320 px screen.
+    min-width: 0 !important;
+    min-height: 0;
+    width: 100%;
+    height: clamp(190px, calc(98dvh - 136px), 1000px);
+    overscroll-behavior: contain;
+    touch-action: none;
+    user-select: none;
+  }
+  .stf__wrapper { position: relative; height: 100%; overflow: hidden; }
+  .book-paper img { pointer-events: none; }
+  .book-paper.--simple { cursor: grab; }
+  .book-paper:active { cursor: grabbing; }
+  .book-paper.--simple::after, .stf__wrapper.--portrait .book-paper.--simple::before {
+    content: '';
+    position: absolute; z-index: 1; top: 46%; height: 8%; width: 5px;
+    min-height: 22px; pointer-events: none;
+    background: #37554964;
+    border-radius: 4px;
+  }
+  .book-paper.--simple::after { right: 4px; }
+  .book-paper.--left.--simple::after, .stf__wrapper.--portrait .book-paper.--simple::before { left: 4px; right: auto; }
+  .reader-stage-status { top: 50%; }
+  .reader-controls { min-height: 48px; margin: 0; padding: .12rem .25rem; }
+  .reader-hint { padding: 0 .3rem; }
+  .popup-source { padding: .2rem .5rem 0; margin: 0; }
+  .reader-attribution { margin: 0; padding-inline: .5rem; }
+}
+html:has(.books-dialog[open]) { overflow: hidden; }
+@media (max-width: 480px) {
+  .book-reader--popup {
+    .book-mount { height: clamp(175px, calc(99dvh - 130px), 850px); }
+    .reader-controls { padding-inline: 0; gap: .3rem; }
+    .reader-controls button { padding-inline: .56rem; }
+    .reader-controls form { gap: .27rem; }
+    .reader-controls input { width: 2.7rem; }
+    .reader-hint { font-size: .67rem; }
+  }
+}

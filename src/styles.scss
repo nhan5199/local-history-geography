@@ -1,3 +1,7 @@
+@use 'lesson-trail';
+@use "./fullscreen";
+@use "./field-guide";
+
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "pannellum/build/pannellum.css";
 
@@ -49,8 +53,8 @@
   --ui-ease: cubic-bezier(.2, .75, .25, 1);
   --ui-fast: 160ms;
   --ui-move: 260ms;
-  --page-gutter: clamp(1rem, 3vw, 2rem);
-  --page-width: min(1120px, calc(100% - 2 * var(--page-gutter)));
+  --page-gutter: clamp(1rem, 2.8vw, 3rem);
+  --page-width: calc(100% - 2 * var(--page-gutter));
   --section-gap: clamp(1.25rem, 3vw, 2rem);
 }
 html { scroll-behavior: smooth; }
@@ -62,10 +66,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 h1, h2, h3 { text-wrap: balance; }
 main { scroll-margin-top: 1rem; }
 
-// Bounded content surfaces leave the page's landscape visible around each group.
+// Full-width route surfaces use a fluid gutter instead of a centered maximum width.
 app-shell .site-shell > main > :not(router-outlet, app-explorer-scene) { display: block; width: var(--page-width); margin-inline: auto; }
-app-shell .site-shell main :is(.games-page, .books-page, .panorama-page, .region-page) { width: 100%; max-width: none; padding-inline: 0; padding-top: 0; }
-app-shell .site-shell main :is(.questions-page, .teacher-page) > .wrap { width: 100%; max-width: none; }
+app-shell .site-shell main :is(.games-page, .books-page, .book-reader, .panorama-page, .region-page) { width: 100%; max-width: none; padding-inline: 0; padding-top: 0; }
+app-shell .site-shell main :is(.questions-page, .teacher-page, .bank-page) > .wrap { width: 100%; max-width: none; }
 app-shell .site-shell main .page-panel {
   width: 100%;
   min-width: 0;
@@ -80,6 +84,7 @@ app-shell .site-shell main .page-panel {
 .page-panel--lilac { --panel-fill: #f0edf8; }
 app-shell .site-shell main :is(.adventure-section, .lesson-section).page-panel { width: 100%; margin-inline: auto; }
 app-shell .site-shell main .page-panel > .container { width: 100%; max-width: none; padding-inline: 0; }
+app-shell .site-shell main app-lesson-detail .container { width: 100%; max-width: none; }
 app-shell .site-shell main .page-banner {
   width: 100%;
   max-width: none;
@@ -114,7 +119,7 @@ app-shell.pointer-input :is(input, select, textarea):focus {
 }
 app-shell.pointer-input .search-box:focus-within { outline: none !important; box-shadow: none !important; }
 app-shell.pointer-input .search-field:focus-within { outline: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 430px) {
   app-shell:has(.map-view) .companion:not(.is-open) .character-button :is(img, .avatar-fallback) { width: 52px; height: 58px; }
   app-shell:has(.map-view) .companion:not(.is-open) .character-caption { display: none; }
 }

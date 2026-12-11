@@ -1,4 +1,5 @@
-import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, afterNextRender, afterRenderEffect, computed, signal, inject, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, afterRenderEffect, computed, signal, inject, untracked, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { PublicCatalogContext } from '../../../../shared/data-access/public-catalog-context';
 import { normalizeRegionText } from '../../../../shared/data-access/region-discovery';
 import { COMPANION_CONFIG } from '../../../companion/config/companion.config';
@@ -27,10 +28,13 @@ export class MapPage implements OnInit, OnDestroy {
   private readonly lifetime = inject(DestroyRef);
   private readonly publicContext = inject(PublicCatalogContext);
   private readonly catalog = inject(RegionCatalog);
-  @ViewChild('mapSvg') private mapSvg?: ElementRef<SVGSVGElement>;
+  private readonly router = inject(Router);
+  private readonly mapSvg = viewChild<ElementRef<SVGSVGElement>>('mapSvg');
   @ViewChild('mapStage') private mapStage?: ElementRef<HTMLDivElement>;
   @ViewChild('mapSearch') private mapSearch?: ElementRef<HTMLInputElement>;
   protected readonly discovery = viewChild(MapDiscovery);
+  private readonly discoveryToggle = viewChild<ElementRef<HTMLButtonElement>>('discoveryToggle');
+  protected readonly discoveryOpen = signal(false);
 
   readonly map = this.catalog.map;
   readonly loadState = this.catalog.state;
@@ -66,8 +70,20 @@ export class MapPage implements OnInit, OnDestroy {
   readonly selectedRegion = signal<MapRegion | null>(null);
   readonly zoom = signal(1);
   readonly center = signal({ x: 450, y: 450 });
-  private readonly stageSize = signal(900);
-  private readonly markerScale = computed(() => 900 / (this.stageSize() * this.zoom()));
+  private readonly surfaceSize = signal({ width: 900, height: 900 });
+  private readonly baseView = computed(() => {
+    const { width, height } = this.surfaceSize();
+    const aspect = width / height;
+    const regions = this.catalog.regions();
+    const hasBounds = regions.length > 0 && regions.every(region => region.bounds?.length === 4 && region.bounds.every(Number.isFinite));
+    // Letterbox the administrative outlines safely without making the portrait map miniature.
+    const side = hasBounds
+      ? 120 + 2 * Math.max(...regions.map(({ bounds }) => Math.max(Math.abs(bounds![0] - 450), Math.abs(bounds![2] - 450))))
+      : 900;
+    const viewWidth = Math.max(900 * aspect, Math.min(side, 900));
+    return { width: viewWidth, height: viewWidth / aspect };
+  });
+  private readonly markerScale = computed(() => this.baseView().height / (this.surfaceSize().height * this.zoom()));
   private readonly roadPositions = computed(() => this.planner.ready()?.route.shape.map(projectCoordinates) ?? []);
   protected readonly routeLine = computed(() => this.roadPositions().map(({ x, y }) => `${x},${y}`).join(' '));
   protected readonly routeMarkers = computed(() => this.discovery()?.mode() === 'directions'
@@ -124,11 +140,11 @@ export class MapPage implements OnInit, OnDestroy {
     return this.map()?.regions.find(region => region.id === id) ?? null;
   });
   readonly viewBox = computed(() => {
-    const size = 900 / this.zoom();
+    const { width, height } = this.baseView();
+    const scale = this.zoom();
     const { x, y } = this.center();
-    const left = x - size / 2;
-    const top = y - size / 2;
-    return `${left} ${top} ${size} ${size}`;
+    const w = width / scale, h = height / scale;
+    return `${x - w / 2} ${y - h / 2} ${w} ${h}`;
   });
   private selectionTrigger: HTMLElement | SVGElement | null = null;
   private frame?: number;
@@ -139,18 +155,17 @@ export class MapPage implements OnInit, OnDestroy {
     unitX: number; unitY: number; svg: SVGSVGElement };
 
   constructor() {
-    afterNextRender(() => {
-      const stage = this.mapStage?.nativeElement;
-      if (!stage) return;
+    afterRenderEffect(onCleanup => {
+      const svg = this.mapSvg()?.nativeElement;
+      if (!svg) return;
       const measure = () => {
-        const size = Math.min(stage.clientWidth, stage.clientHeight);
-        if (size > 0) this.stageSize.set(size);
+        const { width, height } = svg.getBoundingClientRect();
+        if (width > 0 && height > 0) this.surfaceSize.set({ width, height });
       };
       measure();
-      if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(stage);
-      this.lifetime.onDestroy(() => observer.disconnect());
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+      observer?.observe(svg);
+      onCleanup(() => observer?.disconnect());
     });
     afterRenderEffect(() => {
       if (this.planner.ready()) untracked(() => this.frameRoad());
@@ -208,11 +223,20 @@ export class MapPage implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.hidePreview();
-    if (this.discovery()?.cancelRoutePick()) return;
-    if (!this.showSearchResults()) return;
-    const search = this.mapSearch?.nativeElement;
-    if (search?.closest('.search-control')?.contains(document.activeElement)) search.focus({ preventScroll: true });
-    this.closeSearch();
+    if (this.discovery()?.cancelRoutePick()) {
+      this.discoveryOpen.set(true);
+      return;
+    }
+    if (this.showSearchResults()) {
+      const search = this.mapSearch?.nativeElement;
+      if (search?.closest('.search-control')?.contains(document.activeElement)) search.focus({ preventScroll: true });
+      this.closeSearch();
+      return;
+    }
+    if (this.discoveryOpen() && document.activeElement?.closest('.map-discovery-panel')) {
+      this.discoveryOpen.set(false);
+      this.discoveryToggle()?.nativeElement.focus({ preventScroll: true });
+    }
   }
 
   color(region: MapRegion): string { return this.regionColors().get(region.id) ?? '#c8bcde'; }
@@ -295,13 +319,12 @@ export class MapPage implements OnInit, OnDestroy {
   selectRegion(region: MapRegion, event: Event): void {
     if (event.type === 'click' && performance.now() < this.suppressClickUntil) return;
     if (this.planner.picking() !== null) {
-      if (event.type === 'keydown') this.discovery()?.placeRoutePoint(unprojectCoordinates({ x: region.cx, y: region.cy }));
+      if (event.type === 'keydown') this.placePickedPoint(unprojectCoordinates({ x: region.cx, y: region.cy }));
       return;
     }
-    this.selectedRegion.set(region);
     this.hidePreview();
-    this.selectionTrigger = event.currentTarget as HTMLElement | SVGElement;
     this.closeSearch();
+    void this.router.navigate(['/regions', region.id]);
   }
 
   onRegionKeydown(event: KeyboardEvent, region: MapRegion): void {
@@ -322,6 +345,7 @@ export class MapPage implements OnInit, OnDestroy {
     if (!search) return;
     this.query.set(place.name);
     this.closeSearch();
+    this.discoveryOpen.set(true);
     this.discovery()?.selectMarker(place, search);
   }
 
@@ -330,6 +354,7 @@ export class MapPage implements OnInit, OnDestroy {
     if (event.type === 'click' && performance.now() < this.suppressClickUntil) return;
     this.hidePreview();
     const trigger = event.currentTarget as SVGElement;
+    this.discoveryOpen.set(true);
     if (marker.places.length === 1) this.discovery()?.selectMarker(marker.places[0], trigger);
     else this.discovery()?.showNearby(marker.places, trigger);
   }
@@ -368,8 +393,9 @@ export class MapPage implements OnInit, OnDestroy {
   }
 
   viewRouteMap(): void {
+    this.discoveryOpen.set(false);
     if (this.planner.picking() === null) this.frameRoad();
-    const svg = this.mapSvg?.nativeElement;
+    const svg = this.mapSvg()?.nativeElement;
     svg?.focus({ preventScroll: true });
     svg?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
   }
@@ -380,7 +406,12 @@ export class MapPage implements OnInit, OnDestroy {
     const inverse = svg.getScreenCTM()?.inverse();
     if (!inverse) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(inverse);
-    this.discovery()?.placeRoutePoint(unprojectCoordinates(point));
+    this.placePickedPoint(unprojectCoordinates(point));
+  }
+
+  private placePickedPoint(coordinates: MapCoordinates): void {
+    this.discoveryOpen.set(true);
+    this.discovery()?.placeRoutePoint(coordinates);
   }
 
   zoomIn(): void { this.animateCamera((this.targetZoom ?? this.zoom()) * 1.5, this.center()); }
@@ -396,8 +427,8 @@ export class MapPage implements OnInit, OnDestroy {
     this.focusedId.set(null);
     this.closeSearch();
     this.query.set(region.name);
-    this.selectionTrigger = this.mapSvg?.nativeElement ?? event.currentTarget as HTMLElement;
-    this.mapSvg?.nativeElement.focus({ preventScroll: true });
+    this.selectionTrigger = this.mapSvg()?.nativeElement ?? event.currentTarget as HTMLElement;
+    this.mapSvg()?.nativeElement.focus({ preventScroll: true });
     const bounds = region.bounds ?? [region.cx - 75, region.cy - 75, region.cx + 75, region.cy + 75];
     const span = Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1]);
     this.animateCamera(900 / (span * 1.55), {
@@ -509,7 +540,7 @@ export class MapPage implements OnInit, OnDestroy {
     if (event.defaultPrevented) return;
     if (event.key === 'Enter' && this.planner.picking() !== null) {
       event.preventDefault();
-      this.discovery()?.placeRoutePoint(unprojectCoordinates(this.center()));
+      this.placePickedPoint(unprojectCoordinates(this.center()));
       return;
     }
     const step = 900 / this.zoom() * .12;

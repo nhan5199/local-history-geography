@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
@@ -66,12 +67,66 @@ describe('GamesPage interactions', () => {
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(component.filteredSets().map(set => set.id)).toEqual(['test']);
-    expect(page.querySelector('.catalog-section .catalog-card-meta')?.textContent).toContain('Toán');
+    expect(page.querySelector('.catalog-section .door-meta')?.textContent).toContain('Toán');
     expect(component.filteredDemos()).toEqual([]);
     page.querySelector<HTMLButtonElement>('app-subject-filter button')!.click();
     fixture.detectChanges();
     expect(component.filteredSets()).toHaveLength(2);
     expect(component.filteredDemos().length).toBeGreaterThan(0);
+  });
+
+  it('opens the exact visible door after its animation and ignores a second press', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0));
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const first = makeSet(makeQuestion('single', ['Một', 'Hai'], ['Một']));
+    const other = { ...first, id: 'second', title: 'Vòng thứ hai' };
+    await TestBed.configureTestingModule({
+      imports: [GamesPage],
+      providers: [provideRouter([{ path: 'games', component: GamesPage }]),
+        { provide: QuestionLibraryService, useValue: { list: async () => [first, other] } }],
+    }).compileComponents();
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/games', GamesPage);
+    harness.detectChanges();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
+    const catalog = harness.routeNativeElement!;
+    const door = catalog.querySelector<HTMLButtonElement>('[data-game-door="lop:test"]')!;
+    const second = catalog.querySelector<HTMLButtonElement>('[data-game-door="lop:second"]')!;
+    door.click();
+    second.click();
+    harness.detectChanges();
+    expect(component.openingDoor()).toBe('lop:test');
+    expect(door.classList.contains('door-opening')).toBe(true);
+    expect(second.getAttribute('aria-disabled')).toBe('true');
+    expect(router.url).toBe('/games');
+    await vi.waitFor(() => expect(router.url).toBe('/games?vong=test'));
+    harness.detectChanges();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(component.activeSet()?.id).toBe(first.id);
+    expect(harness.routeNativeElement?.querySelector('#question-title')?.textContent).toContain(first.questions[0].prompt);
+  });
+
+  it('deep links to a demo, returns focus to its door, and explains a missing round', async () => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => callback(0), 0));
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+    await TestBed.configureTestingModule({
+      imports: [GamesPage],
+      providers: [provideRouter([{ path: 'games', component: GamesPage }]),
+        { provide: QuestionLibraryService, useValue: { list: async () => [] } }],
+    }).compileComponents();
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/games?vong=demo-game&mau=1', GamesPage);
+    expect(component.activeSet()?.id).toBe('demo-game');
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('.stage-back')?.click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/games'));
+    harness.detectChanges();
+    expect(component.activeSet()).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('[data-game-door="mau:demo-game"]')).toBe(document.activeElement);
+    await harness.navigateByUrl('/games?vong=missing', GamesPage);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Không tìm thấy vòng chơi này');
   });
 
   it('reorders on pointer release and supports focused keyboard movement', async () => {

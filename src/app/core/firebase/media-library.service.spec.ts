@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { Observable, of } from 'rxjs';
 import { MediaLibraryService, validateMediaRecord } from './media-library.service';
 import { FirebaseStorageService } from './firebase-storage.service';
 import { RealtimeDatabaseService } from './realtime-database.service';
 
 describe('MediaLibraryService', () => {
   const storage = { getDownloadUrl: vi.fn(), upload: vi.fn(), remove: vi.fn() };
-  const database = { read: vi.fn(), set: vi.fn() };
+  const database = { read: vi.fn(), watch: vi.fn(), set: vi.fn() };
   beforeEach(() => {
     vi.resetAllMocks();
     localStorage.removeItem('firebase-emulators');
@@ -17,12 +18,12 @@ describe('MediaLibraryService', () => {
   });
 
   it('reads the Firebase catalog by default and resolves only the selected file', async () => {
-    database.read.mockResolvedValue({ a: { kind: 'book', title: 'Book', description: '', published: true, storagePath: 'published/media/book/a.pdf' } });
+    database.watch.mockReturnValue(of({ a: { kind: 'book', title: 'Book', description: '', published: true, storagePath: 'published/media/book/a.pdf' } }));
     storage.getDownloadUrl.mockResolvedValue('https://example.test/book.pdf');
     const service = TestBed.inject(MediaLibraryService);
     const [book] = await service.list('book');
     expect(book.storagePath).toBe('published/media/book/a.pdf');
-    expect(database.read).toHaveBeenCalledWith('media/book', expect.any(Array));
+    expect(database.watch).toHaveBeenCalledWith('media/book', expect.any(Array));
     expect(storage.getDownloadUrl).not.toHaveBeenCalled();
     expect(await service.resolveUrl(book)).toBe('https://example.test/book.pdf');
   });
@@ -36,14 +37,34 @@ describe('MediaLibraryService', () => {
   });
 
   it('deduplicates bounded cloud catalogs and selected URL lookups', async () => {
-    database.read.mockResolvedValue({ a: { kind: 'book', title: 'Book', description: '', published: true, storagePath: 'published/media/book/a.pdf' } });
+    database.watch.mockReturnValue(of({ a: { kind: 'book', title: 'Book', description: '', published: true, storagePath: 'published/media/book/a.pdf' } }));
     storage.getDownloadUrl.mockResolvedValue('https://example.test/book.pdf');
     const service = TestBed.inject(MediaLibraryService);
     const [first, second] = await Promise.all([service.refreshPublished('book'), service.refreshPublished('book')]);
     expect(first).toEqual(second);
-    expect(database.read).toHaveBeenCalledTimes(1);
+    expect(database.watch).toHaveBeenCalledTimes(1);
     await Promise.all([service.resolveUrl(first[0]), service.resolveUrl(first[0])]);
     expect(storage.getDownloadUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it('unsubscribes after a media catalog timeout, then allows a clean retry', async () => {
+    vi.useFakeTimers();
+    const release = vi.fn();
+    database.watch.mockReturnValueOnce(new Observable(() => release))
+      .mockReturnValueOnce(of(null));
+    try {
+      const service = TestBed.inject(MediaLibraryService);
+      const attempt = service.list('book');
+      const failure = expect(attempt).rejects.toThrow('Kho tài liệu chưa phản hồi');
+      await vi.waitFor(() => expect(database.watch).toHaveBeenCalledOnce());
+      await vi.advanceTimersByTimeAsync(6_001);
+      await failure;
+      expect(release).toHaveBeenCalledOnce();
+      expect(await service.list('book')).toEqual([]);
+      expect(database.watch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('rejects oversized uploads before any Storage or database write', async () => {

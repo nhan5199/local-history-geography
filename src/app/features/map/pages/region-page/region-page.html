@@ -12,38 +12,88 @@
   } @else if (catalog.state() === 'error') {
     <div class="region-status" role="alert"><h1>Chưa mở được vùng đất</h1><p>Kiểm tra kết nối rồi thử lại nhé.</p><button type="button" (click)="catalog.load()">Thử lại</button></div>
   } @else if (region(); as region) {
+    @if (interactive) {
     <header class="region-hero" appReveal>
-      <div>
-        <span class="region-stamp">⌖ HỘ CHIẾU KHÁM PHÁ · {{ region.id }}</span>
-        <h1>{{ region.type }}<br /><em>{{ region.name }}</em><span aria-hidden="true"> ✦</span></h1>
-        <p>{{ description() }}</p>
-        <span class="region-note">Mỗi vùng đất, một điều mới để học.</span>
+      <div class="region-copy">
+        <span class="notebook-kicker">ĐỊA PHƯƠNG · {{ region.id }}</span>
+        <h1 #regionHeading tabindex="-1"><span class="region-type">{{ region.type }}</span><em>{{ region.name }}</em></h1>
+        <details class="field-note region-story">
+          <summary>Đọc chuyện địa phương</summary>
+          <p>{{ description() }}</p>
+        </details>
       </div>
       <app-region-art [region]="region" />
     </header>
+    }
     @if (!interactive) {
-      <div class="activity-heading"><h2>Hôm nay, em muốn khám phá gì?</h2><span aria-hidden="true">↓</span></div>
-      <div class="region-grid">
-        @for (activity of activities; track activity.path; let index = $index) {
-          <a appCatalogCard class="catalog-card region-activity" [routerLink]="activity.path === 'explore' ? ['/regions', region.id, 'explore'] : [activity.path]"
-            [queryParams]="activity.path === 'explore' ? {} : { region: region.id }">
-            <span [class]="'catalog-card-art ' + activity.color"><span class="activity-number" aria-hidden="true">0{{ index + 1 }}</span><img [src]="'/illustrations/' + activity.image + '.svg'" alt="" width="480" height="300" loading="lazy" /></span>
-            <span class="catalog-card-content"><span class="catalog-card-title">{{ activity.title }}</span><span class="catalog-card-meta">{{ activity.copy }}</span><span class="catalog-card-cta">{{ activity.label }}<span class="catalog-card-arrow" aria-hidden="true">↗</span></span></span>
-          </a>
+      <app-catalog-header class="region-catalog-head" pageId="region-catalog" [title]="region.type + ' ' + region.name" [artwork]="banner().imageUrl" [scenery]="banner()" [(query)]="query" />
+      <details class="field-note region-story">
+        <summary>Chuyện địa phương và sơ đồ ranh giới</summary>
+        <p>{{ description() }}</p>
+        <app-region-art [region]="region" />
+      </details>
+      <nav class="region-wayfinding" aria-labelledby="region-activities-title" aria-describedby="region-signpost-note">
+        <header class="region-wayfinding-head">
+          <p class="region-wayfinding-kicker">CHỌN HOẠT ĐỘNG</p>
+          <h2 id="region-activities-title">Khám phá vùng đất</h2>
+        </header>
+        @if (filteredActivities().length) {
+          <ul class="region-signs" [class.region-signs--single]="filteredActivities().length === 1">
+            @for (activity of filteredActivities(); track activity.path) {
+              <li>
+                <a class="region-sign" [attr.data-tone]="activity.color"
+                  [routerLink]="activity.path === 'explore' ? ['/regions', region.id, 'explore'] : [activity.path]"
+                  [queryParams]="activity.path === 'explore' ? {} : { region: region.id }">
+                  <span class="region-sign-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      @switch (activity.image) {
+                        @case ('tests') {
+                          <rect x="5" y="4.5" width="14" height="16.5" rx="2"/>
+                          <path d="M9 4.5v-1h6v1M8.5 10l1.5 1.5L13 8.5M8.5 16h7"/>
+                        }
+                        @case ('games') {
+                          <path d="M7 8h10c2.5 0 3.3 2.2 4 5.4.7 3.6-1 5-2.8 3.9l-3-2.3H8.8l-3 2.3C4 18.4 2.3 17 3 13.4 3.7 10.2 4.5 8 7 8Z"/>
+                          <path d="M7.5 10.25v4M5.5 12.25h4m6.2-.9h.1m2.2 1.8h.1"/>
+                        }
+                        @case ('books') {
+                          <path d="M12 7a8.7 8.7 0 0 0-8.5-1.5V18a8.7 8.7 0 0 1 8.5 1.5A8.7 8.7 0 0 1 20.5 18V5.5A8.7 8.7 0 0 0 12 7v12.5"/>
+                        }
+                        @default {
+                          <circle cx="12" cy="12" r="9"/>
+                          <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+                        }
+                      }
+                    </svg>
+                  </span>
+                  <span class="region-sign-copy">
+                    <strong>{{ activity.title }}</strong>
+                    <span>{{ activity.label }}</span>
+                  </span>
+                  <svg class="region-sign-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="region-sign-empty" role="status">Không tìm thấy hoạt động theo tên này.</p>
         }
-      </div>
+        <p id="region-signpost-note">Biển chỉ đường dùng để mở hoạt động, không chỉ hướng địa lý.</p>
+      </nav>
     } @else {
-      <div class="activity-heading"><h2>Mở một cánh cửa khám phá</h2><span aria-hidden="true">✧</span></div>
+      <div class="activity-heading"><h2>Hai cách nhìn quanh</h2></div>
       <div class="explore-grid">
         <a appCatalogCard class="catalog-card" routerLink="/panorama" [queryParams]="{ region: region.id }">
           <span class="catalog-card-art sky"><img src="/illustrations/panorama.svg" alt="" width="480" height="300" /></span>
           <span class="catalog-card-content"><span class="catalog-card-title">Nhìn quanh 360°</span><span class="catalog-card-meta">Mở ảnh toàn cảnh của {{ region.name }}. Kéo để nhìn quanh, phóng to để quan sát.</span><span class="catalog-card-cta">Chọn ảnh toàn cảnh <span aria-hidden="true">→</span></span></span>
         </a>
         <article class="streetview-card" appReveal>
-          <span class="region-stamp">DẠO QUANH VÙNG ĐẤT</span><h3>Đi một vòng cùng Google Maps</h3>
-          <p>Mở Chế độ xem phố, kéo để nhìn quanh và dùng các mũi tên trên đường để đi tiếp ở nơi có ảnh nối liền.</p>
-          <p class="coverage-note">Google chọn ảnh gần điểm tham khảo nhất; ảnh có thể nằm ngoài ranh giới. Một số nơi chưa có ảnh hoặc chưa thể đi tiếp. Đây không phải mô hình 3D của toàn vùng.</p>
-          <a class="explore-link" [href]="mapsUrl()" target="_blank" rel="noopener noreferrer">Mở Google Maps ↗ <span>(tab mới)</span></a>
+          <span class="streetview-icon"><svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3 7-2 5-5 2 2-5z"/></svg></span><h3>Dạo quanh với Google Maps</h3>
+          <details class="field-note">
+            <summary>Hướng dẫn và phạm vi ảnh</summary>
+            <p>Mở Chế độ xem phố, kéo để nhìn quanh và dùng các mũi tên trên đường để đi tiếp ở nơi có ảnh nối liền.</p>
+            <p class="coverage-note">Google chọn ảnh gần điểm tham khảo nhất; ảnh có thể nằm ngoài ranh giới. Một số nơi chưa có ảnh hoặc chưa thể đi tiếp. Đây không phải mô hình 3D của toàn vùng.</p>
+          </details>
+          <a class="explore-link" [href]="mapsUrl()" target="_blank" rel="noopener noreferrer">Mở Google Maps → <span>(tab mới)</span></a>
         </article>
       </div>
       @if (embedUrl(); as embedUrl) {

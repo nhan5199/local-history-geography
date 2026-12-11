@@ -1,0 +1,66 @@
+@if (items().length) {
+  @if (items().length > 1) {
+    <div class="slide-controls collection-controls" role="group" [attr.aria-label]="'Điều khiển: ' + label()">
+      <button type="button" aria-label="Mục trước" [attr.aria-controls]="collectionId()" (click)="moveSlide(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <button type="button" aria-label="Mục tiếp theo" [attr.aria-controls]="collectionId()" (click)="moveSlide(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  }
+  <div class="postcard-stage">
+    @if (carouselPreviews().length) {
+      <div class="postcard-previews" aria-hidden="true" inert>
+        @for (preview of carouselPreviews(); track preview.side) {
+          <div class="preview-card" [attr.data-side]="preview.side"><div class="preview-art">
+            <img [src]="preview.item.artwork" alt="" width="480" height="300" />
+          </div><span class="preview-rule"></span></div>
+        }
+      </div>
+    }
+    <div #postcards [id]="collectionId()" class="postcard-track" [class.carousel-ready]="carouselReady()"
+      role="region" [attr.aria-label]="label()" [attr.tabindex]="items().length > 1 ? 0 : null"
+      (scroll)="syncSlides()" (keydown)="handleSlideKeys($event)">
+      <ol class="trail-stations" [class.single-postcard]="items().length === 1">
+        @for (slot of carouselSlots(); track slot.key) {
+          <li class="postcard-slot" [class.station-centered]="selectedSlide() === slot.index" [attr.aria-hidden]="slot.copy ? 'true' : null"
+            [attr.data-slide]="slot.index" [attr.data-copy]="slot.copy || null">
+            @if (slot.item.route; as route) {
+              <a class="station-link" [routerLink]="route" [queryParams]="slot.item.query" [attr.tabindex]="slot.copy ? -1 : null"
+                (mousedown)="slot.copy && $event.preventDefault()">
+                <ng-container *ngTemplateOutlet="card; context: {$implicit: slot.item, index: slot.index}" />
+              </a>
+            } @else {
+              <button class="station-link" type="button" [disabled]="!!slot.item.disabled" [attr.tabindex]="slot.copy ? -1 : null"
+                [attr.aria-pressed]="slot.item.picked ?? null" (mousedown)="slot.copy && $event.preventDefault()" (click)="chosen.emit(slot.item.id)">
+                <ng-container *ngTemplateOutlet="card; context: {$implicit: slot.item, index: slot.index}" />
+              </button>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+  @if (items().length > 1) {
+    <div class="slide-dots" role="group" [attr.aria-label]="'Chọn mục trong ' + label()">
+      @for (item of items(); track item.id; let index = $index) {
+        <button type="button" [attr.aria-label]="item.title" [attr.aria-current]="selectedSlide() === index ? 'true' : null"
+          [attr.aria-controls]="collectionId()" (click)="jumpSlide(index)"><span aria-hidden="true"></span></button>
+      }
+    </div>
+  }
+}
+<ng-template #card let-item let-index="index">
+  <div class="station-art">
+    <img [src]="item.artwork" alt="" width="480" height="300" />
+    <span class="station-pin" aria-hidden="true">{{ index + 1 }}</span>
+  </div>
+  <div class="station-copy">
+    <span class="card-category">{{ item.caption }}</span>
+    <strong>{{ item.title }}</strong>
+    @if (item.meta) { <span class="station-meta">{{ item.meta }}</span> }
+    @if (item.details) { <span class="station-meta">{{ item.details }}</span> }
+  </div>
+  <span class="station-arrow" aria-hidden="true">→</span>
+</ng-template>
