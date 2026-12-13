@@ -12,6 +12,7 @@ declare module 'page-flip' {
     on(name: 'changeState', callback: (event: FlipEvent<'user_fold' | 'fold_corner' | 'flipping' | 'read'>) => void): this;
     on(name: 'changeOrientation', callback: (event: FlipEvent<'portrait' | 'landscape'>) => void): this;
     getCurrentPageIndex(): number;
+    getRender(): { finishAnimation(): void };
     getOrientation(): 'portrait' | 'landscape';
     userMove(pos: {x: number; y: number}, isTouch: boolean): void;
     getState(): 'user_fold' | 'fold_corner' | 'flipping' | 'read';

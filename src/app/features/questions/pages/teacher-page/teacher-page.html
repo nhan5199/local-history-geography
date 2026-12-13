@@ -4,18 +4,38 @@
     <svg class="notebook-stamp" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 3v3m8-3v3M8 9h8m-8 4h5m-5 4h3"/></svg>
   </div></header>
   <div class="wrap body">
+    <ng-template #downloads>
+      <div class="template-downloads" [attr.aria-busy]="templateBusy()">
+        <button type="button" class="download" [disabled]="templateBusy()" (click)="downloadTemplate()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          {{ mode() === 'questions' ? 'Tải mẫu câu hỏi (.xlsx)' : 'Tải mẫu trò chơi (.xlsx)' }}
+        </button>
+        @if (mode() === 'game') {
+          <button type="button" class="secondary" [disabled]="templateBusy()" (click)="downloadTemplate('themed')">Mẫu La bàn và Ba lô (.xlsx)</button>
+        } @else {
+          <button type="button" class="secondary timeline-download" [disabled]="templateBusy()" (click)="downloadTemplate('themed')">Mẫu Trục thời gian (.xlsx)</button>
+          <button type="button" class="secondary tran-bien-download" [disabled]="templateBusy()" (click)="downloadTemplate('tran-bien')">Bài mẫu Văn Miếu Trấn Biên (.xlsx)</button>
+        }
+      </div>
+      @if (templateError()) { <p class="notice error" role="alert">{{ templateError() }}</p> }
+    </ng-template>
     <section class="template-card" appReveal aria-labelledby="template-title">
-      <div><h2 id="template-title">Tải mẫu Excel</h2><p>Chọn loại nội dung rồi điền câu hỏi và độ khó từ 1 đến 5 theo mẫu.</p></div>
+      <div>
+        <h2 id="template-title">{{ auth.isTeacher() ? 'Chọn nội dung' : 'Tải mẫu Excel' }}</h2>
+        <p>{{ auth.isTeacher() ? 'Chọn loại bài trước khi tải mẫu hoặc nhập tệp.' : 'Có thể tải mẫu trước khi đăng nhập.' }}</p>
+      </div>
       <div class="template-actions">
-        <div class="mode-switch" role="group" aria-label="Loại tệp mẫu">
-          <button type="button" [class.active]="mode() === 'questions'" [attr.aria-pressed]="mode() === 'questions'" [disabled]="busy()" (click)="changeMode('questions')">Bộ câu hỏi</button>
-          <button type="button" [class.active]="mode() === 'game'" [attr.aria-pressed]="mode() === 'game'" [disabled]="busy()" (click)="changeMode('game')">Trò chơi</button>
+        <div class="mode-switch" role="group" aria-label="Loại nội dung">
+          <button type="button" [class.active]="mode() === 'questions'" [attr.aria-pressed]="mode() === 'questions'" [disabled]="busy() || templateBusy()" (click)="changeMode('questions')">Câu hỏi</button>
+          <button type="button" [class.active]="mode() === 'game'" [attr.aria-pressed]="mode() === 'game'" [disabled]="busy() || templateBusy()" (click)="changeMode('game')">Trò chơi</button>
         </div>
-        <button type="button" class="download" [disabled]="templateBusy()" (click)="downloadTemplate()">{{ templateBusy() ? 'Đang tạo mẫu…' : '↓ Tải tệp .xlsx mẫu' }}</button>
+        @if (!auth.ready() || !auth.user() || !auth.isTeacher()) {
+          <ng-container *ngTemplateOutlet="downloads" />
+        }
       </div>
     </section>
 
-    @if (error()) { <p class="notice error" animate.enter="ui-enter" role="alert">{{ error() }}</p> }
+    @if (error() && !fileName()) { <p class="notice error" animate.enter="ui-enter" role="alert">{{ error() }}</p> }
     @if (success()) { <p class="notice success" animate.enter="ui-enter" role="status">{{ success() }}</p> }
 
     @if (!auth.ready() && !error()) {
@@ -40,7 +60,10 @@
       </section>
     } @else if (auth.isTeacher()) {
       <section class="panel editor" aria-labelledby="editor-title">
-        <div class="editor-head"><div><span class="eyebrow">TÀI KHOẢN GIÁO VIÊN</span><h2 id="editor-title">Nhập {{ mode() === 'questions' ? 'câu hỏi' : 'trò chơi' }}</h2><p>Chọn tệp .xlsx theo mẫu phía trên. Kiểm tra câu hỏi trước khi lưu vào ngân hàng.</p><a class="bank-link" routerLink="/teacher/bank">Mở ngân hàng câu hỏi →</a></div><button type="button" class="secondary" [disabled]="busy()" (click)="logout()">Đăng xuất</button></div>
+        <div class="editor-head"><div><span class="eyebrow">TÀI KHOẢN GIÁO VIÊN</span><h2 id="editor-title">Nhập {{ mode() === 'questions' ? 'câu hỏi' : 'trò chơi' }}</h2><p>Kiểm tra bản xem trước rồi chọn cách lưu.</p><a class="bank-link" routerLink="/teacher/bank">Mở ngân hàng câu hỏi →</a>
+          @if (waitingForBank()) { <p role="status">Đang chờ lưu xong để mở ngân hàng…</p> }
+          @else if (error() && preview().length) { <p>Bản xem trước vẫn còn. Xem thông báo bên dưới.</p> }
+        </div><button type="button" class="secondary" [disabled]="busy()" (click)="logout()">Đăng xuất</button></div>
         @if (mode() === 'questions') {
           <section class="supplied-sets" aria-labelledby="supplied-title">
             <h3 id="supplied-title">Bộ đề từ đề cương Địa lí 10</h3>
@@ -67,15 +90,23 @@
           aria-describedby="subject-help" placeholder="Chọn hoặc nhập tên môn học…" />
         <datalist id="subject-suggestions">@for (item of subjects; track item) { <option [value]="item"></option> }</datalist>
         <p id="subject-help">Môn học áp dụng cho mọi câu trong tệp. Khi đổi môn, hãy chọn lại tệp để kiểm tra trước khi lưu.</p>
-        <label for="question-file">Tệp Excel .xlsx <span aria-hidden="true">*</span></label>
-        <input #fileInput id="question-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" [disabled]="busy() || !subjectValid()" (change)="chooseFile($event)" />
+        <section class="file-tools" aria-labelledby="file-label">
+          <label id="file-label" for="question-file">{{ mode() === 'questions' ? 'Tệp câu hỏi' : 'Tệp trò chơi' }} <span aria-hidden="true">*</span></label>
+          <ng-container *ngTemplateOutlet="downloads" />
+          <p id="file-guide">Giữ dòng tiêu đề trong trang <strong>Questions</strong>. Dùng bài mẫu hoặc thay bằng câu hỏi của thầy cô, rồi chọn tệp bên dưới.</p>
+          <input #fileInput id="question-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            aria-describedby="file-guide file-limit" [disabled]="busy() || !subjectValid()" (click)="prepareFilePicker(fileInput)"
+            (change)="chooseFile($event)" (cancel)="restoreFilePicker(fileInput)" />
+          <small id="file-limit">.xlsx · Tối đa 100 câu, 2 MiB · Độ khó 1–5</small>
+        </section>
+        @if (fileName() && error()) { <p class="notice error" role="alert">{{ error() }}</p> }
         <fieldset class="import-choice"><legend>Sau khi kiểm tra tệp</legend>
           <label><input type="radio" name="import-choice" [checked]="!createTest()" [disabled]="busy()" (change)="createTest.set(false)" /> Chỉ lưu vào ngân hàng</label>
           <label><input type="radio" name="import-choice" [checked]="createTest()" [disabled]="busy()" (change)="createTest.set(true)" /> Lưu vào ngân hàng và tạo bài cho học sinh</label>
         </fieldset>
         @if (createTest()) {
           <label for="question-title">Tên bài <span aria-hidden="true">*</span></label>
-          <input id="question-title" type="text" maxlength="100" [value]="title()" (input)="title.set($any($event.target).value)" placeholder="Ví dụ: Khám phá sông Đồng Nai" />
+          <input id="question-title" type="text" maxlength="100" [disabled]="busy()" [value]="title()" (input)="title.set($any($event.target).value)" placeholder="Ví dụ: Khám phá sông Đồng Nai" />
         }
         @if (busy() && fileName() && !preview().length) { <p role="status">Đang kiểm tra {{ fileName() }}…</p> }
         @if (preview().length) {

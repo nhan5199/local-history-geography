@@ -1,16 +1,17 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Reveal } from '../../../../shared/directives/reveal';
 import { Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TeacherAuthService } from '../../../../core/firebase/teacher-auth.service';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
-import { downloadQuestionTemplate, parseQuestionExcel } from '../../../../core/firebase/question-excel';
+import { downloadQuestionTemplate, parseTeacherWorkbook, type TemplateVariant } from '../../../../core/firebase/question-excel';
 import { QUESTION_TYPE_LABELS, type LearningQuestion, type QuestionSet } from '../../../../core/firebase/question.models';
 import { normalizeSubject, SUGGESTED_SUBJECTS, validSubject } from '../../../../core/firebase/question-subjects';
 import { loadGeographyQuestionSets, type SuppliedQuestionSet } from '../../../../core/firebase/supplied-question-sets';
 
 @Component({
   selector: 'app-teacher-page',
-  imports: [Reveal, RouterLink],
+  imports: [Reveal, RouterLink, NgTemplateOutlet],
   templateUrl: './teacher-page.html',
   styleUrl: './teacher-page.scss',
 })
@@ -34,10 +35,14 @@ export class TeacherPage implements OnInit {
   readonly preview = signal<LearningQuestion[]>([]);
   readonly busy = signal(false);
   readonly templateBusy = signal(false);
+  readonly templateError = signal('');
   readonly error = signal('');
   readonly success = signal('');
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private selectionVersion = 0;
+  private pickerBackup?: File;
+  private pendingImport?: Promise<string | null>;
+  readonly waitingForBank = signal(false);
 
   ngOnInit(): void {
     void this.auth.initialize().catch(() => {
@@ -75,21 +80,22 @@ export class TeacherPage implements OnInit {
   }
 
   changeMode(mode: QuestionSet['mode']): void {
-    if (this.busy()) return;
+    if (this.busy() || this.templateBusy() || this.mode() === mode) return;
+    this.templateError.set('');
     this.mode.set(mode);
     this.clearDraft();
     const input = this.fileInput()?.nativeElement;
     if (input) input.value = '';
   }
 
-  async downloadTemplate(): Promise<void> {
+  async downloadTemplate(variant: TemplateVariant = 'standard'): Promise<void> {
     if (this.templateBusy()) return;
     this.templateBusy.set(true);
-    this.error.set('');
+    this.templateError.set('');
     try {
-      await downloadQuestionTemplate(this.mode());
+      await downloadQuestionTemplate(this.mode(), variant);
     } catch {
-      this.error.set('Chưa tạo được tệp Excel mẫu. Vui lòng thử lại.');
+      this.templateError.set('Chưa tạo được tệp Excel mẫu. Vui lòng thử lại.');
     } finally {
       this.templateBusy.set(false);
     }
@@ -128,8 +134,26 @@ export class TeacherPage implements OnInit {
     if (input) input.value = '';
   }
 
+  prepareFilePicker(input: HTMLInputElement): void {
+    // Chromium can treat a changed workbook at the same path as a cancelled choice.
+    this.pickerBackup = input.files?.[0];
+    input.value = '';
+  }
+
+  restoreFilePicker(input: HTMLInputElement): void {
+    const previous = this.pickerBackup;
+    this.pickerBackup = undefined;
+    if (!previous || previous.name !== this.fileName() || input.files?.length || typeof DataTransfer === 'undefined') return;
+    const selection = new DataTransfer();
+    selection.items.add(previous);
+    input.files = selection.files;
+  }
+
   async chooseFile(event: Event): Promise<void> {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file && this.pickerBackup) return this.restoreFilePicker(input);
+    this.pickerBackup = undefined;
     const version = ++this.selectionVersion;
     this.preview.set([]);
     this.fileName.set(file?.name ?? '');
@@ -146,7 +170,7 @@ export class TeacherPage implements OnInit {
     }
     this.busy.set(true);
     try {
-      const questions = await parseQuestionExcel(file, this.mode(), this.subject());
+      const questions = await parseTeacherWorkbook(file, this.mode(), this.subject());
       if (version === this.selectionVersion) this.preview.set(questions);
     } catch (error) {
       if (version === this.selectionVersion) {
@@ -157,15 +181,25 @@ export class TeacherPage implements OnInit {
     }
   }
 
+  // Let the bank read only after import invalidates its cache. On failure
+  // keep the current draft in place instead of navigating away from the error.
+  canOpenBank(): boolean | Promise<boolean> {
+    if (!this.pendingImport) return true;
+    this.waitingForBank.set(true);
+    return this.pendingImport.then(() => true, () => false);
+  }
+
   async publish(fileInput: HTMLInputElement): Promise<void> {
-    if (this.busy() || !this.auth.isTeacher() || (this.createTest() && !this.title().trim()) || !this.preview().length) return;
+    const title = this.title().trim();
+    if (this.busy() || !this.auth.isTeacher() || (this.createTest() && !title) || !this.preview().length) return;
     this.busy.set(true);
     this.error.set('');
     this.success.set('');
     try {
-      await this.library.importQuestions(this.title().trim(), this.mode(), this.preview(), this.createTest());
+      this.pendingImport = this.library.importQuestions(title, this.mode(), this.preview(), this.createTest());
+      await this.pendingImport;
       this.success.set(this.createTest()
-        ? `Đã lưu ${this.preview().length} câu vào ngân hàng và đăng bài “${this.title().trim()}”.`
+        ? `Đã lưu ${this.preview().length} câu vào ngân hàng và đăng bài “${title}”.`
         : `Đã lưu ${this.preview().length} câu môn ${normalizeSubject(this.subject())} vào ngân hàng ${this.mode() === 'questions' ? 'câu hỏi' : 'trò chơi'}.`);
       this.clearDraft(false);
       fileInput.value = '';
@@ -174,11 +208,14 @@ export class TeacherPage implements OnInit {
         ? error.message
         : 'Chưa đăng được bộ câu hỏi. Nội dung vẫn ở đây để thầy cô thử lại.');
     } finally {
+      this.pendingImport = undefined;
+      this.waitingForBank.set(false);
       this.busy.set(false);
     }
   }
 
   private clearDraft(clearMessages = true): void {
+    this.pickerBackup = undefined;
     ++this.selectionVersion;
     this.title.set('');
     this.createTest.set(false);

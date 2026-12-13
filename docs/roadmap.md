@@ -455,3 +455,65 @@ results, and local/committed/deployed state.
 - [x] Show question sets by subject before opening any question. Use a photo when the set title identifies a credited location; otherwise show a subject illustration. Keep source/license credits, direct subject and regional navigation, and a list that grows without an internal scrollbar.
 - [x] Verify the production build and 228 automated tests. Chromium checks of the question catalog at 1440, 390, and 320 px covered a 36-set list, no search control, no internal scroll, subject and region selection, row focus restoration, answer feedback, and labeled sample/error handling.
 - [x] Verify pointer-only hover, reduced motion, and click/touch controls. Test data was installed only in a disposable QA build; the production build uses the existing authenticated services and public catalog data.
+
+
+## 2026-12-12 — Shared catalog keyboard audit (isolated MSI)
+- [x] Reproduced search covering the newly focused An Lộc summary on narrow screens. Dismiss on focus entering a control outside the toolbar without stealing focus, changing the query or closing on internal tabs.
+- [x] Regression failed before the fix, then 229 tests passed and the production build succeeded. Offline localhost smoke: 7 routes at 1366×768, 390×844 and 320×640; no horizontal overflow, homepage fits the viewport. Tested sample quiz, local game door, first lesson, search and keyboard navigation.
+- [ ] Verify published books, PDF page drag, multi-photo panorama and live question sets with authorized content before release. Production Firebase, Figma parity and deployment are not part of this check.
+
+## 2026-12-12 — Game ordering: cancel drops outside the list (offline cloud)
+- [x] Clear the target when the pointer leaves the list and check the release coordinates before moving a row. Added a regression for all four edges, rapid release and re-entry.
+- [x] Bundled Du ngoạn Đồng Nai via /games: unintended reorders 6/6 before, 0/6 after. Six valid drops, two touch cancellations, keyboard arrows, matching, Vietnamese input, full score and replay verified on Chromium. Focused games tests 11/11, production build passed with pre-existing budget and CommonJS warnings.
+- [ ] Verify on a physical touchscreen and separately with authorized published content. No deployment in this run.
+
+## 2026-12-12 — Sân chơi: reorder without dragging and type on older browsers (offline cloud)
+- [x] Added two named 44 px arrow buttons per row; drag, row arrow keys and buttons share one move operation. Follow the moved row, announce position, disable unavailable moves and restore focus to the next action after checking. Scoring and doors unchanged.
+- [x] Reproduced an invisible field and missing feedback when Intl.Segmenter is unavailable. Fall back to a labelled text field; retain grapheme slots where supported. Both paths accept decomposed Vietnamese.
+- [x] Verified production build (existing budget/CommonJS warnings), 13 focused tests and 11 local sample runs in Chromium: 10 full scores, one deliberate 50/60. Includes 320/390 touch emulation and 1366 desktop, no unintended reorders in six off-list drops.
+- [ ] Verify with real screen readers and phones, long teacher-authored rounds and authorized live content before release. No deployment here.
+
+## 2026-12-12 — Sổ ôn tập: reach every single-choice option by keyboard
+- [x] Arrow keys move focus without grading; Enter or Space commits. Pointer selection and explicit multiple-choice confirmation remain unchanged.
+- [x] Production build with existing warnings, 10 focused tests and 4/4 localhost sample paths in Chromium (keyboard, mouse and touch emulation). Checked Back, retry, unanswered and scored results.
+- [ ] Verify on real devices and with screen readers. Geography 10 collection excluded from this cloud snapshot; no live data or release here.
+
+## 2026-12-12 — Sổ ôn tập and Sân chơi: import and play
+- [x] Grid: choose a location on a 3×3 diagram. Group: assign each item to one of two labels. Added Excel rows, validation, keyboard/touch controls, feedback, retry and scoring. No automatic marking for essays. Preserve “Cả 2 phương án trên” in teacher order.
+- [x] La bàn Milo and Ba lô trí nhớ (4 demo questions each): 8 demo runs, 32 answers on Chromium 151. Each game scored 40/40 on two emulated phones and desktop keyboard, 30/40 on desktop mouse with a deliberate mistake. Reset and return focus verified. 16 focused tests plus one workbook-to-set check.
+- [x] Actual teacher downloads → preview → offline adapter for authorized teacher and DB → reload → 6 review questions, 8 mixed Milo rounds, and 6 legacy game questions. Production build, 72 focused tests and 80/80 on the imported Milo round. Keyboard 1366 and emulated touch 390/320 each reached 5/5, then 0/5 on retry (two wrong, three skipped). Student results stay local.
+- [ ] Verify rules in a Firebase emulator before any rollout; coordinate rules and reader versions before publishing grid/group. Physical devices and screen readers remain unverified. No backend calls, publication or deployment.
+
+## 2026-12-12 — Teacher templates at the upload control (offline cloud)
+- [x] Access the right question or game .xlsx beside the file picker; downloadable before login and without bank data. Separate Milo examples; instructions are outside the imported Questions rows. Re-selecting an active mode preserves the preview and downloads do not clear import errors.
+- [x] Production and offline builds passed with warnings; 73 focused tests passed. Chromium 151: 320/390 touch emulation and 1366 desktop keyboard. 21 downloads with the expected filenames and bytes, nine import previews (60 rows with the right prompt, answers, explanation and difficulty), 12 rejected malformed or wrong-mode files. No real accounts, remote reads/writes or publication.
+- [ ] Check on real phones, with screen readers and an authorized Firebase emulator before release. No deployment.
+
+## 2026-12-13 ICT — Teacher import: confirm only the submitted title
+- [x] Locked the title while saving. The confirmation uses the trimmed title sent to the library; a failed write keeps all six preview rows and restores editing for retry.
+- [x] Delayed local acknowledgement on /teacher, question and game downloads, Chromium 151 keyboard/mouse 1366 and simulated touch 390/320. Incorrect confirmations 6/6 before → 0/6 after, plus 6/6 rejected saves recovered with a renamed retry. 74 focused tests passed; production build passed with existing warnings.
+- [ ] Verify on physical devices and a separately authorized emulator before release. Synthetic local adapters only; no external service, real account, push or deployment.
+
+## 2026-12-13 ICT — Teacher import: reopen a corrected workbook
+- [x] Re-read same-path .xlsx files through the native picker; preserve the previous selection and draft on cancel. Wrong-mode replacement clears stale rows and prevents saving until corrected.
+- [x] Chromium 151 on /teacher (desktop keyboard 1366; emulated touch 390/320): 6/6 stale before, 0/6 after. All 42 stored row IDs derived from the replacement bytes after reload. Empty selection and simulated cancel kept each draft; 6/6 bad replacements blocked, recovered when corrected. 75 focused tests and production build passed with existing warnings.
+- [ ] Verify native cancel on real devices and authenticated persistence in an authorized emulator. Synthetic auth and local storage only; no Firebase contacts or deployment.
+
+## 2026-12-13 ICT — Teacher bank navigation while saving
+- [x] Defer the transition from /teacher to /teacher/bank until the workbook save clears the bank cache. Keep the error, file, subject, title, import destination and preview when a pending save fails. Scope: this Angular transition only, not page unload or unrelated navigation.
+- [x] Chromium 151 via /teacher, using its own question and game XLSX downloads. 1366 desktop keyboard and 390/320 emulated touch: before, 6/6 acknowledged bank-only imports still showed zero rows until refresh; 6/6 rejected publish attempts lost their draft. After, 6/6 showed all six records immediately in the matching bank tab, 6/6 rejected saves retained all six rows and retried to one set. Also 8/8 history-back cases from an already visited bank at 1366/390. Production build passed with existing warnings; 76 focused tests passed.
+- [ ] Physical devices and live persistence unverified. Auth and DB were isolated local adapters; no Firebase requests, push or deploy.
+
+## 2026-12-13 ICT — Trục thời gian (local candidate)
+- [x] Offer a separate Questions workbook with three fictional school stories (levels 1–3). Reuse single, topic “Trục thời gian” and context; four distinct four-digit years display in chronological order, not to scale. Ordinary single questions keep their existing UI. Keep year choices editable until final submission.
+- [x] Chromium 151: /teacher download, file chooser, preview, publish to local adapter, then /questions after full page load. At 1366 desktop keyboard and 390/320 touch, intentional 2/3, wrong-year feedback and retry 3/3. Three bank rows and one published set per isolated run. 78 focused tests and 8 teacher bank navigation cases passed. Production build passed with existing warnings.
+- [ ] Verify authenticated persistence and physical devices before release. No live Firebase, push or deploy.
+
+## 2026-12-13 ICT — Văn Miếu Trấn Biên qua bốn mốc (local candidate)
+- [x] Added a separate optional three-question workbook under Questions with a guide and provincial sources. Kept all four earlier templates. The existing map entry (26041) and photo remain unchanged. No grade requirement.
+- [x] Locally built app: 10 signed-out downloads at 320/1366. Simulated teacher only: pick the native file, preview and save three bank records and one set to the local adapter, reload Questions at 1366/390/320, check the photo and map, intentionally choose 1998 instead of 2002 and retry (2/3 → 3/3). Original answer positions 2/1/4 became 1/3/4 by year. Keep the mobile back-to-top button below the open quiz so it does not cover feedback.
+- [ ] Physical devices and authenticated Firebase persistence remain unverified. No push or deployment.
+
+## 2026-12-13 — Teacher bank compatibility
+- [x] Keep the standard teacher workbook on the types accepted by both bank and set rules. Block mixed workbooks containing grid/group before a write; keep offline activities and the shared parser intact.
+- [ ] Enable grid/group teacher import after separate database rule review and authenticated testing.

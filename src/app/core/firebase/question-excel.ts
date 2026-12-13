@@ -1,3 +1,4 @@
+import { GAME_TYPES, REVIEW_TYPES, supportedQuestion } from './question.models';
 import type { LearningQuestion, QuestionType } from './question.models';
 import type { QuestionMode } from './question-library.service';
 import { validateLearningQuestion } from './question-library.service';
@@ -6,12 +7,11 @@ import { normalizeSubject, validSubject } from './question-subjects';
 const HEADERS = ['Loại câu hỏi', 'Câu hỏi', 'Lựa chọn', 'Đáp án', 'Giải thích'] as const;
 const DIFFICULTY_HEADER = 'Độ khó';
 const METADATA = { grade: 'Lớp', chapter: 'Chương', topic: 'Chủ đề', source: 'Nguồn', context: 'Dữ liệu kèm theo' } as const;
-const TYPES: QuestionType[] = ['single', 'multiple', 'yesno', 'order', 'match', 'fill', 'essay'];
 const TYPE_ALIASES: Record<string, QuestionType> = {
   single: 'single', multiple: 'multiple', yesno: 'yesno', order: 'order', match: 'match', fill: 'fill', essay: 'essay',
   'một đáp án': 'single', 'nhiều đáp án': 'multiple', 'đúng sai': 'yesno',
   'sắp xếp': 'order', 'ghép cặp': 'match', 'điền từ': 'fill',
-  'tự luận': 'essay',
+  'tự luận': 'essay', grid: 'grid', 'bản đồ': 'grid', group: 'group', 'phân nhóm': 'group',
 };
 
 function split(value: string): string[] {
@@ -56,8 +56,8 @@ function parseRow(row: unknown[], number: number, mode: QuestionMode, id: string
     throw new Error(`Dòng ${number}: độ khó phải là số nguyên từ 1 đến 5.`);
   }
   const type = TYPE_ALIASES[rawType.toLocaleLowerCase('vi')];
-  if (!type || (mode === 'questions' && !['single', 'multiple', 'yesno', 'essay'].includes(type)) || (mode === 'game' && type === 'essay')) {
-    throw new Error(`Dòng ${number}: loại câu hỏi không phù hợp. Dùng ${mode === 'questions' ? 'single, multiple, yesno, essay' : TYPES.filter(type => type !== 'essay').join(', ')}.`);
+  if (!supportedQuestion(type, mode)) {
+    throw new Error(`Dòng ${number}: loại câu hỏi không phù hợp. Dùng ${(mode === 'questions' ? REVIEW_TYPES : GAME_TYPES).join(', ')}.`);
   }
   let options = split(rawOptions);
   let answers = type === 'essay' ? (rawAnswers ? [rawAnswers] : []) : split(rawAnswers);
@@ -81,6 +81,8 @@ function parseRow(row: unknown[], number: number, mode: QuestionMode, id: string
   };
   if (!validateLearningQuestion(question, mode)) {
     const detail: Record<QuestionType, string> = {
+      grid: 'cần đúng 9 tên địa điểm khác nhau (tối đa 40 ký tự mỗi tên) và 1 đáp án trùng tên một ô.',
+      group: 'ghi 2 tên nhóm (tối đa 48 ký tự mỗi tên) rồi 2–8 mục, không trùng. Mỗi mục cần 1 tên nhóm theo thứ tự.',
       single: 'cần ít nhất 2 lựa chọn và đúng 1 đáp án khớp lựa chọn.',
       multiple: 'cần ít nhất 2 lựa chọn và các đáp án khớp lựa chọn, không trùng nhau.',
       yesno: 'đáp án phải là Đúng hoặc Sai.',
@@ -157,45 +159,122 @@ export async function parseQuestionExcel(file: File, mode: QuestionMode, subject
   });
 }
 
+export type TemplateVariant = 'standard' | 'themed' | 'tran-bien';
+
+const TRAN_BIEN = {
+  title: 'Văn Miếu Trấn Biên qua bốn mốc',
+  notes: [
+    ['Môn gợi ý', 'Lịch sử và Địa lí. Đây là bài tham khảo, không gắn với lớp cụ thể.'],
+    ['Tìm trên bản đồ', 'Ở trang Bản đồ, tìm “Văn miếu Trấn Biên” để xem địa điểm trước khi làm bài.'],
+    ['Xếp hạng di tích', 'Quyết định 2894/QĐ-BVHTTDL ngày 18/08/2016. Xem mục 1.5 trong danh mục bên dưới.'],
+    ['Nguồn · 1715', 'https://dongnai.gov.vn/vi/news/chuong-trinh-ke-hoach-phat-trien-ktxh/dau-an-lich-su-van-hoa-bien-hoa-dong-nai-6501.html'],
+    ['Nguồn · Phục dựng', 'https://dongnai.gov.vn/vi/news/van-hoa-dong-nai/cham-vao-tram-nam-12081.html'],
+    ['Danh mục di tích', 'https://dongnai.gov.vn/uploads/binhphuoc/news/2026_01/pl-phan-cap.pdf#page=1'],
+  ],
+  rows: [
+    ['Văn Miếu Trấn Biên được xây lần đầu vào năm nào?', '2002|1715|2016|1998', '1715',
+      'Năm 1715 là mốc xây dựng đầu tiên. Năm 1998 là lúc bắt đầu dựng lại.', 1,
+      'Trên bản đồ Đồng Nai, em thấy Văn Miếu Trấn Biên được dựng lần đầu năm 1715.'],
+    ['Giai đoạn phục dựng đầu tiên được khánh thành vào năm nào?', '2002|2016|1998|1715', '2002',
+      'Năm 1998 là lúc khởi công. Bốn năm sau, năm 2002, giai đoạn đầu được khánh thành.', 2,
+      'Năm 1998, Văn Miếu Trấn Biên bắt đầu được dựng lại. Bốn năm sau, lễ khánh thành giai đoạn đầu diễn ra.'],
+    ['Văn Miếu Trấn Biên được xếp hạng di tích lịch sử cấp quốc gia vào năm nào?', '1998|2002|1715|2016', '2016',
+      'Từ năm 2002, em đếm thêm 10 năm đến 2012 rồi thêm 4 năm đến 2016.', 3,
+      'Năm 2002, giai đoạn phục dựng đầu tiên được khánh thành. Mười bốn năm sau, Văn Miếu được xếp hạng di tích cấp quốc gia.'],
+  ],
+};
+
+// The shared parser also supports offline activities. Bank and set rules currently
+// accept only seven types. Reject the entire workbook before previewing a write.
+export async function parseTeacherWorkbook(file: File, mode: QuestionMode, subject?: string): Promise<LearningQuestion[]> {
+  const questions = await parseQuestionExcel(file, mode, subject);
+  if (questions.some(q => q.type === 'grid' || q.type === 'group')) {
+    throw new Error('Ngân hàng chưa hỗ trợ Bản đồ và Phân nhóm. Hãy tải mẫu hiện tại và chọn lại tệp.');
+  }
+  return questions;
+}
+
 /** Download a real XLSX workbook with a small example and instructions. */
-export async function downloadQuestionTemplate(mode: QuestionMode): Promise<void> {
+export async function downloadQuestionTemplate(mode: QuestionMode, variant: TemplateVariant = 'standard'): Promise<void> {
   if (mode !== 'questions' && mode !== 'game') throw new Error('Chế độ câu hỏi không hợp lệ.');
   const xlsx = await import('xlsx');
   const workbook = xlsx.utils.book_new();
+  const gameSample = mode === 'game' && variant === 'themed';
+  const tranBien = mode === 'questions' && variant === 'tran-bien';
+  const timeline = mode === 'questions' && variant !== 'standard';
   const instructions = [
-    ['Mẫu câu hỏi', mode === 'questions' ? 'Ôn tập' : 'Trò chơi'],
-    ['Cột', 'Loại câu hỏi | Câu hỏi | Lựa chọn | Đáp án | Giải thích | Độ khó'],
+    ['Mẫu Excel', tranBien ? TRAN_BIEN.title : timeline ? 'Ôn tập · Trục thời gian' : mode === 'questions' ? 'Câu hỏi ôn tập' : gameSample ? 'Trò chơi · La bàn và Ba lô' : 'Trò chơi'],
+    ...(tranBien ? TRAN_BIEN.notes : []),
+    ['1. Soạn bài', tranBien ? 'Dùng ngay ba câu hoặc sửa nội dung trong trang Questions. Giữ nguyên dòng tiêu đề.' : 'Trong trang Questions, giữ nguyên dòng 1. Thay các ví dụ từ dòng 2 và xóa các dòng mẫu không dùng.'],
+    ['2. Nhập tệp', 'Chọn đúng loại nội dung và môn học ở Góc giáo viên, chọn tệp .xlsx rồi kiểm tra bản xem trước.'],
+    ['3. Lưu bài', tranBien ? 'Để tạo bài, chọn “Lưu vào ngân hàng và tạo bài cho học sinh”. Đặt tên bài như ô B1.' : 'Chọn lưu vào ngân hàng hoặc lưu và tạo bài. Chỉ tạo bài khi muốn học sinh nhìn thấy.'],
+    ['Các cột A–F', 'Loại câu hỏi | Câu hỏi | Lựa chọn | Đáp án | Giải thích | Độ khó'],
     ['Độ khó', 'Số nguyên từ 1 đến 5; để trống thì mặc định là 1.'],
-    ['Môn học', 'Chọn hoặc nhập môn học trên trang giáo viên trước khi chọn tệp. Môn học áp dụng cho toàn bộ câu trong tệp.'],
     ['Cách tách mục', 'Dùng dấu | giữa các lựa chọn hoặc đáp án; không đặt | trong một mục.'],
-    ['single', 'Đáp án là một lựa chọn.'], ['multiple', 'Đáp án là các lựa chọn đúng, cách nhau bằng |.'],
+    ['single', 'Cột D: chép đúng tên một lựa chọn ở C, không ghi chữ A, B, C thay cho đáp án.'],
+    ['multiple', 'Cột D: chép từng lựa chọn đúng, cách nhau bằng |. Mỗi lựa chọn chỉ ghi một lần.'],
     ['yesno', 'Để trống lựa chọn; đáp án ghi Đúng hoặc Sai.'],
-    ['order', 'Đáp án liệt kê toàn bộ lựa chọn theo thứ tự đúng.'],
-    ['match', 'Lựa chọn bên trái và đáp án bên phải cùng vị trí tạo thành một cặp.'],
-    ['fill', 'Để trống lựa chọn; đáp án là các cách viết được chấp nhận.'],
-    ['essay', 'Chỉ dành cho bộ câu hỏi: để trống lựa chọn, ghi một đáp án tham khảo đầy đủ. Học sinh tự so sánh sau khi nộp; không chấm đúng/sai.'],
+    ...(mode === 'questions' ? [
+      ...(timeline ? [
+        ['Trục thời gian', 'Cột A: single. Cột I: Trục thời gian. Cột K: câu chuyện hoặc gợi ý cho học sinh.'],
+        ['Chọn năm', 'Cột C: 4 năm khác nhau từ 1000 đến 9999, cách nhau bằng |. Cột D: một năm trong số đó.'],
+        ['Thứ tự', 'Các năm tự xếp từ sớm đến muộn, không theo tỉ lệ. Dùng năm khác định dạng sẽ về dạng một đáp án.'],
+      ] : []),
+      ['essay', 'Để trống lựa chọn. Ghi bài tham khảo để em tự đối chiếu, không tính điểm.'],
+    ] : [
+      ['order', 'Đáp án liệt kê toàn bộ lựa chọn theo thứ tự đúng.'],
+      ['match', 'Lựa chọn bên trái và đáp án bên phải cùng vị trí tạo thành một cặp.'],
+      ['fill', 'Để trống lựa chọn; đáp án là các cách viết được chấp nhận.'],
+      ['La bàn Milo', 'Cột I: La bàn Milo. Cột K: hướng ban đầu (Bắc, Đông, Nam hoặc Tây). Dùng single và đủ 4 hướng.'],
+      ['Ba lô trí nhớ', 'Cột I: Ba lô trí nhớ. Để trống K. Dùng multiple, gồm vật cần nhớ và ít nhất 1 vật gây nhiễu.'],
+    ]),
     ['Nhãn tùy chọn', 'G: Lớp; H: Chương; I: Chủ đề; J: Nguồn; K: Dữ liệu kèm theo. Tệp cũ vẫn dùng được.'],
     ['Giới hạn', 'Tối đa 100 câu, 2 MiB. Không dùng công thức hoặc macro.'],
   ];
-  xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet(instructions), 'Hướng dẫn');
+  const guide = xlsx.utils.aoa_to_sheet(instructions);
+  guide['!cols'] = [{ wch: 24 }, { wch: Math.max(...instructions.map(row => row[1].length)) + 12 }];
   const examples = [
     ['single', 'Mặt trời mọc ở hướng nào?', 'Đông|Tây|Nam|Bắc', 'Đông', 'Mặt trời mọc ở hướng Đông.'],
-    ['multiple', 'Chọn hai hướng chính.', 'Đông|Tây|Trên|Dưới', 'Đông|Tây', 'Đông và Tây là hướng chính.'],
+    ['multiple', 'Chọn hai hướng nằm trên trục đông – tây.', 'Đông|Tây|Nam|Bắc', 'Đông|Tây', 'Đông và Tây nằm trên cùng một trục.'],
     ['yesno', 'Bản đồ giúp tìm vị trí.', '', 'Đúng', 'Bản đồ thể hiện vị trí và phương hướng.'],
-    ['essay', 'Nêu hai vai trò của bản đồ trong đời sống.', '', 'Bản đồ giúp xác định vị trí và lựa chọn đường đi phù hợp.', 'Đọc đáp án để tự đối chiếu với bài làm.'],
-    ['order', 'Xếp các số tăng dần.', '2|1|3', '1|2|3', 'Tăng dần từ nhỏ đến lớn.'],
-    ['match', 'Ghép các chữ với số.', 'Một|Hai', '1|2', 'Mỗi mục cùng vị trí là một cặp.'],
+    ['order', 'Xếp các mốc từ sớm đến muộn.', '2000|1980|2020', '1980|2000|2020', 'Năm nhỏ hơn xuất hiện trước.'],
+    ['match', 'Ghép mỗi hướng với hướng đối diện.', 'Đông|Bắc', 'Tây|Nam', 'Đông đối diện Tây, Bắc đối diện Nam.'],
     ['fill', 'Điền hướng mặt trời mọc: ___.', '', 'Đông|hướng Đông', 'Mặt trời mọc ở hướng Đông.'],
   ];
-  const allowed = mode === 'questions' ? examples.slice(0, 4) : examples.filter(row => row[0] !== 'essay');
-  xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet([[...HEADERS, DIFFICULTY_HEADER, ...Object.values(METADATA)],
-    ...allowed.map((row, index) => [...row, index % 5 + 1])]), 'Questions');
+  const samples = [
+    ['single', 'Em có thể dùng bản đồ để làm gì?', 'Tìm đường|Xác định vị trí|Cả 2 phương án trên', 'Cả 2 phương án trên', 'Bản đồ giúp ta biết vị trí và tìm đường.', 1],
+    ['multiple', 'Chọn hai hướng đối diện nhau trên trục ngang.', 'Đông|Nam|Tây|Bắc', 'Đông|Tây', 'Phía đông đối diện phía tây.', 2],
+    ['yesno', 'Trên sơ đồ có hướng bắc ở trên, phía nam ở bên trái.', '', 'Sai', 'Phía nam ở dưới.', 1],
+    ['essay', 'Em sẽ vẽ kí hiệu gì cho trường học? Vì sao?', '', 'Em vẽ quyển sách vì ở trường em học đọc.', 'Em có thể chọn một kí hiệu dễ nhớ khác.', 3],
+  ];
+  const timelineRows = tranBien ? TRAN_BIEN.rows : [
+    ['Trường mở thư viện vào năm nào?', '2015|2005|2010|2000', '2005', 'Nhật kí ghi thư viện mở năm 2005.', 1, 'Năm 2000, trường đón lớp đầu tiên. Năm 2005, thư viện mở cửa.'],
+    ['Cây phượng được trồng vào năm nào?', '2010|2000|2015|2005', '2010', 'Sau năm 2005 đúng 5 năm là năm 2010.', 2, 'Thư viện mở năm 2005. Năm năm sau, cả lớp trồng một cây phượng.'],
+    ['Trường mở vườn đọc vào năm nào?', '2010|2020|2015|2005', '2015', 'Cây trồng năm 2010. Khi cây được 5 tuổi thì đã là năm 2015.', 3, 'Năm 2020, cây phượng tròn 10 tuổi. Vườn đọc mở khi cây vừa tròn 5 tuổi.'],
+  ];
+  const allowed = timeline
+    ? timelineRows.map(([prompt, options, answer, explanation, level, story]) =>
+      ['single', prompt, options, answer, explanation, level, tranBien ? '' : '4', tranBien ? TRAN_BIEN.title : 'Trường em',
+        'Trục thời gian', tranBien ? 'Cổng thông tin Đồng Nai' : 'Mẫu giả định', story])
+    : mode === 'questions'
+    ? samples.map(row => [...row, '4', 'Quê hương em', 'Đọc sơ đồ', 'Mẫu tự soạn'])
+    : gameSample
+      ? (await import('../../features/games/utils/expeditions')).EXPEDITIONS.flatMap(set => set.questions.map(q =>
+        [q.type, q.prompt, q.options.join('|'), q.answers.join('|'), q.explanation, q.difficulty, '', '', q.topic, '', q.context ?? '']))
+      : examples.map((row, index) => [...row, [1, 2, 1, 3, 2, 2][index], '4', '', 'Cùng khám phá', 'Mẫu tự soạn']);
+  const sheet = xlsx.utils.aoa_to_sheet([[...HEADERS, DIFFICULTY_HEADER, ...Object.values(METADATA)], ...allowed]);
+  const widths = [14, 50, 40, 40, 48, 11, 9, 23, 22, 19, 28];
+  sheet['!cols'] = widths.map((width, col) => ({
+    wch: Math.max(width, ...allowed.map(row => String(row[col] ?? '').length + 6)),
+  }));
+  xlsx.utils.book_append_sheet(workbook, sheet, 'Questions');
+  xlsx.utils.book_append_sheet(workbook, guide, 'Hướng dẫn');
   const bytes = xlsx.write(workbook, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   try {
     const link = document.createElement('a');
     link.href = url;
-    link.download = mode === 'questions' ? 'mau-cau-hoi-on-tap.xlsx' : 'mau-cau-hoi-tro-choi.xlsx';
+    link.download = tranBien ? 'van-mieu-tran-bien-qua-bon-moc.xlsx' : timeline ? 'mau-truc-thoi-gian.xlsx' : mode === 'questions' ? 'mau-cau-hoi-on-tap.xlsx' : gameSample ? 'mau-tro-choi-milo.xlsx' : 'mau-cau-hoi-tro-choi.xlsx';
     document.body.append(link);
     link.click();
     link.remove();

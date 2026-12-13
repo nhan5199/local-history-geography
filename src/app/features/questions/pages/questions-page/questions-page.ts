@@ -23,7 +23,7 @@ interface ReviewAttempt {
   selector: 'app-questions-page',
   imports: [RouterLink, CurriculumFilter, NgTemplateOutlet],
   templateUrl: './questions-page.html',
-  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss'],
+  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss', './questions-timeline.scss'],
 })
 export class QuestionsPage implements OnInit {
   readonly regionFilter = new RegionDiscovery();
@@ -81,9 +81,11 @@ export class QuestionsPage implements OnInit {
   readonly selection = computed(() => this.currentAttempt()?.selection ?? {});
   readonly submitted = computed(() => this.currentAttempt()?.submitted ?? false);
   readonly question = computed(() => this.activeSet()?.questions[this.index()]);
-  readonly selectionLength = computed(() => {
+  readonly timelineYears = computed(() => {
     const q = this.question();
-    return q ? (this.selection()[q.id]?.length ?? 0) : 0;
+    if (q?.type !== 'single' || q.topic?.normalize('NFC').trim().toLocaleLowerCase('vi') !== 'trục thời gian' ||
+        q.options.length !== 4 || !q.options.every(year => /^[1-9][0-9]{3}$/.test(year))) return null;
+    return [...q.options].sort();
   });
   readonly feedbackVisible = computed(() => {
     const q = this.question();
@@ -94,7 +96,7 @@ export class QuestionsPage implements OnInit {
     const questions = all.filter(question => question.type !== 'essay');
     return {
       correct: questions.filter((question) => this.isCorrect(question)).length,
-      unanswered: questions.filter((question) => !(this.selection()[question.id]?.length)).length,
+      unanswered: questions.filter(question => !this.answered(question)).length,
       total: questions.length,
       essays: all.filter(question => question.type === 'essay').length,
     };
@@ -184,7 +186,7 @@ export class QuestionsPage implements OnInit {
   }
 
   check(question: LearningQuestion): void {
-    if (this.submitted() || question.id !== this.question()?.id || !this.selectionLength() || this.feedbackVisible()) return;
+    if (this.submitted() || question.id !== this.question()?.id || !this.answered(question) || this.feedbackVisible()) return;
     this.editAttempt(attempt => ({ ...attempt, checked: [...attempt.checked, question.id] }));
     this.focusAfterRender('#review-feedback');
   }
@@ -198,6 +200,26 @@ export class QuestionsPage implements OnInit {
     }));
   }
 
+  // Radio changes are graded immediately. Let keyboard users reach any choice before committing.
+  navigateOptions(event: KeyboardEvent): void {
+    const radio = event.target;
+    if (!(radio instanceof HTMLInputElement) || radio.type !== 'radio' || radio.disabled ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) radio.click();
+      return;
+    }
+    const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1
+      : event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 0;
+    if (!step || !(event.currentTarget instanceof HTMLElement)) return;
+    const radios = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="radio"]:enabled'));
+    const index = radios.indexOf(radio);
+    if (index < 0) return;
+    event.preventDefault();
+    radios[(index + step + radios.length) % radios.length].focus();
+  }
+
   choose(question: LearningQuestion, option: string): void {
     if (this.submitted() || this.currentAttempt()?.checked.includes(question.id)) return;
     const value = question.type === 'yesno' ? (option === 'Đúng' ? 'true' : 'false') : option;
@@ -206,7 +228,7 @@ export class QuestionsPage implements OnInit {
       ? current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
       : [value];
     this.editAttempt(attempt => ({ ...attempt, selection: { ...attempt.selection, [question.id]: next } }));
-    if (question.type === 'single' || question.type === 'yesno') this.check(question);
+    if ((question.type === 'single' && !this.timelineYears()) || question.type === 'yesno') this.check(question);
   }
 
   selected(question: LearningQuestion, option: string): boolean {
@@ -236,14 +258,43 @@ export class QuestionsPage implements OnInit {
     return question.options.some((option) => option.length > 48 || option.split(/\s+/).some((word) => word.length > 24));
   }
 
+  readonly coordinates = ['A1', 'B1', 'C1', 'A2', 'B2', 'C2', 'A3', 'B3', 'C3'];
+
+  answered(question: LearningQuestion): boolean {
+    const chosen = this.selection()[question.id] ?? [];
+    return question.type === 'group'
+      ? chosen.length === question.answers.length && chosen.every(Boolean)
+      : !!chosen.length;
+  }
+
+  classify(question: LearningQuestion, item: number, label: string): void {
+    if (question.type !== 'group' || question !== this.question() || this.feedbackVisible() ||
+        item < 0 || item >= question.answers.length || !question.options.slice(0, 2).includes(label)) return;
+    const current = this.selection()[question.id] ?? [];
+    const next = question.answers.map((_, index) => index === item ? label : current[index] ?? '');
+    this.editAttempt(attempt => ({ ...attempt, selection: { ...attempt.selection, [question.id]: next } }));
+  }
+
+  moveOnMap(event: KeyboardEvent, cell: number): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const next = event.key === 'ArrowDown' ? cell + 3 : event.key === 'ArrowUp' ? cell - 3
+      : event.key === 'ArrowLeft' && cell % 3 ? cell - 1
+      : event.key === 'ArrowRight' && cell % 3 !== 2 ? cell + 1 : cell;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const host: HTMLElement = this.host.nativeElement;
+    host.querySelectorAll<HTMLButtonElement>('.mini-map button')[next]?.focus();
+  }
+
   isCorrect(question: LearningQuestion): boolean {
     if (question.type === 'essay') return false;
     const chosen = this.selection()[question.id] ?? [];
-    return chosen.length === question.answers.length &&
-      chosen.every((answer) => question.answers.includes(answer));
+    return chosen.length === question.answers.length && chosen.every((answer, i) =>
+      question.type === 'group' ? answer === question.answers[i] : question.answers.includes(answer));
   }
 
   correctAnswer(question: LearningQuestion): string {
+    if (question.type === 'grid') return this.coordinates[question.options.indexOf(question.answers[0])] + ' · ' + question.answers[0];
     if (question.type === 'yesno') return question.answers[0] === 'true' ? 'Đúng' : 'Sai';
     return question.answers.join(', ');
   }

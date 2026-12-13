@@ -1,3 +1,21 @@
+.mini-map, .sort-item { display: grid; gap: .45rem; }
+.mini-map { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .5rem; background: #d6e8d0; border-radius: 1rem; }
+.map-hint { text-align: center; font-weight: 800; }
+.sort-item { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: .6rem; }
+.sort-item strong, .sort-item small { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.sort-item small { color: #17633e; font-weight: bold; }
+.sort-item .missed { color: #8d3324; }
+.mini-map button, .sort-item button {
+  min-height: 44px; padding: .35rem; background: #fffdf4; color: #215446;
+  border: 1px solid #95b7a3; border-radius: .7rem; font: inherit; font-weight: 800; cursor: pointer;
+  overflow-wrap: anywhere; white-space: normal; min-width: 0;
+}
+.mini-map button { min-height: 70px; background: #f9fbdf; }
+.mini-map button:nth-child(even) { background: #e8f5ff; }
+.mini-map small { display: block; font-size: .74rem; margin-bottom: .25rem; }
+.mini-map button[aria-pressed=true], .sort-item button[aria-pressed=true] { background: #275944; color: white; border-color: #234738; }
+.mini-map button.map-key { box-shadow: inset 0 0 0 3px #1b7641; }
+.mini-map button:disabled, .sort-item button:disabled { cursor: default; opacity: 1; }
 .option.answer-correct {
   background: #dcefdc;
   border-color: #2d7b45;

@@ -70,9 +70,51 @@
           <article class="question-card" aria-labelledby="review-prompt">
             <h3 id="review-prompt" tabindex="-1">{{ question.prompt }}</h3>
             @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
-            @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
+            @if (timelineYears(); as years) {
+              <div class="timeline" role="group" aria-labelledby="review-prompt" aria-describedby="year-hint">
+                <div class="time-direction" aria-hidden="true"><span>Sớm hơn</span><span>Muộn hơn →</span></div>
+                <div class="year-track">
+                  @for (year of years; track year) {
+                    <button type="button" [attr.aria-pressed]="selected(question, year)" [disabled]="feedbackVisible()"
+                      (click)="choose(question, year)" [class.year-key]="feedbackVisible() && correctOption(question, year)">
+                      <span aria-hidden="true">@if (feedbackVisible() && correctOption(question, year)) { ✓ }</span>
+                      {{ year }}
+                    </button>
+                  }
+                </div>
+                <small id="year-hint">{{ feedbackVisible() ? 'Mốc đúng có dấu ✓.' : 'Chọn một năm. Em có thể đổi trước khi lưu bài.' }}</small>
+              </div>
+            } @else if (question.type === 'grid') {
+              <p class="hint map-hint">↑ Bắc · Sơ đồ minh họa</p>
+              <div class="mini-map" role="group" aria-labelledby="review-prompt">
+                @for (place of question.options; track $index; let i = $index) {
+                  <button type="button" [attr.aria-pressed]="selected(question, place)" [disabled]="feedbackVisible()"
+                    (click)="choose(question, place)" (keydown)="moveOnMap($event, i)"
+                    [class.map-key]="feedbackVisible() && correctOption(question, place)">
+                    <small>{{ coordinates[i] }} @if (feedbackVisible() && correctOption(question, place)) { ✓ }</small>
+                    {{ place }}
+                  </button>
+                }
+              </div>
+            } @else if (question.type === 'group') {
+              <p class="hint">Chọn một nhóm cho mỗi dòng.</p>
+              @for (item of question.options.slice(2); track $index; let i = $index) {
+                <div class="sort-item" role="group" [attr.aria-label]="item">
+                  <strong>{{ item }}</strong>
+                  @for (label of question.options.slice(0, 2); track label) {
+                    <button type="button" [attr.aria-pressed]="selection()[question.id]?.[i] === label"
+                      [disabled]="feedbackVisible()" (click)="classify(question, i, label)">{{ label }}</button>
+                  }
+                  @if (feedbackVisible()) {
+                    <small [class.missed]="selection()[question.id]?.[i] !== question.answers[i]">
+                      {{ selection()[question.id]?.[i] === question.answers[i] ? '✓ Đúng' : 'Đáp án: ' + question.answers[i] }}
+                    </small>
+                  }
+                </div>
+              }
+            } @else if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno') {
               @if (question.type === 'multiple') { <p class="hint">Em có thể chọn nhiều đáp án.</p> }
-              <div class="options" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" aria-labelledby="review-prompt">
+              <div class="options" (keydown)="navigateOptions($event)" [class.long-options]="longOptions(question)" [attr.role]="question.type === 'multiple' ? 'group' : 'radiogroup'" aria-labelledby="review-prompt">
                 @for (option of question.options; track $index; let optionIndex = $index) {
                   <label class="option" [class.chosen]="selected(question, option)"
                     [class.answer-correct]="feedbackVisible() && correctOption(question, option)"
@@ -83,14 +125,16 @@
                   </label>
                 }
               </div>
+            }
+            @if (question.type === 'single' || question.type === 'multiple' || question.type === 'yesno' || question.type === 'grid' || question.type === 'group') {
               @if (feedbackVisible()) {
                 <div class="feedback" id="review-feedback" tabindex="-1" [class.correct]="isCorrect(question)" role="status">
-                  <strong>{{ isCorrect(question) ? 'Giỏi lắm, em trả lời đúng!' : !(selection()[question.id]?.length) ? 'Em chưa trả lời câu này.' : 'Mình cùng xem lại nhé!' }}</strong>
-                  @if (!isCorrect(question)) { <span>Đáp án đúng: {{ correctAnswer(question) }}.</span> }
+                  <strong>{{ isCorrect(question) ? 'Giỏi lắm, em trả lời đúng!' : !answered(question) ? (question.type === 'group' ? 'Em chưa phân loại đủ các mục.' : 'Em chưa trả lời câu này.') : 'Mình cùng xem lại nhé!' }}</strong>
+                  @if (!isCorrect(question) && question.type !== 'group') { <span>Đáp án đúng: {{ correctAnswer(question) }}.</span> }
                   @if (question.explanation) { <span>{{ question.explanation }}</span> }
                 </div>
-              } @else if (question.type === 'multiple') {
-                <button type="button" class="secondary check-answer" [disabled]="!selectionLength()" (click)="check(question)">Kiểm tra đáp án</button>
+              } @else if (question.type === 'multiple' || question.type === 'grid' || question.type === 'group') {
+                <button type="button" class="secondary check-answer" [disabled]="!answered(question)" (click)="check(question)">Kiểm tra đáp án</button>
               }
             } @else if (question.type === 'essay') {
               <p class="hint" id="review-essay-help">Viết câu trả lời của em và tự đối chiếu sau khi lưu bài. Câu này không chấm đúng/sai.</p>

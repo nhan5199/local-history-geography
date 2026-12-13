@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as xlsx from 'xlsx';
-import { parseQuestionExcel } from './question-excel';
+import { parseQuestionExcel, parseTeacherWorkbook } from './question-excel';
 
 const headers = ['Loại câu hỏi', 'Câu hỏi', 'Lựa chọn', 'Đáp án', 'Giải thích'];
 
@@ -107,5 +107,43 @@ describe('question Excel import', () => {
   it('rejects rows beyond the 100-question limit instead of importing a prefix', async () => {
     const rows = Array.from({ length: 101 }, () => ['single', 'Một?', 'A|B', 'A', '']);
     await expect(parseQuestionExcel(workbookFile(rows), 'questions')).rejects.toThrow('100');
+  });
+
+  it('keeps the compass layout, repeated group labels and all-of-the-above order in review imports', async () => {
+    const file = workbookFile([
+      ['bản đồ', 'Chọn ô giữa', 'A|B|C|D|E|F|G|H|I', 'E', ''],
+      ['phân nhóm', 'Chọn nhóm', 'Lẻ|Chẵn|1|2|3', 'Lẻ|Chẵn|Lẻ', ''],
+      ['single', 'Chọn đáp án', 'Thứ nhất|Thứ hai|Cả 2 phương án trên', 'Cả 2 phương án trên', ''],
+    ]);
+    const items = await parseQuestionExcel(file, 'questions');
+    expect(items[0]).toMatchObject({ type: 'grid', options: 'ABCDEFGHI'.split(''), answers: ['E'] });
+    expect(items[1]).toMatchObject({ type: 'group', answers: ['Lẻ', 'Chẵn', 'Lẻ'] });
+    expect(items[2].options).toEqual(['Thứ nhất', 'Thứ hai', 'Cả 2 phương án trên']);
+    expect(items[2].answers[0]).toBe(items[2].options[2]);
+    await expect(parseQuestionExcel(file, 'game')).rejects.toThrow('Dòng 2');
+    await expect(parseQuestionExcel(workbookFile([['group', 'Phân loại', 'X|Y|1|2', 'X|Y', '']]), 'game'))
+      .rejects.toThrow('Dòng 2');
+  });
+
+  it.each([
+    ['grid', 'A|B|C|D|E|F|G|H', 'E'], ['grid', 'A|B|C|D|E|F|G|H|I', 'J'],
+    ['grid', 'A|B|C|D|E|F|G|H|I', 'A|B'], ['grid', 'A|B|C|D|E|F|G|H|A', 'A'],
+    ['group', 'I|II|A|B', 'I'], ['group', 'I|II|A|B', 'I|III'], ['group', 'I|I|A|B', 'I|I'],
+  ])('rejects invalid %s row: %s → %s', async (type, options, answers) => {
+    await expect(parseQuestionExcel(workbookFile([[], [type, 'X', options, answers, '']]), 'questions'))
+      .rejects.toThrow('Dòng 3');
+  });
+});
+
+describe('teacher bank compatibility', () => {
+  it('rejects a mixed workbook instead of dropping offline-only questions', async () => {
+    const row = ['single', 'Năm nào?', '1999|2000', '2000', ''];
+    for (const extra of [
+      ['grid', 'Ô giữa?', 'A|B|C|D|E|F|G|H|I', 'E', ''],
+      ['group', 'Phân loại', 'Lẻ|Chẵn|1|2', 'Lẻ|Chẵn', ''],
+    ]) {
+      await expect(parseTeacherWorkbook(workbookFile([row, extra]), 'questions')).rejects.toThrow('Ngân hàng');
+    }
+    await expect(parseTeacherWorkbook(workbookFile([row]), 'questions')).resolves.toHaveLength(1);
   });
 });

@@ -47,6 +47,7 @@ export class BookReader implements AfterViewInit {
   readonly missing = signal(false);
   readonly currentPage = signal(1);
   readonly pageCount = signal(0);
+  readonly hasNextSpread = signal(false);
   readonly readerReady = signal(false);
   readonly touchReady = signal(false);
   readonly navigationBusy = signal(false);
@@ -57,6 +58,7 @@ export class BookReader implements AfterViewInit {
   private abort: AbortController | null = null;
   private epoch = 0;
   private touchEpoch = 0;
+  private turnDestination: number | null = null;
   private turnUnlockTimer: ReturnType<typeof setTimeout> | null = null;
   private edgeTap: { id: number; x: number; y: number; left: number; width: number; time: number; page: number; direction: -1 | 1; moved: boolean } | null = null;
 
@@ -161,6 +163,12 @@ export class BookReader implements AfterViewInit {
       showCover: !popup, autoSize: !popup, showPageCorners: !reduced,
       usePortrait: true, flippingTime: reduced ? 1 : 650, mobileScrollSupport: false,
     });
+    // Preserve the page the reader requested, not a relative spread number.
+    // Finish before PageFlip's own resize listener reinterprets a pending turn.
+    const flip = this.flip;
+    window.addEventListener('resize', () => {
+      if (flip.getState() === 'flipping') flip.getRender().finishAnimation();
+    }, { capture: true, signal: this.abort!.signal });
     this.flip.on('flip', event => {
       this.currentPage.set(event.data + 1);
       this.clearTurnTimer();
@@ -172,6 +180,12 @@ export class BookReader implements AfterViewInit {
     });
     this.flip.on('changeState', event => {
       if (event.data === 'read') {
+        const destination = this.turnDestination;
+        this.turnDestination = null;
+        if (this.session === session && destination !== null && this.flip &&
+            !this.spreadPages(this.flip.getCurrentPageIndex(), session.pages.length, this.flip.getOrientation()).includes(destination)) {
+          this.flip.turnToPage(destination);
+        }
         this.releaseRetiredUrls(session);
         // A dragged corner may return without a flip event.
         if (this.session === session && !this.navigationBusy()) {
@@ -338,6 +352,8 @@ export class BookReader implements AfterViewInit {
     const token = ++this.touchEpoch;
     const current = this.flip.getCurrentPageIndex();
     const orientation = this.flip.getOrientation();
+    // The last two-page spread can begin one page before the end of the PDF.
+    this.hasNextSpread.set(this.destination(current, 1) < session.pages.length);
     const adjacent = [-1, 1].flatMap(direction =>
       this.spreadPages(this.destination(current, direction as -1 | 1), session.pages.length, orientation));
     this.touchReady.set(false);
@@ -437,6 +453,7 @@ export class BookReader implements AfterViewInit {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (direction > 0) flip.turnToNextPage(); else flip.turnToPrevPage();
     } else {
+      this.turnDestination = destination;
       if (direction > 0) flip.flipNext('bottom'); else flip.flipPrev('bottom');
     }
   }
@@ -474,6 +491,7 @@ export class BookReader implements AfterViewInit {
   private cleanup(): void {
     this.cancelEdgeTap();
     this.epoch++;
+    this.turnDestination = null;
     this.touchEpoch++;
     this.clearTurnTimer();
     this.readerReady.set(false);

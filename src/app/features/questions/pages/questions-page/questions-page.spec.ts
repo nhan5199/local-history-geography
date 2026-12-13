@@ -29,6 +29,33 @@ async function createPage(list: () => Promise<QuestionSet[]>, region = '') {
 }
 
 describe('Sổ ôn tập', () => {
+  it('sorts timeline ticks without changing the imported order and keeps the selection editable until submit', async () => {
+    const q = { ...base, topic: 'Trục thời gian', options: ['2015', '2005', '2010', '2000'], answers: ['2005'] };
+    const { page, click } = await createPage(async () => [makeSet('years', 'Trường em', 1, [q])]);
+    await click('.set-row');
+    expect([...page.querySelectorAll('.timeline button')].map(b => b.textContent!.trim())).toEqual(['2000', '2005', '2010', '2015']);
+    expect(q.options[0]).toBe('2015');
+    await click('.timeline button:first-child');
+    await click('.timeline button:nth-child(2)');
+    expect(page.querySelector('.year-key, #review-feedback')).toBeNull();
+    await click('.page-controls .submit');
+    expect(page.querySelector('.year-key:disabled')?.textContent).toContain('2005');
+    expect(page.querySelector('#practice-result')?.textContent).toContain('1/1');
+    await click('#practice-result .submit');
+    expect(page.querySelector('.year-key, .timeline [aria-pressed=true]')).toBeNull();
+  });
+
+  it('preserves ordinary single answers when the topic or the four year format does not match', async () => {
+    const q = { ...base, options: ['2015', '2005', '2010', '2000'], answers: ['2005'] };
+    const { page, click } = await createPage(async () => [makeSet('regular', 'Bài', 1, [q, { ...base, id: 'other', topic: 'Trục thời gian' }])]);
+    await click('.set-row');
+    expect(page.querySelectorAll('input[type=radio]')).toHaveLength(4);
+    await click('input[type=radio]');
+    expect(page.querySelector('#review-feedback')).not.toBeNull();
+    await click('.submit-next');
+    expect(page.querySelectorAll('input[type=radio]')).toHaveLength(2);
+  });
+
   it('opens the catalog initially, sorts the visible rows, and restores focus to the original row', async () => {
     const sets = [makeSet('ten', 'Bài 10', 10), makeSet('two', 'Bài 2', 30),
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
@@ -186,6 +213,30 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.page-num')?.textContent).toBe('Câu 1 / 3');
   });
 
+  it('allows keyboard users to reach C before grading, without changing checkbox behavior', async () => {
+    const { page, click, refresh } = await createPage(async () => []);
+    await click('.demo-button');
+    const inputs = page.querySelectorAll<HTMLInputElement>('.option input');
+    const key = (code: string) => document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: code, bubbles: true, cancelable: true }));
+    inputs[0].focus();
+    expect(key('ArrowDown')).toBe(false);
+    expect(document.activeElement).toBe(inputs[1]);
+    expect(key('ArrowRight')).toBe(false);
+    expect(document.activeElement).toBe(inputs[2]);
+    expect(page.querySelector('.feedback,input:checked')).toBeNull();
+    expect(key('Enter')).toBe(false);
+    await refresh();
+    expect(inputs[2].checked).toBe(true);
+    expect(document.activeElement).toBe(page.querySelector('#review-feedback'));
+    await click('.submit-next');
+    const box = page.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    box.focus();
+    expect(key('ArrowDown')).toBe(true);
+    expect(key('Enter')).toBe(true);
+    expect(box.checked).toBe(false);
+  });
+
   it('counts skipped questions and does not grade essays', async () => {
     const essay: LearningQuestion = { id: 'essay', type: 'essay', prompt: 'Giải thích', options: [], answers: ['Đáp án chuẩn\nGiải thích.'], explanation: '', context: 'Bảng số liệu' };
     const set = makeSet('mixed', 'Địa lí 10', 1, [base, { ...base, id: 'skip' }, essay, { ...essay, id: 'skip-essay' }]);
@@ -207,5 +258,32 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('textarea')?.readOnly).toBe(true);
     component.writeEssay(essay, 'Sửa sau nộp');
     expect(component.selection()['essay']).toEqual(['Bài của em']);
+  });
+
+  it('checks the map and each group position, keeps partial answers, then clears both on retry', async () => {
+    const grid = { ...base, type: 'grid' as const, prompt: 'Chọn ô giữa', options: 'ABCDEFGHI'.split(''), answers: ['E'] };
+    const group = { ...base, id: 'q2', type: 'group' as const, options: ['Lẻ', 'Chẵn', '1', '2', '3'], answers: ['Lẻ','Chẵn','Lẻ'] };
+    const { page, click, component, refresh } = await createPage(async () => [makeSet('qset', 'Sơ đồ', 1, [grid, group])]);
+    await click('.set-row');
+    await click('.mini-map button:nth-child(5)');
+    expect(page.querySelector('.feedback')).toBeNull();
+    await click('.check-answer');
+    expect(page.querySelector('.feedback.correct')).not.toBeNull();
+    await click('.submit-next');
+    const buttons = () => page.querySelectorAll<HTMLButtonElement>('.sort-item button');
+    buttons()[1].click(); await refresh();
+    expect(component.score().unanswered).toBe(1);
+    expect(page.querySelector<HTMLButtonElement>('.check-answer')?.disabled).toBe(true);
+    await click('.prev-question'); await click('.submit-next');
+    expect(buttons()[1].getAttribute('aria-pressed')).toBe('true');
+    buttons()[2].click(); buttons()[4].click(); await refresh();
+    await click('.check-answer');
+    expect(page.querySelectorAll('.sort-item .missed')).toHaveLength(2);
+    expect([...buttons()].every(b => b.disabled)).toBe(true);
+    await click('.submit');
+    expect(component.score()).toMatchObject({ total: 2, correct: 1, unanswered: 0 });
+    await click('.result .submit');
+    expect(component.score().unanswered).toBe(2);
+    expect(page.querySelector('[aria-pressed="true"].map-key,.question-card [aria-pressed="true"]')).toBeNull();
   });
 });

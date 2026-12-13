@@ -52,7 +52,7 @@
           <span>/ {{ pageCount() }}</span>
           <button type="submit" [disabled]="!readerReady() || navigationBusy()" aria-label="Chuyển đến trang đã nhập">Đi</button>
         </form>
-        <button type="button" (click)="next()" [disabled]="!readerReady() || navigationBusy() || currentPage() >= pageCount()" aria-label="Trang sau"><span>Trang sau</span> →</button>
+        <button type="button" (click)="next()" [disabled]="!readerReady() || navigationBusy() || !hasNextSpread()" aria-label="Trang sau"><span>Trang sau</span> →</button>
       </div>
       @if (navigationBusy()) { <p class="reader-progress" role="status">Đang chuẩn bị trang tiếp theo…</p> }
       <p class="reader-hint">{{ popup() ? 'Giữ rồi kéo góc giấy, bấm mép trang, hoặc dùng phím ← → để lật.' : 'Kéo góc trang, vuốt trên màn hình cảm ứng, hoặc dùng phím ← → để lật.' }}</p>

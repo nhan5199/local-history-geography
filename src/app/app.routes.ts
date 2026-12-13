@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, type Routes } from '@angular/router';
 import { SITE_NAME } from './shared/site-name';
+import type { TeacherPage } from './features/questions/pages/teacher-page/teacher-page';
 
 export const routes: Routes = [
   {
@@ -31,6 +32,8 @@ export const routes: Routes = [
   },
   {
     path: 'teacher',
+    canDeactivate: [(page: TeacherPage, _route, _state, next) =>
+      next.root.firstChild?.routeConfig?.path !== 'teacher/bank' || page.canOpenBank()],
     loadComponent: () => import('./features/questions/pages/teacher-page/teacher-page').then(module => module.TeacherPage),
     title: `Góc giáo viên · ${SITE_NAME}`,
   },

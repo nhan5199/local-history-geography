@@ -1,0 +1,57 @@
+.timeline {
+  margin-block: 1.2rem;
+  color: #35583e;
+  .time-direction, small { font-size: .88rem; font-weight: 750; }
+  .time-direction { display: flex; justify-content: space-between; }
+  .year-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    margin: .65rem 0;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 12px 12.5% auto;
+      height: 3px;
+      background: #64886b;
+    }
+  }
+  button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    border-radius: .65rem;
+    min-height: 60px;
+    padding: 0 0 .25rem;
+    font: 800 clamp(.87rem, 4vw, 1.22rem)/1.2 var(--ui-font, system-ui);
+    color: #294d3d;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    &:disabled { cursor: default; }
+    span {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      box-sizing: border-box;
+      color: white;
+      background: #fffdf1;
+      border: 3px solid #52775e;
+      border-radius: 50%;
+    }
+    &[aria-pressed=true] {
+      text-decoration: underline;
+      text-underline-offset: .2em;
+      span { background: #ffce65; border-color: #734912; transform: translateY(-3px) scale(1.15); }
+    }
+    &.year-key span { background: #12603f; border-color: #12603f; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button span { transition: transform .18s, background-color .18s; }
+    button:enabled:hover span { transform: translateY(-3px) scale(1.1); }
+  }
+}

@@ -12,6 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { DEMO_QUESTION_SETS } from '../../../questions/data/demo-question-sets';
+import { EXPEDITIONS, HEADINGS, expedition } from '../../utils/expeditions';
 import { isGameAnswerCorrect, type GameResponse } from '../../utils/game-scoring';
 
 interface MatchChoice { id: number; text: string }
@@ -31,7 +32,7 @@ function shuffled<T>(items: readonly T[]): T[] {
   selector: 'app-games-page',
   imports: [CatalogHeader, Reveal, NgTemplateOutlet, FormsModule, RegionFilter, SubjectFilter],
   templateUrl: './games-page.html',
-  styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss', './games-doors.scss'],
+  styleUrls: ['./games-page.scss', './games-stage.scss', './games-controls.scss', './games-interactions.scss', './games-doors.scss', './games-expeditions.scss'],
 })
 export class GamesPage {
   readonly query = signal('');
@@ -57,7 +58,7 @@ export class GamesPage {
   private matchObserver: ResizeObserver | null = null;
   private matchFrame = 0;
 
-  readonly demoSets = DEMO_QUESTION_SETS.filter(set => set.mode === 'game');
+  readonly demoSets = [...DEMO_QUESTION_SETS.filter(set => set.mode === 'game'), ...EXPEDITIONS];
   readonly sets = signal<QuestionSet[]>([]);
   readonly loading = signal(true);
   readonly error = signal(false);
@@ -79,6 +80,8 @@ export class GamesPage {
   readonly finished = signal(false);
   readonly displayOptions = signal<string[]>([]);
   readonly ordered = signal<string[]>([]);
+  readonly orderStatus = signal('');
+  readonly useFillSlots = typeof Intl.Segmenter === 'function';
   readonly matchChoices = signal<MatchChoice[]>([]);
   readonly matches = signal<(number | null)[]>([]);
   readonly selectedLeft = signal<number | null>(null);
@@ -102,16 +105,21 @@ export class GamesPage {
     }));
   });
   readonly question = computed(() => this.rounds()[this.index()] ?? null);
+  readonly mechanic = computed(() => expedition(this.question()));
+  readonly turns = signal(0);
+  readonly recalling = signal(false);
+  readonly heading = computed(() => HEADINGS[((this.turns() % 4) + 4) % 4]);
   readonly progress = computed(() => this.rounds().length ? Math.round((this.index() / this.rounds().length) * 100) : 0);
   readonly ready = computed(() => {
     const question = this.question();
     if (!question) return false;
+    if (this.mechanic() === 'memory') return this.recalling() && this.selected().length === question.answers.length;
     switch (question.type) {
       case 'single': case 'multiple': case 'yesno': return this.selected().length > 0;
       case 'order': return this.ordered().length > 0;
       case 'match': return this.matches().length === question.options.length && this.matches().every(id => id !== null);
       case 'fill': return !!this.filled().trim();
-      case 'essay': return false;
+      default: return false;
     }
   });
 
@@ -143,7 +151,9 @@ export class GamesPage {
 
   doorKey(set: QuestionSet, demo: boolean): string { return (demo ? 'mau:' : 'lop:') + set.id; }
   doorColor(index: number): string { return ['door-green', 'door-clay', 'door-ink'][index % 3]; }
-  doorSymbol(set: QuestionSet): 'quiz' | 'puzzle' | 'pin' {
+  doorSymbol(set: QuestionSet): 'quiz' | 'puzzle' | 'pin' | 'compass' | 'memory' {
+    const game = expedition(set.questions[0]);
+    if (game && set.questions.every(q => expedition(q) === game)) return game;
     if (set.questions.some(q => q.type === 'match' || q.type === 'order') && set.questions.every(q => q.type === 'match' || q.type === 'order')) return 'puzzle';
     const title = set.title.toLocaleLowerCase('vi');
     if (title.includes('địa danh') || title.includes('bản đồ')) return 'pin';
@@ -253,18 +263,42 @@ export class GamesPage {
     this.correct.set(false);
     this.selected.set([]);
     this.filled.set('');
+    this.recalling.set(false);
+    this.turns.set(Math.max(0, HEADINGS.indexOf(question?.context ?? '')));
     this.selectedLeft.set(null);
     this.matches.set(question?.options.map(() => null) ?? []);
     this.displayOptions.set(shuffled(question?.options ?? []));
+    this.orderStatus.set('');
     this.ordered.set(shuffled(question?.options ?? []));
     this.matchChoices.set(shuffled((question?.answers ?? []).map((text, id) => ({ id, text }))));
     if (question?.type === 'match') this.focusAfterRender('.match-grid', false, () => this.observeMatches());
+  }
+
+  rotate(delta: -1 | 1): void {
+    if (this.checked() || this.mechanic() !== 'compass') return;
+    this.turns.update(t => t + delta);
+    this.choose(this.heading());
+  }
+
+  turnKey(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    if (!event.repeat) this.rotate(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+
+  toggleRecall(): void {
+    if (this.checked() || this.mechanic() !== 'memory') return;
+    this.selected.set([]);
+    this.recalling.update(value => !value);
+    this.focusAfterRender(this.recalling() ? '.pack-grid button' : '.pack-study', false);
   }
 
   choose(value: string): void {
     if (this.checked()) return;
     const question = this.question();
     if (question?.type === 'multiple') {
+      if (this.mechanic() === 'memory' && (!this.recalling() ||
+          (!this.isSelected(value) && this.selected().length >= question.answers.length))) return;
       this.selected.update(values => values.includes(value) ? values.filter(item => item !== value) : [...values, value]);
     } else {
       this.selected.set([value]);
@@ -274,12 +308,24 @@ export class GamesPage {
   isSelected(value: string): boolean { return this.selected().includes(value); }
 
   moveItem(from: number, to: number): void {
-    if (this.checked() || to < 0 || to >= this.ordered().length || from === to) return;
-    this.ordered.update(items => {
-      const next = [...items];
-      next.splice(to, 0, ...next.splice(from, 1));
-      return next;
-    });
+    const items = this.ordered();
+    if (this.checked() || from < 0 || from >= items.length || to < 0 || to >= items.length || from === to) return;
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    this.ordered.set(next);
+    this.orderStatus.set(`${items[from]}: vị trí ${to + 1}/${items.length}.`);
+  }
+
+  stepItem(index: number, delta: -1 | 1): void {
+    const target = index + delta;
+    if (this.checked() || this.drag || target < 0 || target >= this.ordered().length) return;
+    this.moveItem(index, target);
+    // The destination button may be disabled at an edge. Follow the row instead.
+    runInInjectionContext(this.injector, () => afterNextRender(() => {
+      const row = this.host.nativeElement.querySelector(`[data-order-index="${target}"]`);
+      row?.focus({ preventScroll: true });
+      row?.scrollIntoView({ block: 'nearest' });
+    }));
   }
 
   orderPointerDown(event: PointerEvent, index: number): void {
@@ -289,6 +335,13 @@ export class GamesPage {
     element.setPointerCapture(event.pointerId);
   }
 
+  private insideOrderList(element: HTMLElement, event: PointerEvent): boolean {
+    // The translated card follows the pointer outside the list and can hit itself.
+    const bounds = element.closest('.order-list')?.getBoundingClientRect();
+    return !!bounds && event.clientX >= bounds.left && event.clientX < bounds.right
+      && event.clientY >= bounds.top && event.clientY < bounds.bottom;
+  }
+
   orderPointerMove(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
@@ -296,6 +349,11 @@ export class GamesPage {
     drag.active = true;
     this.dragging.set(drag.source);
     this.dragOffset.set({ x: event.clientX - drag.startX, y: event.clientY - drag.startY });
+    if (!this.insideOrderList(drag.element, event)) {
+      this.dropTarget.set(null);
+      event.preventDefault();
+      return;
+    }
     const row = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-order-index]');
     let target = row ? Number(row.dataset['orderIndex']) : null;
     if (target === drag.source) {
@@ -319,7 +377,9 @@ export class GamesPage {
   orderPointerUp(event: PointerEvent): void {
     const drag = this.drag;
     if (!drag || event.pointerId !== drag.pointerId) return;
-    if (drag.active && this.dropTarget() !== null) this.moveItem(drag.source, drag.target);
+    if (drag.active && this.dropTarget() !== null && this.insideOrderList(drag.element, event)) {
+      this.moveItem(drag.source, drag.target);
+    }
     this.cancelDrag();
   }
 
@@ -333,12 +393,9 @@ export class GamesPage {
   }
 
   orderKeydown(event: KeyboardEvent, index: number): void {
-    if (this.checked() || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    if (event.currentTarget !== event.target || this.checked() || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
     event.preventDefault();
-    const target = Math.max(0, Math.min(this.ordered().length - 1, index + (event.key === 'ArrowUp' ? -1 : 1)));
-    if (target === index) return;
-    this.moveItem(index, target);
-    this.focusAfterRender(`[data-order-index="${target}"]`, false);
+    this.stepItem(index, event.key === 'ArrowUp' ? -1 : 1);
   }
 
   chooseLeft(index: number): void {
@@ -422,6 +479,8 @@ export class GamesPage {
     this.correct.set(correct);
     this.checked.set(true);
     if (correct) this.score.update(points => points + 10);
+    // Checking replaces the previous action. Keep keyboard users in the round.
+    this.focusAfterRender('.question-panel .action', false);
   }
 
   next(): void {

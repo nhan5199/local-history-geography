@@ -72,6 +72,12 @@ export class CatalogHeader {
     event.preventDefault();
     this.close(true);
   }
+  @HostListener('document:focusin', ['$event'])
+  protected onFocusIn(event: FocusEvent): void {
+    if (this.open() && !event.composedPath().includes(this.toolbar().nativeElement)) {
+      this.close(false);
+    }
+  }
   @HostListener('document:click', ['$event'])
   protected outside(event: MouseEvent): void {
     if (!this.open() || event.composedPath().some(node => node === this.toggle().nativeElement || (node instanceof HTMLElement && node.classList.contains('popup') && this.toolbar().nativeElement.contains(node)))) return;

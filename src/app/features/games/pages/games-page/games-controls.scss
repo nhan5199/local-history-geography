@@ -64,6 +64,8 @@
 }
 .order-text {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 800;
 }
 .move-controls {
@@ -71,13 +73,36 @@
   gap: 0.25rem;
 }
 .move-controls button {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 1px solid #b4cbb5;
   border-radius: 0.5rem;
   background: #eff7ed;
   color: #285f4d;
   font-weight: 900;
+}
+.move-controls svg {
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+.move-controls button:focus-visible {
+  outline: 3px solid #285f4d;
+  outline-offset: 1px;
+}
+.move-controls button:disabled {
+  background: #f5f5f5;
+  color: #727d79;
+}
+@media (max-width: 520px) {
+  .order-list li { padding-inline: .35rem; gap: .35rem; }
+  .order-grip { display: none; }
 }
 .match-grid {
   display: grid;

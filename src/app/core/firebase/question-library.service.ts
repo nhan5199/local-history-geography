@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { RealtimeDatabaseService } from './realtime-database.service';
 import { TeacherAuthService } from './teacher-auth.service';
 import { PublicCatalogContext } from '../../shared/data-access/public-catalog-context';
-import type { BankQuestion, LearningQuestion, QuestionSet, QuestionType } from './question.models';
+import { supportedQuestion } from './question.models';
+import type { BankQuestion, LearningQuestion, QuestionSet } from './question.models';
 import { readRegionIds } from '../../shared/data-access/region-tags';
 import { normalizeSubject, validSubject } from './question-subjects';
 import { CURRICULUM_LIMITS, validCurriculumText } from './question-curriculum';
@@ -10,7 +11,6 @@ import { requireUniqueQuestionContent, uniqueQuestionContent } from './question-
 
 export type QuestionMode = QuestionSet['mode'];
 interface Catalog { sets: QuestionSet[]; occupied: Set<string> }
-const TYPES: readonly QuestionType[] = ['single', 'multiple', 'yesno', 'order', 'match', 'fill', 'essay'];
 export const QUESTION_CATALOG_LIMIT = 100;
 const ID_PATTERN = /^[a-zA-Z0-9_-]{1,80}$/;
 const BANK_PAGE_SIZE = 25;
@@ -48,9 +48,7 @@ export function validateLearningQuestion(value: unknown, mode: QuestionMode): va
   if (!value || typeof value !== 'object') return false;
   const q = value as Record<string, unknown>;
   if (typeof q['id'] !== 'string' || !ID_PATTERN.test(q['id']) ||
-      !TYPES.includes(q['type'] as QuestionType) ||
-      (mode === 'questions' && !['single', 'multiple', 'yesno', 'essay'].includes(q['type'] as string)) ||
-      (mode === 'game' && q['type'] === 'essay') ||
+      !supportedQuestion(q['type'], mode) ||
       typeof q['prompt'] !== 'string' || !q['prompt'].trim() || q['prompt'].length > 4000 ||
       typeof q['explanation'] !== 'string' || q['explanation'].length > 6000 ||
       (q['subject'] !== undefined && !validSubject(q['subject'])) ||
@@ -63,6 +61,12 @@ export function validateLearningQuestion(value: unknown, mode: QuestionMode): va
   const answers = q['answers'] as string[];
   if (new Set(options).size !== options.length) return false;
   switch (q['type']) {
+    case 'grid': // Nine distinct place names in row-major order, north at the top.
+      return options.length === 9 && options.every(name => name.length <= 40) &&
+        answers.length === 1 && options.includes(answers[0]);
+    case 'group': // Two labels, then 2–8 items. A given label can be correct for multiple items.
+      return options.length >= 4 && options[0].length <= 48 && options[1].length <= 48 &&
+        answers.length === options.length - 2 && answers.every(answer => options.slice(0, 2).includes(answer));
     case 'single': case 'multiple':
       return options.length >= 2 && answers.length >= 1 &&
         (q['type'] === 'multiple' || answers.length === 1) &&
