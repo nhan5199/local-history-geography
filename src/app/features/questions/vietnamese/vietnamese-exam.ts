@@ -1,10 +1,11 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
 import { type VietnameseExam, type ExamQuestion, itemCorrect, objectiveMaximum, pointsFor } from './vietnamese-exams';
 
 export const createVietnameseAttempt=()=>({
  answers:signal<Record<number,string[]>>({}),
  writingChoice:signal<number|null>(null),
  writingAnswers:signal<Record<number,string>>({}),
+ orders:signal<Record<number,number[]>>({}),
  submitted:signal(false),
 });
 export type VietnameseAttempt=ReturnType<typeof createVietnameseAttempt>;
@@ -12,9 +13,9 @@ export type VietnameseAttempt=ReturnType<typeof createVietnameseAttempt>;
 @Component({
  selector:'app-vietnamese-exam',
  templateUrl:'./vietnamese-exam.html',
- styleUrl:'./vietnamese-exam.scss',
+ styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss'],
 })
-export class VietnameseExamComponent {
+export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly exam=input.required<VietnameseExam>();
  private readonly host: ElementRef<HTMLElement>=inject(ElementRef);
  // In-memory page attempt only: no DB, session storage, or personal data.
@@ -28,6 +29,137 @@ export class VietnameseExamComponent {
  readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
  readonly pointsFor=pointsFor;
  readonly itemCorrect=itemCorrect;
+ readonly openCombo=signal<string|null>(null);
+ readonly selectedMatch=signal<Record<number,number|null>>({});
+ readonly matchStatus=signal('');
+ readonly matchLines=signal<Record<number,{x1:number;y1:number;x2:number;y2:number;color:string}[]>>({});
+ private resizeObserver?:ResizeObserver;
+ private lineFrame=0;
+ ngAfterViewInit():void {
+   if(typeof ResizeObserver!=='undefined'){
+     this.resizeObserver=new ResizeObserver(()=>this.queueMatchLines());
+     this.host.nativeElement.querySelectorAll('.viet-match-board').forEach(node=>this.resizeObserver!.observe(node));
+   }
+   this.queueMatchLines();
+ }
+ ngOnDestroy():void {this.resizeObserver?.disconnect();if(this.lineFrame)cancelAnimationFrame(this.lineFrame);}
+ matchOptions(q:ExamQuestion):string[] {return q.items[0]?.options??[];}
+ matchColor(i:number):string {return ['#287d78','#3675a8','#6155a4','#947a18'][i%4];}
+ selectedLeft(q:ExamQuestion):number|null {return this.selectedMatch()[q.number]??null;}
+ selectMatchLeft(q:ExamQuestion,i:number):void {
+   if(this.submitted())return;
+   this.selectedMatch.update(prev=>({...prev,[q.number]:i}));
+   this.matchStatus.set('Đã chọn '+q.items[i].prompt+'. Chọn một ý ở cột B.');
+ }
+ selectMatchRight(q:ExamQuestion,value:string):void {
+   if(this.submitted())return;
+   const i=this.selectedLeft(q);if(i===null)return;
+   const existing=this.answer(q.number,i);
+   this.setAnswer(q.number,i,existing===value?'':value);
+   this.matchStatus.set(existing===value?'Đã bỏ nối '+q.items[i].prompt:'Đã nối '+q.items[i].prompt+' với '+value);
+   this.queueMatchLines();
+ }
+ private queueMatchLines():void {
+   if(typeof requestAnimationFrame==='undefined'||this.lineFrame)return;
+   this.lineFrame=requestAnimationFrame(()=>{this.lineFrame=0;this.measureMatchLines();});
+ }
+ private measureMatchLines():void {
+   const next:Record<number,{x1:number;y1:number;x2:number;y2:number;color:string}[]>={};
+   for(const q of this.exam().questions.filter(item=>item.kind==='match')){
+     const board=this.host.nativeElement.querySelector<HTMLElement>(`[data-match-question="${q.number}"]`);if(!board)continue;
+     const rect=board.getBoundingClientRect();
+     next[q.number]=q.items.flatMap((_,i)=>{
+       const value=this.answer(q.number,i),j=this.matchOptions(q).indexOf(value);if(j<0)return [];
+       const left=board.querySelector<HTMLElement>(`[data-match-left="${i}"] .match-dot`),right=board.querySelector<HTMLElement>(`[data-match-right="${j}"] .match-dot`);if(!left||!right)return [];
+       const l=left.getBoundingClientRect(),r=right.getBoundingClientRect();
+       return [{x1:l.left+l.width/2-rect.left,y1:l.top+l.height/2-rect.top,x2:r.left+r.width/2-rect.left,y2:r.top+r.height/2-rect.top,color:this.matchColor(i)}];
+     });
+   }
+   this.matchLines.set(next);
+ }
+
+ private readonly drag=signal<{question:number,item:number,pointer:number,moved:boolean,original:number[],answers:string[]}|null>(null);
+ readonly orderStatus=signal('');
+ orderIndexes(q:ExamQuestion):number[] {return this.attempt().orders()[q.number]??q.items.map((_,i)=>i);}
+ orderAnswered(q:ExamQuestion):boolean {return q.items.every((_,i)=>!!this.answer(q.number,i));}
+ moveOrder(q:ExamQuestion,from:number,to:number,save=true):void {
+   if(this.submitted()||from===to||to<0||to>=q.items.length)return;
+   const next=[...this.orderIndexes(q)];const [moved]=next.splice(from,1);next.splice(to,0,moved);
+   this.attempt().orders.update(prev=>({...prev,[q.number]:next}));
+   this.answers.update(prev=>({...prev,[q.number]:[]}));
+   if(save)this.saveOrder(q);else this.orderStatus.set(`Đã chuyển ý tới vị trí ${to+1}.`);
+ }
+ orderKey(event:KeyboardEvent,q:ExamQuestion,item:number):void {
+   if(this.submitted()||!['ArrowUp','ArrowDown'].includes(event.key))return;
+   event.preventDefault();const from=this.orderIndexes(q).indexOf(item);const to=from+(event.key==='ArrowUp'?-1:1);
+   this.moveOrder(q,from,to);
+   requestAnimationFrame(()=>this.host.nativeElement.querySelector<HTMLElement>(`[data-order-question="${q.number}"][data-order-item="${item}"]`)?.focus());
+ }
+ private saveOrder(q:ExamQuestion):void {
+   if(this.submitted())return;
+   const ranks=Array.from({length:q.items.length},()=> '');
+   this.orderIndexes(q).forEach((item,i)=>ranks[item]=String(i+1));
+   this.answers.update(prev=>({...prev,[q.number]:ranks}));this.orderStatus.set('Đã lưu thứ tự.');
+ }
+ dragStart(event:PointerEvent,q:ExamQuestion,item:number):void {
+   if(this.submitted()||event.button!==0)return;
+   const row=event.currentTarget as HTMLElement;const target=event.target as HTMLElement;
+   if(target.closest('button'))return;
+   const list=row.closest<HTMLElement>('.viet-order-list');
+   if(!list)return;event.preventDefault();list.setPointerCapture(event.pointerId);
+   this.drag.set({question:q.number,item,pointer:event.pointerId,moved:false,original:[...this.orderIndexes(q)],answers:[...(this.answers()[q.number]??[])]});
+ }
+ draggingItem(q:ExamQuestion,item:number):boolean {const d=this.drag();return d?.question===q.number&&d.item===item;}
+ dragMove(event:PointerEvent,q:ExamQuestion):void {
+   const d=this.drag();if(!d||d.pointer!==event.pointerId||d.question!==q.number)return;
+   const target=this.host.nativeElement.ownerDocument.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('.viet-order-row');
+   if(!target||target.dataset['orderQuestion']!==String(q.number))return;
+   const to=Number(target.dataset['orderPosition']); const from=this.orderIndexes(q).indexOf(d.item);
+   if(Number.isInteger(to)&&from>=0&&from!==to){this.moveOrder(q,from,to,false);this.drag.set({...d,moved:true});}
+ }
+ dragEnd(event:PointerEvent,q:ExamQuestion):void {
+   const d=this.drag();if(!d||d.pointer!==event.pointerId||d.question!==q.number)return;
+   this.drag.set(null);
+   if(!d.moved)return;
+   if(event.type==='pointerup')this.saveOrder(q);
+   else{this.attempt().orders.update(prev=>({...prev,[q.number]:d.original}));this.answers.update(prev=>({...prev,[q.number]:d.answers}));this.orderStatus.set('Đã hủy kéo thả.');}
+ }
+
+ readonly activeOption=signal(0);
+ comboId(q:number,i:number):string {return `viet-row-${q}-${i}`;}
+ comboOptions(options:string[]):string[] {return ['',...options];}
+ comboOpen(q:number,i:number):boolean {return this.openCombo()===this.comboId(q,i);}
+ openDropdown(q:number,i:number,options:string[]):void {
+   if(this.submitted())return;
+   this.activeOption.set(Math.max(0,this.comboOptions(options).indexOf(this.answer(q,i))));
+   this.openCombo.set(this.comboId(q,i));
+ }
+ closeDropdown():void {this.openCombo.set(null);}
+ toggleDropdown(q:number,i:number,options:string[]):void {
+   if(this.comboOpen(q,i))this.closeDropdown();else this.openDropdown(q,i,options);
+ }
+ chooseDropdown(q:number,i:number,value:string):void {
+   this.setAnswer(q,i,value); this.closeDropdown();
+ }
+ dropdownKey(event:KeyboardEvent,q:number,i:number,options:string[]):void {
+   if(this.submitted())return;
+   const open=this.comboOpen(q,i);
+   const last=options.length;
+   switch(event.key){
+     case 'ArrowDown': case 'ArrowUp':
+       event.preventDefault();
+       if(!open){this.openDropdown(q,i,options); if(!this.answer(q,i))this.activeOption.set(event.key==='ArrowDown'?1:last);}
+       else this.activeOption.update(index=>Math.min(last,Math.max(0,index+(event.key==='ArrowDown'?1:-1))));
+       break;
+     case 'Home': case 'End':
+       event.preventDefault(); if(!open)this.openDropdown(q,i,options); this.activeOption.set(event.key==='Home'?0:last); break;
+     case 'Enter': case ' ':
+       event.preventDefault(); if(open)this.chooseDropdown(q,i,this.comboOptions(options)[this.activeOption()]??'');else this.openDropdown(q,i,options); break;
+     case 'Escape':
+       if(open){event.preventDefault();this.closeDropdown();} break;
+     case 'Tab': this.closeDropdown(); break;
+   }
+ }
  readonly displayNumber=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
  readonly segments=(s:string)=>s.split('**').map((part,i)=>({part,bold:i%2===1}));
  readonly isPoem=computed(()=>this.exam().id==='tieng-viet-5-sac-mau-em-yeu');
@@ -48,11 +180,13 @@ export class VietnameseExamComponent {
  selectWriting(i:number):void {if(!this.submitted())this.writingChoice.set(i);}
  submit():void {
    if(this.submitted())return;
-   this.submitted.set(true);
+   this.closeDropdown();
+   this.submitted.set(true);this.queueMatchLines();
    setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#viet-result')?.focus(),0);
  }
  retry():void {
-   this.answers.set({}); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
+   this.closeDropdown();this.selectedMatch.set({});this.matchStatus.set('');this.matchLines.set({});
+   this.answers.set({}); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
    setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#viet-passage-title')?.focus(),0);
  }
 }

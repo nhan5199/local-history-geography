@@ -11,7 +11,7 @@ export interface ExamQuestion {
   level: number;
   points: number;
   prompt: string;
-  kind: 'single' | 'rows' | 'free';
+  kind: 'single' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
   context?: string;
   items: ExamItem[];
   solution: string;
@@ -32,10 +32,9 @@ const rows = (number: number, level: number, points: number, prompt: string, ite
   ({number, level, points, prompt, kind: 'rows', items, solution, context});
 const free = (number: number, level: number, points: number, prompt: string, solution: string, context?: string, annotation?: string): ExamQuestion =>
   ({number, level, points, prompt, kind: 'free', items: [], solution, context, annotation});
-const tf = ['Đ', 'S'];
+const tf = ['Đúng', 'Sai'];
 const triAnMatch = ['a. Một quả cầu lửa', 'b. Những chú rùa khổng lồ đang say ngủ'];
 const colorMatch = ['a. Áo mẹ, đất đai, gỗ rừng bát ngát', 'b. Hòn than, đôi mắt bé, màn đêm yên tĩnh', 'c. Trang giấy, hoa hồng bạch, mái tóc bà', 'd. Đồng bằng, rừng núi, biển, bầu trời'];
-const rank = ['1', '2', '3', '4'];
 const meanings = ['Nghĩa gốc', 'Nghĩa chuyển'];
 export const VIETNAMESE_EXAMS: VietnameseExam[] = [
 {
@@ -55,8 +54,8 @@ Bố bảo em, hồ Trị An không chỉ đẹp mà còn quý giá lắm. Nư�
  glossary: ['Hồ Trị An: hồ nước nhân tạo rất lớn ở Đồng Nai, được tạo ra khi xây nhà máy thuỷ điện Trị An trên sông Đồng Nai.', 'Voan: vải mỏng, nhẹ, trong.', 'Thuyền nan: thuyền nhỏ đan bằng tre.'],
  questions: [
  mc(1,1,'Bạn nhỏ được bố đưa đi ngắm hồ Trị An vào thời điểm nào?', ['A. Một buổi chiều mùa hè.', 'B. Một đêm trăng sáng.', 'C. Một buổi sáng đầu đông.', 'D. Một buổi trưa nắng gắt.'],'C. Một buổi sáng đầu đông.','C. Một buổi sáng đầu đông.'),
- rows(2,1,.5,'Nối hình ảnh ở cột A với hình ảnh được dùng để so sánh ở cột B.',[{prompt:'1. Những hòn đảo nhỏ',options:triAnMatch,answer:triAnMatch[1]}, {prompt:'2. Ông mặt trời',options:triAnMatch,answer:triAnMatch[0]}],'1 – b; 2 – a. Mỗi cặp đúng: 0,25 điểm.'),
- rows(3,1,.5,'Điền Đ (đúng) hoặc S (sai) vào chỗ chấm.', [{prompt:'a) Người dân làng chài ra khơi từ sớm.',options:tf,answer:'Đ'}, {prompt:'b) Khi bạn nhỏ đến hồ, gió mang theo mùi hương của hoa sen.',options:tf,answer:'S'}],'a) Đ; b) S. Mỗi ý đúng: 0,25 điểm.'),
+ {...rows(2,1,.5,'Nối hình ảnh ở cột A với hình ảnh được dùng để so sánh ở cột B.',[{prompt:'1. Những hòn đảo nhỏ',options:triAnMatch,answer:triAnMatch[1]}, {prompt:'2. Ông mặt trời',options:triAnMatch,answer:triAnMatch[0]}],'1 - b,\n2 - a\nMỗi cặp đúng: 0,25 điểm.'),kind:'match'},
+ {...rows(3,1,.5,'Chọn Đúng hoặc Sai cho mỗi ý sau.', [{prompt:'a) Người dân làng chài ra khơi từ sớm.',options:tf,answer:'Đúng'}, {prompt:'b) Khi bạn nhỏ đến hồ, gió mang theo mùi hương của hoa sen.',options:tf,answer:'Sai'}],'a) Đúng; b) Sai. Mỗi ý đúng: 0,25 điểm.'),kind:'matrix'},
  free(4,2,1,'Vì sao bố nói hồ Trị An không chỉ đẹp mà còn quý giá? Nêu hai lợi ích của hồ.','Nước hồ phục vụ phát điện, đưa ánh sáng đến nhiều nhà (0,5); hồ cho cá tôm nuôi sống người dân quanh vùng (0,5).'),
  free(5,2,1,'Bài văn tả cảnh theo trình tự nào? Cách miêu tả ấy giúp em hình dung sự thay đổi của cảnh hồ ra sao?','Trình tự thời gian: từ lúc trời còn mờ tối đến khi mặt trời mọc và buổi sáng trên hồ (0,5). Người đọc thấy cảnh hồ từ yên ả, mờ sương trở nên sáng đẹp, nhộn nhịp (0,5).'),
  free(6,3,1,'Nếu cùng bạn bè đến tham quan hồ Trị An, em sẽ làm gì để thực hiện lời hứa giữ cho hồ luôn trong xanh của bạn nhỏ? Viết 2 – 3 câu, nêu hai việc cụ thể.','Ví dụ: Em không xả rác xuống hồ, luôn bỏ rác đúng nơi. Em cùng bạn thu gom rác ở bờ hồ khi có người lớn hướng dẫn. Mỗi việc làm phù hợp: 0,5.'),
@@ -140,23 +139,23 @@ Dành cho em ngoan.
 Em yêu tất cả
 Sắc màu Việt Nam.`,
  questions:[
- rows(1,1,.5,'Nối mỗi màu sắc ở cột A với nhóm hình ảnh phù hợp ở cột B theo nội dung bài thơ.',[{prompt:'1. Màu xanh',options:colorMatch,answer:colorMatch[3]},{prompt:'2. Màu đen',options:colorMatch,answer:colorMatch[1]}],'1 – d; 2 – b. Nối đúng mỗi ý: 0,25 điểm.'),
+ {...rows(1,1,.5,'Nối mỗi màu sắc ở cột A với nhóm hình ảnh phù hợp ở cột B theo nội dung bài thơ.',[{prompt:'1. Màu xanh',options:colorMatch,answer:colorMatch[3]},{prompt:'2. Màu đen',options:colorMatch,answer:colorMatch[1]}],'1 - d,\n2 - b\nMỗi cặp đúng: 0,25 điểm.'),kind:'match'},
  rows(2,1,.5,'Điền từ ngữ thích hợp vào chỗ chấm dựa vào nội dung bài thơ.',[{prompt:'a) Hình ảnh “Áo mẹ sờn bạc” gắn với màu …',answer:'nâu'},{prompt:'b) Hình ảnh “Nét mực chữ em” gắn với màu …',answer:'tím'}],'a) nâu; b) tím. Điền đúng mỗi ý: 0,25 điểm.'),
- rows(3,1,1,'Đánh số 1, 2, 3, 4 vào ô trống theo đúng thứ tự các ý trong bài thơ.',[
- {prompt:'Màu vàng của lúa đồng, hoa cúc, nắng trời.',options:rank,answer:'2'},
- {prompt:'Màu đỏ của máu con tim, lá cờ, khăn quàng.',options:rank,answer:'1'},
- {prompt:'Màu nâu của áo mẹ, đất đai, gỗ rừng.',options:rank,answer:'4'},
- {prompt:'Màu trắng của trang giấy, hoa hồng bạch, mái tóc bà.',options:rank,answer:'3'}],'Thứ tự từ trên xuống: 2 – 1 – 4 – 3. Điền đúng mỗi số: 0,25 điểm.'),
- rows(4,2,.5,'Dựa vào nội dung bài thơ, ghi Đ vào ô trống trước ý đúng, ghi S vào ô trống trước ý sai.',[
- {prompt:'Hình ảnh máu con tim gợi lên màu đỏ gần gũi, thiêng liêng như sự sống.',options:tf,answer:'Đ'},
- {prompt:'Bạn nhỏ yêu màu đỏ chỉ vì đó là một màu sắc rực rỡ, bắt mắt.',options:tf,answer:'S'}],'Ý thứ nhất: Đ; ý thứ hai: S. Ghi đúng mỗi ý: 0,25 điểm.'),
+ {...rows(3,1,1,'Kéo thả các ý để sắp xếp theo đúng thứ tự trong bài thơ.',[
+ {prompt:'Màu vàng của lúa đồng, hoa cúc, nắng trời.',answer:'2'},
+ {prompt:'Màu đỏ của máu con tim, lá cờ, khăn quàng.',answer:'1'},
+ {prompt:'Màu nâu của áo mẹ, đất đai, gỗ rừng.',answer:'4'},
+ {prompt:'Màu trắng của trang giấy, hoa hồng bạch, mái tóc bà.',answer:'3'}],'Thứ tự đúng: Màu đỏ – Màu vàng – Màu trắng – Màu nâu (vị trí các dòng ban đầu: 2 – 1 – 4 – 3). Mỗi vị trí đúng: 0,25 điểm.'),kind:'order'},
+ {...rows(4,2,.5,'Dựa vào nội dung bài thơ, chọn Đúng hoặc Sai cho mỗi ý sau.',[
+ {prompt:'Hình ảnh máu con tim gợi lên màu đỏ gần gũi, thiêng liêng như sự sống.',options:tf,answer:'Đúng'},
+ {prompt:'Bạn nhỏ yêu màu đỏ chỉ vì đó là một màu sắc rực rỡ, bắt mắt.',options:tf,answer:'Sai'}],'Ý thứ nhất: Đúng; ý thứ hai: Sai. Chọn đúng mỗi ý: 0,25 điểm.'),kind:'matrix'},
  mc(5,2,'Bài thơ muốn nói lên điều gì? Khoanh vào chữ cái trước câu đúng.',['A. Niềm say mê vẽ tranh bằng nhiều hộp màu khác nhau','B. Bạn nhỏ chỉ yêu thích màu đỏ và màu xanh da trời','C. Tình yêu quê hương qua những sắc màu thân thuộc','D. Cách pha trộn các màu sắc để vẽ một bức tranh đẹp'],'C. Tình yêu quê hương qua những sắc màu thân thuộc','C. Khoanh đúng: 0,5 điểm.'),
  free(6,2,.5,'Hình ảnh “Áo mẹ sờn bạc” gợi cho em cảm nhận gì về người mẹ?','Hình ảnh gợi lên sự tần tảo, vất vả, giản dị của mẹ khi chăm lo cho gia đình.\nNêu được một cảm nhận hợp lí: 0,5 điểm.'),
  free(7,2,.5,'Điệp ngữ nào được sử dụng ở đầu mỗi khổ thơ sau? Điệp ngữ đó có tác dụng gì?','Điệp ngữ: “Em yêu màu”. Tác dụng: nhấn mạnh tình yêu tha thiết của bạn nhỏ đối với những sắc màu, cảnh vật của quê hương; tạo nhịp điệu cho bài thơ.\nChỉ đúng điệp ngữ: 0,25 điểm; nêu đúng tác dụng: 0,25 điểm.','Em yêu màu đỏ:\nNhư máu con tim,\nLá cờ Tổ quốc,\nKhăn quàng đội viên.\n\nEm yêu màu xanh:\nĐồng bằng, rừng núi,\nBiển đầy cá tôm,\nBầu trời cao vợi.'),
  free(8,3,1,'Em sẽ làm gì để thể hiện tình yêu với quê hương?','Ví dụ: Em sẽ giữ gìn vệ sinh nơi công cộng, không xả rác, chăm sóc cây xanh để quê hương luôn xanh, sạch, đẹp.\nNêu được việc làm cụ thể, phù hợp, diễn đạt rõ: 1,0 điểm; nêu ý chung chung nhưng phù hợp: 0,5 điểm.'),
- rows(9,1,.5,'Gạch chân dưới từ khác từ loại trong mỗi dòng sau:',[{prompt:'a)', options:['lá cờ','khăn quàng','trang giấy','rực rỡ'],answer:'rực rỡ'},{prompt:'b)',options:['yên tĩnh','bát ngát','cao vợi','đồng bằng'],answer:'đồng bằng'}],'a) rực rỡ (tính từ); b) đồng bằng (danh từ). Gạch chân đúng mỗi dòng được 0,25 điểm.'),
+ {...rows(9,1,.5,'Chọn từ khác từ loại trong mỗi dòng sau:',[{prompt:'a)', options:['lá cờ','khăn quàng','trang giấy','rực rỡ'],answer:'rực rỡ'},{prompt:'b)',options:['yên tĩnh','bát ngát','cao vợi','đồng bằng'],answer:'đồng bằng'}],'a) rực rỡ (tính từ); b) đồng bằng (danh từ). Chọn đúng mỗi dòng được 0,25 điểm.'),kind:'word-choice'},
  mc(10,1,'Từ “yêu” ở dòng thơ “Em yêu tất cả” là:',['A. Danh từ','B. Động từ','C. Tính từ','D. Đại từ'],'B. Động từ','B. Khoanh đúng: 0,5 điểm.'),
- rows(11,2,1,'Từ in đậm trong mỗi câu dưới đây được dùng theo nghĩa gốc hay nghĩa chuyển? Đánh dấu X vào ô thích hợp.',[{prompt:'a) Em bé có đôi **mắt** đen láy.',options:meanings,answer:meanings[0]},{prompt:'b) Quả na đã mở **mắt**.',options:meanings,answer:meanings[1]},{prompt:'c) Bà đeo kính vì **mắt** đã kém.',options:meanings,answer:meanings[0]},{prompt:'d) Cây tre có nhiều **mắt** rất cứng.',options:meanings,answer:meanings[1]}],'a) Nghĩa gốc; b) Nghĩa chuyển; c) Nghĩa gốc; d) Nghĩa chuyển. Đánh dấu đúng mỗi dòng: 0,25 điểm.'),
+ {...rows(11,2,1,'Từ in đậm trong mỗi câu dưới đây được dùng theo nghĩa gốc hay nghĩa chuyển? Chọn ô thích hợp.',[{prompt:'a) Em bé có đôi **mắt** đen láy.',options:meanings,answer:meanings[0]},{prompt:'b) Quả na đã mở **mắt**.',options:meanings,answer:meanings[1]},{prompt:'c) Bà đeo kính vì **mắt** đã kém.',options:meanings,answer:meanings[0]},{prompt:'d) Cây tre có nhiều **mắt** rất cứng.',options:meanings,answer:meanings[1]}],'a) Nghĩa gốc; b) Nghĩa chuyển; c) Nghĩa gốc; d) Nghĩa chuyển. Chọn đúng mỗi dòng: 0,25 điểm.'),kind:'matrix'},
  free(12,3,1,'Viết hai câu nói về cảnh đẹp quê hương em, trong đó câu thứ hai có đại từ thay thế cho từ ngữ ở câu thứ nhất. Gạch chân đại từ và ghi rõ từ ngữ được thay thế.','Dòng sông Đồng Nai lấp lánh dưới nắng mai. Nó uốn mình qua những hàng cây xanh mát.\nĐại từ “Nó” thay cho “Dòng sông Đồng Nai”.\nViết hai câu phù hợp, mạch lạc: 0,5 điểm; dùng đúng đại từ, gạch chân và xác định đúng từ ngữ thay thế: 0,5 điểm.',undefined,'Trong ô viết, đặt đại từ cần gạch chân trong dấu [ ] hoặc ghi riêng ở dòng cuối.')
  ],
  writing:['Mỗi sắc màu của cuộc sống giống như một nét vẽ tô điểm cho bức tranh tuổi thơ, gợi lên biết bao tình cảm đẹp đẽ trong tâm hồn mỗi người. Em hãy viết một đoạn văn thể hiện tình cảm, cảm xúc của em đối với bài thơ “Sắc màu em yêu”.']

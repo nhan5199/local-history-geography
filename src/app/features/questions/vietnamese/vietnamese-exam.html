@@ -54,16 +54,117 @@
             </label>
           }
         </div>
+      } @else if(q.kind==='matrix'){
+        <table class="viet-matrix" [attr.aria-labelledby]="'viet-q-'+q.number">
+          <colgroup><col class="matrix-statement-col">@for(option of q.items[0].options??[];track option){<col class="matrix-option-col">}</colgroup>
+          <thead><tr><th scope="col">Câu</th>@for(option of q.items[0].options??[];track option){<th scope="col">{{option}}</th>}</tr></thead>
+          <tbody>
+            @for(item of q.items;track $index;let i=$index){
+              <tr>
+                <th scope="row" [id]="'matrix-'+q.number+'-row-'+i">
+                  @for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}
+                  @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
+                </th>
+                @for(option of item.options??[];track option;let j=$index){
+                  <td><label class="matrix-cell" [class.selected]="answer(q.number,i)===option" [class.correct]="submitted() && itemCorrect(item,option)" [class.wrong]="submitted() && answer(q.number,i)===option && !itemCorrect(item,option)">
+                    <input type="radio" [name]="'viet-matrix-'+q.number+'-'+i" [checked]="answer(q.number,i)===option" [disabled]="submitted()" [attr.aria-label]="item.prompt.replaceAll('**','')+': '+option" (change)="setAnswer(q.number,i,option)">
+                  </label></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else if(q.kind==='word-choice'){
+        @for(item of q.items;track $index;let i=$index){
+          <div class="word-row" role="radiogroup" [attr.aria-labelledby]="'word-row-'+q.number+'-'+i">
+            <strong [id]="'word-row-'+q.number+'-'+i">{{item.prompt}}</strong>
+            <div class="choices word-choices">
+              @for(option of item.options??[];track option){
+                <label class="choice" [class.selected]="answer(q.number,i)===option" [class.correct]="submitted() && itemCorrect(item,option)" [class.wrong]="submitted() && answer(q.number,i)===option && !itemCorrect(item,option)">
+                  <input type="radio" [name]="'viet-word-'+q.number+'-'+i" [checked]="answer(q.number,i)===option" [disabled]="submitted()" (change)="setAnswer(q.number,i,option)">
+                  <span>{{option}}</span>
+                </label>
+              }
+            </div>
+            @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
+          </div>
+        }
+      } @else if(q.kind==='match'){
+        <p class="instruction">Chọn một ý ở cột A rồi chọn ý tương ứng ở cột B để nối. Chọn lại cùng cặp để bỏ nối.</p>
+        <div class="viet-match-board" [class.is-submitted]="submitted()" [attr.data-match-question]="q.number">
+          <div class="match-column"><h5>Cột A</h5>
+            @for(item of q.items;track $index;let i=$index){
+              <button type="button" class="match-left" [attr.data-match-left]="i" [disabled]="submitted()" [attr.aria-pressed]="selectedLeft(q)===i"
+                [style.--match-color]="matchColor(i)" [class.connected]="!!answer(q.number,i)"
+                [class.is-correct]="submitted() && itemCorrect(item,answer(q.number,i))"
+                [class.is-incorrect]="submitted() && !!answer(q.number,i) && !itemCorrect(item,answer(q.number,i))"
+                [attr.aria-describedby]="answer(q.number,i)?'match-description-'+q.number+'-'+i:null" (click)="selectMatchLeft(q,i)">
+                <span>{{item.prompt}}</span><span class="match-dot" aria-hidden="true"></span>
+              </button>
+              @if(answer(q.number,i)){<span class="visually-hidden" [id]="'match-description-'+q.number+'-'+i">Đã nối: {{answer(q.number,i)}}</span>}
+              @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'Đúng':answer(q.number,i)?'Sai':'Chưa nối'}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
+            }
+          </div>
+          <svg class="match-svg" aria-hidden="true" focusable="false">
+            @for(line of matchLines()[q.number]??[];track $index){<line [attr.x1]="line.x1" [attr.y1]="line.y1" [attr.x2]="line.x2" [attr.y2]="line.y2" [attr.stroke]="line.color" stroke-width="2.7" stroke-linecap="round" />}
+          </svg>
+          <div class="match-column"><h5>Cột B</h5>
+            @for(option of matchOptions(q);track option;let j=$index){
+              <button type="button" class="match-right" [attr.data-match-right]="j" [disabled]="submitted()" [attr.aria-pressed]="selectedLeft(q)!==null && answer(q.number,selectedLeft(q)!)===option" (click)="selectMatchRight(q,option)"><span class="match-dot" aria-hidden="true"></span><span>{{option}}</span></button>
+            }
+          </div>
+        </div>
+        <span class="visually-hidden" aria-live="polite">{{matchStatus()}}</span>
+      } @else if(q.kind==='order'){
+        <div class="viet-order-list" role="list" [attr.aria-labelledby]="'viet-q-'+q.number" [class.is-submitted]="submitted()" (pointermove)="dragMove($event,q)" (pointerup)="dragEnd($event,q)" (pointercancel)="dragEnd($event,q)" (lostpointercapture)="dragEnd($event,q)">
+          @for(itemIndex of orderIndexes(q);track itemIndex;let position=$index){
+            <div class="viet-order-row" [class.dragging]="draggingItem(q,itemIndex)" [class.is-correct]="submitted() && orderAnswered(q) && itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))"
+              [class.is-incorrect]="submitted() && orderAnswered(q) && !itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))" [attr.data-order-question]="q.number" [attr.data-order-position]="position" [attr.data-order-item]="itemIndex" role="listitem" [attr.tabindex]="submitted()?null:0"
+              [attr.aria-label]="(submitted()?'Vị trí đã xếp '+(position+1)+', vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1))+': '+q.items[itemIndex].prompt" [attr.aria-describedby]="submitted()?null:'order-keyboard-'+q.number"
+              (pointerdown)="dragStart($event,q,itemIndex)" (keydown)="orderKey($event,q,itemIndex)">
+              <span class="order-position" [attr.aria-label]="submitted()?'Vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1)">{{submitted()?q.items[itemIndex].answer:position+1}}</span>
+              <span class="order-text">{{q.items[itemIndex].prompt}}</span>
+              @if(submitted()){
+                <span class="visually-hidden">{{!orderAnswered(q)?'Chưa sắp xếp':itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))?'Đúng':'Sai'}}</span>
+              }
+            </div>
+          }
+        </div>
+        @if(!submitted()){
+          <p class="instruction order-actions" role="status">{{orderAnswered(q)?'Đã lưu thứ tự.':'Thứ tự tự lưu sau khi kéo thả.'}}</p>
+          <span class="visually-hidden" [id]="'order-keyboard-'+q.number">Dùng phím mũi tên lên hoặc xuống để chuyển dòng đang được chọn. Thứ tự tự lưu.</span>
+          <span class="visually-hidden" aria-live="polite">{{orderStatus()}}</span>
+        }@else if(!orderAnswered(q)){<p class="instruction">Em chưa sắp xếp các ý trước khi nộp bài.</p>}
       } @else {
         <div class="row-items">
           @for(item of q.items;track $index;let i=$index){
             <div class="row-item">
-              <label [for]="'viet-row-'+q.number+'-'+i">@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}</label>
+              <label [id]="comboId(q.number,i)+'-label'" [for]="comboId(q.number,i)">@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}</label>
               @if(item.options){
-                <select [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [disabled]="submitted()" (change)="setAnswer(q.number,i,$any($event.target).value)">
-                  <option value="">Chọn đáp án</option>
-                  @for(option of item.options;track option){<option [value]="option">{{option}}</option>}
-                </select>
+                <div class="viet-select" [class.is-open]="comboOpen(q.number,i)">
+                  <button type="button" class="viet-combobox" role="combobox" [id]="comboId(q.number,i)"
+                    [disabled]="submitted()" [class.placeholder]="!answer(q.number,i)"
+                    [attr.aria-labelledby]="comboId(q.number,i)+'-label '+comboId(q.number,i)+'-value'"
+                    aria-haspopup="listbox" [attr.aria-expanded]="comboOpen(q.number,i)"
+                    [attr.aria-controls]="comboOpen(q.number,i)?comboId(q.number,i)+'-list':null"
+                    [attr.aria-activedescendant]="comboOpen(q.number,i)?comboId(q.number,i)+'-opt-'+activeOption():null"
+                    (click)="toggleDropdown(q.number,i,item.options)" (keydown)="dropdownKey($event,q.number,i,item.options)"
+                    (blur)="closeDropdown()">
+                    <span [id]="comboId(q.number,i)+'-value'">{{answer(q.number,i)||'Chọn đáp án'}}</span>
+                    <span class="viet-chevron" aria-hidden="true"></span>
+                  </button>
+                  @if(comboOpen(q.number,i)){
+                    <div class="viet-listbox" role="listbox" [id]="comboId(q.number,i)+'-list'" [attr.aria-labelledby]="comboId(q.number,i)+'-label'">
+                      @for(option of comboOptions(item.options);track $index;let j=$index){
+                        <div role="option" class="viet-option" [id]="comboId(q.number,i)+'-opt-'+j"
+                          [attr.aria-selected]="answer(q.number,i)===option" [class.active]="activeOption()===j"
+                          (pointerdown)="$event.preventDefault()" (click)="chooseDropdown(q.number,i,option)">
+                          {{option||'Chọn đáp án'}}
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
               }@else{
                 <input type="text" [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [readOnly]="submitted()" maxlength="120" (input)="setAnswer(q.number,i,$any($event.target).value)" placeholder="Điền từ">
               }
