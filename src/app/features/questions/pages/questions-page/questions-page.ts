@@ -4,11 +4,13 @@ import { matchesSubject, setSubjectLabel, subjectOptions, subjectValue } from '.
 import { CurriculumFilter } from '../../../../shared/components/curriculum-filter/curriculum-filter';
 import { matchesCurriculum } from '../../../../core/firebase/question-curriculum';
 import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, effect, inject, runInInjectionContext, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QuestionLibraryService } from '../../../../core/firebase/question-library.service';
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { DEMO_QUESTION_SETS } from '../../data/demo-question-sets';
 import { questionSetPhoto } from './question-set-photos';
+import { VietnameseExamComponent, createVietnameseAttempt, type VietnameseAttempt } from '../../vietnamese/vietnamese-exam';
+import { VIETNAMESE_CATALOG, getVietnameseExam } from '../../vietnamese/vietnamese-exams';
 import type { PlacePhotoEntry } from '../../../map/data/place-photos';
 
 interface ReviewAttempt {
@@ -21,7 +23,7 @@ interface ReviewAttempt {
 
 @Component({
   selector: 'app-questions-page',
-  imports: [RouterLink, CurriculumFilter, NgTemplateOutlet],
+  imports: [RouterLink, CurriculumFilter, NgTemplateOutlet, VietnameseExamComponent],
   templateUrl: './questions-page.html',
   styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss', './questions-timeline.scss'],
 })
@@ -33,10 +35,12 @@ export class QuestionsPage implements OnInit {
   readonly topic = signal('');
   readonly sortOrder = signal('title-asc');
   private readonly titleComparer = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
-  readonly subjectQuestions = computed(() => [...this.sets(), this.demo].flatMap(set => set.questions));
+  readonly catalogSets = computed(() => [...this.sets(), ...VIETNAMESE_CATALOG]);
+  readonly getVietnameseExam = getVietnameseExam;
+  readonly subjectQuestions = computed(() => [...this.catalogSets(), this.demo].flatMap(set => set.questions));
   readonly curriculumQuestions = computed(() => this.subjectQuestions().filter(question => !this.subject() || subjectValue(question) === this.subject()));
   readonly setSubjectLabel = setSubjectLabel;
-  readonly filteredSets = computed(() => this.sets()
+  readonly filteredSets = computed(() => this.catalogSets()
     .filter(set => this.matchesFilters(set) && this.regionFilter.matches(set, `${set.title} ${set.questions.map(question => question.prompt).join(' ')}`))
     .sort((a, b) => {
       const titleOrder = this.titleComparer.compare(a.title, b.title) || a.id.localeCompare(b.id);
@@ -57,6 +61,14 @@ export class QuestionsPage implements OnInit {
     return [...credits.values()];
   });
   readonly showDemo = computed(() => this.matchesFilters(this.demo) && this.regionFilter.matches(this.demo, this.demo.title));
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly vietnameseAttempts = new Map<string, VietnameseAttempt>();
+  vietAttempt(id:string):VietnameseAttempt {
+    let attempt=this.vietnameseAttempts.get(id);
+    if (!attempt) { attempt=createVietnameseAttempt(); this.vietnameseAttempts.set(id,attempt); }
+    return attempt;
+  }
   private readonly library = inject(QuestionLibraryService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
@@ -66,7 +78,7 @@ export class QuestionsPage implements OnInit {
   readonly error = signal('');
   private readonly pickedSet = signal<string | null>(null);
   private readonly attempt = signal<ReviewAttempt | null>(null);
-  readonly availableSubjects = computed(() => subjectOptions(this.sets().flatMap(set => set.questions)));
+  readonly availableSubjects = computed(() => subjectOptions(this.catalogSets().flatMap(set => set.questions)));
   readonly activeSubjectLabel = computed(() => this.availableSubjects().find(item => item.value === this.subject())?.label ?? 'Tất cả chủ đề');
   readonly activeSet = computed(() => {
     const picked = this.pickedSet();
@@ -118,6 +130,7 @@ export class QuestionsPage implements OnInit {
   }
 
   changeSubject(value: string): void {
+    if(this.activeSet() && getVietnameseExam(this.activeSet()!.id)) this.setExamLink(null);
     this.pickedSet.set(null);
     this.attempt.set(null);
     if (value === this.subject()) return;
@@ -140,7 +153,20 @@ export class QuestionsPage implements OnInit {
     this.editAttempt(attempt => ({ ...attempt, selection: { ...attempt.selection, [question.id]: value ? [value.slice(0, 10000)] : [] } }));
   }
 
-  ngOnInit(): void { void this.load(); void this.regionFilter.catalog.load(); }
+  ngOnInit(): void {
+    const examId=this.route.snapshot.queryParamMap.get('exam');
+    const examSet=VIETNAMESE_CATALOG.find(set=>set.id===examId);
+    if(examSet) {
+      this.subject.set('subject:tiếng việt 5');
+      this.pickedSet.set(examSet.id);
+      this.attempt.set(this.freshAttempt(examSet.id));
+    }
+    void this.load(); void this.regionFilter.catalog.load();
+  }
+
+  private setExamLink(id:string|null):void {
+    void this.router.navigate([], {relativeTo:this.route, queryParams:{exam:id},queryParamsHandling:'merge',replaceUrl:true});
+  }
 
   async load(): Promise<void> {
     this.loading.set(true);
@@ -155,6 +181,7 @@ export class QuestionsPage implements OnInit {
   }
 
   open(set: QuestionSet): void {
+    if(getVietnameseExam(set.id)) this.setExamLink(set.id);
     this.pickedSet.set(set.id);
     this.attempt.set(this.freshAttempt(set.id));
     this.focusAfterRender('#active-set-title');
@@ -162,6 +189,7 @@ export class QuestionsPage implements OnInit {
 
   close(): void {
     const id = this.activeSet()?.id;
+    if(id && getVietnameseExam(id)) this.setExamLink(null);
     this.pickedSet.set(null);
     this.attempt.set(null);
     if (id === this.demo.id) this.focusAfterRender('.demo-button');

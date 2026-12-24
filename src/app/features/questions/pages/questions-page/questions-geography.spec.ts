@@ -38,7 +38,7 @@ describe('All supplied Geography 10 tests', () => {
     const click = async (selector: string) => { page.querySelector<HTMLButtonElement>(selector)!.click(); await flush(); };
     await flush();
     expect(page.querySelector('.question-card')).toBeNull();
-    await click('.set-row');
+    await click('.set-row[data-set-id="' + set.id + '"]');
     const objective = set.questions.filter(question => question.type !== 'essay');
     const essays = set.questions.filter(question => question.type === 'essay');
     const prompts = [];

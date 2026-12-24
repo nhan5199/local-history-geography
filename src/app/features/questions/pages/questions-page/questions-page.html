@@ -17,7 +17,7 @@
           </button>
         }
       </div>
-      @if (!activeSet() && (sets().length || regionFilter.value())) {
+      @if (!activeSet() && (catalogSets().length || regionFilter.value())) {
         <details class="review-filters">
           <summary>Bộ lọc và sắp xếp</summary>
           <div class="filter-controls">
@@ -56,17 +56,19 @@
     </aside>
     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="book-right">
-      @if (loading()) { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
-      @else if (error()) { <div class="status" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="load()">Thử tải lại</button></div> }
+      @if (loading() && subject() !== 'subject:tiếng việt 5') { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
+      @else if (error() && subject() !== 'subject:tiếng việt 5') { <div class="status" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="load()">Thử tải lại</button></div> }
       @if (activeSet(); as set) {
         <div class="q-top">
           <h2 id="active-set-title" tabindex="-1">{{ set.title }}</h2>
           <button type="button" class="back" (click)="close()">← Danh sách</button>
         </div>
         <div class="q-meta"><span class="q-tag">{{ set.id === demo.id ? 'Dữ liệu minh họa' : setSubjectLabel(set) }}</span>
-          @if (question()) { <span class="page-num" aria-label="Tiến độ">Câu {{ index() + 1 }} / {{ set.questions.length }}</span> }
+          @if (!getVietnameseExam(set.id) && question()) { <span class="page-num" aria-label="Tiến độ">Câu {{ index() + 1 }} / {{ set.questions.length }}</span> }
         </div>
-        @if (question(); as question) {
+        @if (getVietnameseExam(set.id); as exam) {
+          <app-vietnamese-exam [exam]="exam" [attempt]="vietAttempt(exam.id)" />
+        } @else if (question(); as question) {
           <article class="question-card" aria-labelledby="review-prompt">
             <h3 id="review-prompt" tabindex="-1">{{ question.prompt }}</h3>
             @if (question.context) { <pre class="question-context">{{ question.context }}</pre> }
@@ -169,9 +171,9 @@
             </div>
           }
         } @else { <p class="status">Bộ câu hỏi này chưa có câu nào.</p> }
-      } @else if (!loading() && !error()) {
+      } @else if (!loading() || filteredSets().length) {
         <div class="set-list-head">
-          <div><span class="q-tag">{{ activeSubjectLabel() }}</span><h2 id="review-catalog-title" tabindex="-1">Bộ câu hỏi</h2></div>
+          <div><span class="q-tag">{{ activeSubjectLabel() }}</span><h2 id="review-catalog-title" tabindex="-1">Danh sách bài kiểm tra</h2></div>
           <span class="set-count" role="status">{{ filteredSets().length }} bộ</span>
         </div>
         @if (filteredSets().length) {

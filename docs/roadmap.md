@@ -517,3 +517,8 @@ results, and local/committed/deployed state.
 ## 2026-12-13 — Teacher bank compatibility
 - [x] Keep the standard teacher workbook on the types accepted by both bank and set rules. Block mixed workbooks containing grid/group before a write; keep offline activities and the shared parser intact.
 - [ ] Enable grid/group teacher import after separate database rule review and authenticated testing.
+
+## 2026-12-24 ICT — Tiếng Việt 5: ba đề ôn tập cuối học kì I
+- [x] Added Bình minh trên hồ Trị An, Ngày hạnh phúc and Sắc màu em yêu to the existing Questions catalogue with their owner-supplied passages, 36 reading questions, exact scoring guidance, and two writing sections. No student identifiers are requested; no Firebase service, rules, or data change.
+- [x] Added a typed exam runner for these three whitelisted IDs only: multiple choice, row matching, true/false, ordering, fill, classification, word choice and written responses. Submit once at the end; objective scoring is 2.5, 4 and 5 respectively, not a grade out of eight. Official guide and student's own text remain separate; writing has no supplied official answer. Drafts stay in page memory when returning to the list and are cleared by reload or retry.
+- [x] Direct links `?exam=tieng-viet-5-binh-minh-tri-an`, `?exam=tieng-viet-5-ngay-hanh-phuc`, `?exam=tieng-viet-5-sac-mau-em-yeu` accept only known IDs. Original Geography runner remains unchanged. Production build and 77/77 Questions/Geography source tests pass. Browser evidence retained separately; signed-out Cloud remote catalogue read was not confirmed locally.

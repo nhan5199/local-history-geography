@@ -1,0 +1,110 @@
+<section class="viet-sheet" aria-label="Đề ôn tập Tiếng Việt 5">
+  <div class="viet-header">
+    <span>TIẾNG VIỆT 5</span><span>Đọc hiểu và kiến thức Tiếng Việt · 8 điểm · 35 phút</span>
+  </div>
+  <article class="passage">
+    <p class="instruction">A. PHẦN ĐỌC HIỂU (8 điểm) · Đọc thầm bài sau</p>
+    <h3 id="viet-passage-title" tabindex="-1">{{ exam().title }}</h3>
+    @if (isPoem()) { <p class="excerpt">(Trích)</p> }
+    <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
+    <p class="attribution">({{ exam().attribution }})</p>
+    @if (exam().glossary?.length) {
+      <div class="glossary"><strong>Từ ngữ:</strong><ul>@for (word of exam().glossary; track word) {<li>{{ word }}</li>}</ul></div>
+    }
+  </article>
+  <p class="instruction">Em chọn đáp án, điền từ hoặc viết câu trả lời theo yêu cầu. Có thể sửa trước khi nộp cả bài.</p>
+  @if(submitted()){
+    <div class="viet-result" id="viet-result" role="status" tabindex="-1">
+      <strong>Điểm chấm tự động: {{displayNumber(score())}} / {{displayNumber(max())}} điểm trắc nghiệm</strong>
+      <span>Phần đọc hiểu có tổng 8 điểm. Phần tự luận và viết không tính vào điểm tự động; em tự đối chiếu theo đáp án và hướng dẫn chấm.</span>
+      @if(unanswered()){<span>{{unanswered()}} ý trắc nghiệm chưa trả lời (0 điểm cho các ý đó).</span>}
+      <button type="button" class="viet-primary" (click)="retry()">Làm lại</button>
+    </div>
+  }
+  @for(q of exam().questions; track q.number) {
+    <article class="viet-question" [attr.data-question]="q.number" [attr.aria-labelledby]="'viet-q-'+q.number">
+      <header>
+        <span class="q-number">Câu {{q.number}}</span><span class="q-level">Mức {{q.level}} · {{displayNumber(q.points)}} điểm</span>
+        @if(submitted() && q.kind!=='free'){<span class="points">Điểm: {{displayNumber(pointsFor(q,answers()[q.number]||[]))}} / {{displayNumber(q.points)}}</span>}
+      </header>
+      <h4 [id]="'viet-q-'+q.number">{{q.prompt}}</h4>
+      @if(q.context){<div class="context">{{q.context}}</div>}
+      @if(q.kind==='free'){
+        @if(q.annotation){<p class="instruction">{{q.annotation}}</p>}
+        <div class="comparison" [class.submitted]="submitted()">
+          <div class="student">
+            <label [for]="'viet-answer-'+q.number">Bài làm của em</label>
+            <textarea [id]="'viet-answer-'+q.number" [value]="answer(q.number)" rows="5" maxlength="10000" [readOnly]="submitted()" (input)="setAnswer(q.number,0,$any($event.target).value)" placeholder="Nhập câu trả lời của em…"></textarea>
+            @if(submitted() && !answer(q.number).trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
+          </div>
+          @if(submitted()){
+            <section class="official" [attr.aria-label]="'Đáp án câu '+q.number">
+              <strong>Đáp án / Hướng dẫn chấm</strong>
+              <p>{{q.solution}}</p>
+              <small>Câu tự luận · tự đối chiếu, không chấm điểm tự động.</small>
+            </section>
+          }
+        </div>
+      } @else if(q.kind==='single'){
+        <div class="choices" role="radiogroup" [attr.aria-labelledby]="'viet-q-'+q.number">
+          @for(option of q.items[0].options ?? [];track option; let i=$index){
+            <label class="choice" [class.selected]="answer(q.number)===option" [class.correct]="submitted() && itemCorrect(q.items[0],option)" [class.wrong]="submitted() && answer(q.number)===option && !itemCorrect(q.items[0],option)">
+              <input type="radio" [name]="'viet-single-'+q.number" [checked]="answer(q.number)===option" [disabled]="submitted()" (change)="setAnswer(q.number,0,option)">
+              <span>{{option}}</span>
+            </label>
+          }
+        </div>
+      } @else {
+        <div class="row-items">
+          @for(item of q.items;track $index;let i=$index){
+            <div class="row-item">
+              <label [for]="'viet-row-'+q.number+'-'+i">@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}</label>
+              @if(item.options){
+                <select [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [disabled]="submitted()" (change)="setAnswer(q.number,i,$any($event.target).value)">
+                  <option value="">Chọn đáp án</option>
+                  @for(option of item.options;track option){<option [value]="option">{{option}}</option>}
+                </select>
+              }@else{
+                <input type="text" [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [readOnly]="submitted()" maxlength="120" (input)="setAnswer(q.number,i,$any($event.target).value)" placeholder="Điền từ">
+              }
+              @if(submitted()){
+                <small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if(submitted() && q.kind!=='free'){
+        <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p>{{q.solution}}</p></section>
+      }
+    </article>
+  }
+  @if(exam().writing;as prompts){
+    <section class="viet-question writing">
+      <header><span class="q-number">B. TIẾNG VIỆT VIẾT</span><span class="q-level">35 phút · tự đối chiếu</span></header>
+      @if(prompts.length>1){<p class="instruction">Em hãy chọn một trong hai đề sau:</p>}
+      @for(prompt of prompts;track $index;let i=$index){
+        @if(prompts.length>1){
+          <label class="writing-option"><input type="radio" name="viet-writing" [checked]="writingChoice()===i" [disabled]="submitted()" (change)="selectWriting(i)"><span><strong>Đề {{i+1}}.</strong> {{prompt}}</span></label>
+        } @else {<p>{{prompt}}</p>}
+        @if(prompts.length===1 || writingChoice()===i){
+          <div class="comparison" [class.submitted]="submitted()">
+            <div class="student"><label [for]="'viet-writing-'+i">Bài làm của em</label>
+              <textarea [id]="'viet-writing-'+i" rows="8" maxlength="10000" [value]="writingAnswers()[i]||''" [readOnly]="submitted()" (input)="write(i,$any($event.target).value)" placeholder="Viết đoạn văn của em…"></textarea>
+              @if(submitted() && !(writingAnswers()[i]||'').trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
+            </div>
+            @if(submitted()){
+              <section class="official"><strong>Đáp án / Hướng dẫn chấm</strong><p>Tài liệu gốc chưa cung cấp bài mẫu hay hướng dẫn chấm riêng cho phần viết. Em giữ bài làm để tự đối chiếu cùng giáo viên; phần này không chấm điểm tự động.</p></section>
+            }
+          </div>
+        }
+      }
+      @if(submitted() && prompts.length>1 && writingChoice()===null){<p class="instruction">Em chưa chọn đề viết. Tài liệu gốc không có đáp án phần viết.</p>}
+    </section>
+  }
+  @if(!submitted()){
+    <div class="submit-area"><p>Chỉ xem đáp án khi đã nộp bài. Phần tự luận không chấm tự động.</p><button type="button" class="viet-primary" (click)="submit()">Nộp bài</button></div>
+  }@else{
+    <div class="submit-area"><button type="button" class="viet-primary" (click)="retry()">Làm lại</button></div>
+  }
+</section>
