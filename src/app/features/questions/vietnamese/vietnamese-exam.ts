@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
-import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor } from './vietnamese-exams';
+import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor, rowCorrect } from './vietnamese-exams';
 
 export const createVietnameseAttempt=()=>({
  answers:signal<Record<number,string[]>>({}),
@@ -34,9 +34,17 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly total=computed(()=>this.exam().questions.reduce((sum,q)=>sum+q.points,0));
  readonly max=computed(()=>objectiveMaximum(this.exam()));
  readonly score=computed(()=>this.exam().questions.reduce((n,q)=>n+pointsFor(q,this.answers()[q.number]??[]),0));
- readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
+ readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.kind==='multiple'?[this.answers()[q.number]?.join('')??'']:q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
  readonly pointsFor=pointsFor;
  readonly itemCorrect=itemCorrect;
+ readonly rowCorrect=rowCorrect;
+ multipleSelected(q:ExamQuestion,option:string):boolean {return (this.answers()[q.number]??[]).includes(option);}
+ multipleCorrect(q:ExamQuestion,option:string):boolean {return q.items.some(item=>itemCorrect(item,option));}
+ toggleMultiple(q:ExamQuestion,option:string,selected:boolean):void {
+  if(this.submitted()||q.kind!=='multiple'||!q.items[0].options?.includes(option))return;
+  const current=this.answers()[q.number]??[];const next=selected?[...new Set([...current,option])]:current.filter(value=>value!==option);
+  this.answers.update(all=>({...all,[q.number]:next}));
+ }
  readonly openCombo=signal<string|null>(null);
  readonly selectedMatch=signal<Record<number,number|null>>({});
  readonly matchStatus=signal('');

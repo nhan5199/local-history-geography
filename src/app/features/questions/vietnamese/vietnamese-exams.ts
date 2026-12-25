@@ -6,17 +6,20 @@ export interface ExamItem {
   prompt: string;
   options?: string[];
   answer: string;
+  aliases?: string[];
+  answerType?: 'integer';
 }
 export interface ExamQuestion {
   number: number;
   level?: number;
   points: number;
   prompt: string;
-  kind: 'single' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
+  kind: 'single' | 'multiple' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
   context?: string;
   items: ExamItem[];
   solution: string;
   annotation?: string;
+  scoreRule?: 'unordered' | 'rank-bands';
 }
 export interface VietnameseExam {
   id: string;
@@ -176,9 +179,35 @@ export const PRACTICE_CATALOG: QuestionSet[] = PRACTICE_EXAMS.map(exam => ({
 }));
 export const getPracticeExam = (id: string) => PRACTICE_EXAMS.find(exam=>exam.id===id);
 const normalized = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
-export function itemCorrect(item: ExamItem, actual: string): boolean { return !!actual?.trim() && normalized(actual)===normalized(item.answer); }
+export function itemCorrect(item: ExamItem, actual: string): boolean {
+ if(!actual?.trim())return false;
+ if(item.answerType==='integer'){
+  // Accept ordinary Vietnamese digit grouping, not a fractional number or arbitrary punctuation.
+  const integer=(value:string)=>{const v=value.trim();return /^(?:\d+|\d{1,3}(?:[ .\u00a0]\d{3})+)$/.test(v)?v.replace(/[ .\u00a0]/g,''):null;};
+  const value=integer(actual);return value!==null&&value===integer(item.answer);
+ }
+ return [item.answer,...(item.aliases??[])].some(value=>normalized(value)===normalized(actual));
+}
+export function rowCorrect(q:ExamQuestion, answers:readonly string[], index:number):boolean {
+ if(q.scoreRule!=='unordered')return itemCorrect(q.items[index],answers[index]??'');
+ const unused=new Set(q.items.map((_,i)=>i));
+ // Each correct concept can earn credit only once, whichever blank it occupies.
+ for(let i=0;i<=index;i++){
+  const match=[...unused].find(j=>itemCorrect(q.items[j],answers[i]??''));
+  if(i===index)return match!==undefined;
+  if(match!==undefined)unused.delete(match);
+ }return false;
+}
 export function pointsFor(q: ExamQuestion, answers: readonly string[]): number {
  if(q.kind==='free')return 0;
- return q.items.reduce((sum, item, i)=>sum+(itemCorrect(item,answers[i]??'')?q.points/q.items.length:0),0);
+ if(q.kind==='multiple'){
+  const options=q.items[0]?.options??[];
+  const selected=[...new Set(answers.filter(value=>options.includes(value)))];
+  const correct=selected.filter(value=>q.items.some(item=>itemCorrect(item,value))).length;
+  return Math.max(0,Math.min(q.points,(correct-(selected.length-correct))*q.points/q.items.length));
+ }
+ const correct=q.items.reduce((sum,_,i)=>sum+(rowCorrect(q,answers,i)?1:0),0);
+ if(q.scoreRule==='rank-bands')return correct===q.items.length?q.points:correct>=2?q.points/2:0;
+ return correct*q.points/q.items.length;
 }
 export function objectiveMaximum(exam:VietnameseExam):number { return exam.questions.filter(q=>q.kind!=='free').reduce((n,q)=>n+q.points,0); }

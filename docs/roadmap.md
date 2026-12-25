@@ -550,3 +550,11 @@ results, and local/committed/deployed state.
 - [x] Bổ sung một mục Tiếng Việt 5 trong danh sách hiện có (6 đề Tiếng Việt, 1 đề Toán); không đổi Firebase, các đề trước hay giao diện người dùng. Đường dẫn `?exam=tieng-viet-5-bac-tho-gom`.
 - [x] Build production cục bộ qua; 103/103 kiểm thử Questions qua, bao gồm thao tác DOM TestBed mở danh mục, chọn đáp án, nối, nhập tự luận, quay lại giữ nháp, nộp đủ 5/5, nộp điểm lẻ 1/5 và làm lại; kiểm bổ sung khớp đáp án và mức độ.
 - [ ] Chưa nghiệm thu Chromium thực/ảnh desktop-mobile: binary Chromium trên Cloud thiếu; cài headless shell CDN trả 403; trình duyệt Cloud không thể kết nối máy chủ localhost, MSI ngoại tuyến. Không push/deploy trước khi Nhân duyệt hoặc kiểm tra được bản thật.
+
+## 2026-12-25 ICT — Đề 05 Sự tích cây lúa và Đề 06 Gốm cổ sông Đồng Nai
+
+- [x] Ghép PDF đề 05 với Word De_05_Su_tich_cay_lua_Dap_an.docx và PDF đề 06 với Word De_06_Gom_co_song_Dong_Nai_Dap_an.docx; mỗi đề 12 câu, 8 điểm, mức 1/2/3 lần lượt 3/3/2; giữ bài đọc, nguồn, chú thích, đáp án, bài mẫu/hướng dẫn đúng tài liệu. Không bổ sung phần viết không có trong PDF.
+- [x] Đề 05: câu 1 chấp nhận hai loại củ theo thứ tự bất kỳ, củ mì/củ sắn tương đương, không tính trùng; câu 3 kéo thả chấm 4 vị trí đúng 0,5, 2–3 đúng 0,25, 0–1 đúng 0; câu 6 đa lựa chọn A/D mỗi ý đúng +0,5, sai −0,5, tối thiểu 0. Điểm tự động tối đa 5,5; tự luận câu 7/10/12 tự so sánh 2,5 điểm.
+- [x] Đề 06: câu nối 1–b, 2–a; nhập số 1141/1090 với hoặc không có dấu nhóm hàng nghìn; đúng/sai đủ chữ; câu 5 một lựa chọn 1 điểm; câu 11 chọn từ riêng. Điểm tự động 6, tự luận câu 6/12 tự so sánh 2 điểm.
+- [x] Bổ sung hai mục Tiếng Việt 5; tổng 8 đề Tiếng Việt, 1 Toán. Giữ đề cũ, luồng đọc/đáp án/nháp, không ghi Firebase. Build production thành công, 110/110 kiểm thử Questions (gồm đủ 24 hoán vị xếp, 16 tập lựa chọn, điểm thành phần và DOM thao tác thực tại TestBed; 0 lỗi).
+- [ ] Sau push (theo yêu cầu đưa lên Đồng Nai), xác minh trên tên miền production bằng trình duyệt Cloud. Chưa kiểm trên iPhone vật lý.

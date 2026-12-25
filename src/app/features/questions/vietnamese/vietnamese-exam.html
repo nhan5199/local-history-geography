@@ -65,6 +65,16 @@
             </label>
           }
         </div>
+      } @else if(q.kind==='multiple'){
+        <p class="instruction">Chọn tất cả các ý đúng. Em có thể chọn nhiều đáp án.</p>
+        <div class="choices" role="group" [attr.aria-labelledby]="'viet-q-'+q.number">
+          @for(option of q.items[0].options??[];track option){
+            <label class="choice" [class.selected]="multipleSelected(q,option)" [class.correct]="submitted() && multipleCorrect(q,option)" [class.wrong]="submitted() && multipleSelected(q,option) && !multipleCorrect(q,option)">
+              <input type="checkbox" [checked]="multipleSelected(q,option)" [disabled]="submitted()" (change)="toggleMultiple(q,option,$any($event.target).checked)">
+              <span>{{option}}</span>
+            </label>
+          }
+        </div>
       } @else if(q.kind==='matrix'){
         <table class="viet-matrix" [attr.aria-labelledby]="'viet-q-'+q.number">
           <colgroup><col class="matrix-statement-col">@for(option of q.items[0].options??[];track option){<col class="matrix-option-col">}</colgroup>
@@ -180,7 +190,7 @@
                 <input type="text" [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [readOnly]="submitted()" maxlength="120" (input)="setAnswer(q.number,i,$any($event.target).value)" placeholder="Điền từ">
               }
               @if(submitted()){
-                <small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>
+                <small class="row-feedback" [class.correct]="rowCorrect(q,answers()[q.number]??[],i)">{{rowCorrect(q,answers()[q.number]??[],i)?'✓ Đúng':q.scoreRule==='unordered'?'Chưa đúng hoặc bị lặp':'Đáp án: '+item.answer}} · {{displayNumber(rowCorrect(q,answers()[q.number]??[],i)?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>
               }
             </div>
           }

@@ -1,4 +1,4 @@
-import { VIETNAMESE_EXAMS, PRACTICE_EXAMS, PRACTICE_CATALOG, getPracticeExam, objectiveMaximum, pointsFor } from './vietnamese-exams';
+import { VIETNAMESE_EXAMS, PRACTICE_EXAMS, PRACTICE_CATALOG, getPracticeExam, objectiveMaximum, pointsFor, rowCorrect } from './vietnamese-exams';
 
 describe('Tiếng Việt 5: source and objective scoring', () => {
   const [triAn, ngay, sacMau] = VIETNAMESE_EXAMS;
@@ -42,9 +42,9 @@ describe('Provided grade 5 exams December 25',()=>{
   const forest=getPracticeExam('tieng-viet-5-khuc-ca-rung-xanh')!;
   const shoes=getPracticeExam('tieng-viet-5-doi-giay-ba-ta-mau-xanh')!;
   const maths=getPracticeExam('toan-5-de-thi-thu-cuoi-hoc-ki-1-02')!;
-  it('retains all original sets and adds 4 unique catalog entries',()=>{
-    expect(PRACTICE_EXAMS.length).toBe(7);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(7);
-    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(6);
+  it('retains all original sets and adds 6 unique catalog entries',()=>{
+    expect(PRACTICE_EXAMS.length).toBe(9);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(9);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(8);
     expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id]);
   });
   it('preserves each printed total and the approved Q12 change, while free questions score zero automatically',()=>{
@@ -90,5 +90,66 @@ describe('Bác thợ gốm – source, scoring and catalogue',()=>{
   expect(exam.questions.reduce((sum,q)=>sum+pointsFor(q,q.items.map(x=>x.answer)),0)).toBe(5);
   expect(exam.questions.reduce((sum,q)=>sum+pointsFor(q,[]),0)).toBe(0);
   expect(exam.questions[5].solution).not.toContain('đề cũ');
+ });
+});
+
+describe('Đề 05 và 06 đối chiếu theo PDF và Word',()=>{
+ const lua=getPracticeExam('tieng-viet-5-su-tich-cay-lua')!, gom=getPracticeExam('tieng-viet-5-gom-co-song-dong-nai')!;
+ const q=(exam:typeof lua,n:number)=>exam.questions[n-1];
+ it('preserves 24 questions, each total 8 and levels 3/3/2, original keys and self-review',()=>{
+  for(const exam of [lua,gom]){
+   expect(exam.questions.map(x=>x.number)).toEqual(Array.from({length:12},(_,i)=>i+1));
+   expect(exam.questions.reduce((n,x)=>n+x.points,0)).toBe(8);
+   expect([1,2,3].map(level=>exam.questions.filter(x=>x.level===level).reduce((total,x)=>total+x.points,0))).toEqual([3,3,2]);
+   expect(exam.questions.reduce((n,x)=>n+pointsFor(x,x.items.map(i=>i.answer)),0)).toBe(objectiveMaximum(exam));
+   expect(exam.questions.reduce((n,x)=>n+pointsFor(x,[]),0)).toBe(0);
+   expect(exam.writing).toBeUndefined();
+  }
+  expect([objectiveMaximum(lua),objectiveMaximum(gom)]).toEqual([5.5,6]);
+  expect(lua.questions.filter(x=>x.kind==='free').map(x=>x.number)).toEqual([7,10,12]);
+  expect(gom.questions.filter(x=>x.kind==='free').map(x=>x.number)).toEqual([6,12]);
+  expect(lua.questions.filter(x=>x.kind==='single').map(x=>x.items[0].answer[0])).toEqual(['A','D','C','A']);
+  expect(gom.questions.filter(x=>x.kind==='single').map(x=>x.items[0].answer[0])).toEqual(['A','A','C','B','B']);
+  expect(q(gom,5).points).toBe(1);
+  expect(q(gom,2).items.map(i=>i.answer[0])).toEqual(['b','a']);
+  expect(q(lua,5).items.map(i=>i.answer)).toEqual(['Sai','Đúng','Đúng','Sai']);
+  expect(q(gom,4).items.map(i=>i.answer)).toEqual(['Sai','Đúng','Đúng','Sai']);
+ });
+ it('awards ordered events by the exact 0/.25/.5 rubric for all 24 permutations',()=>{
+  const order=q(lua,3);
+  expect(order.items.map(i=>i.answer)).toEqual(['3','1','4','2']);
+  const permutations=(a:string[]):string[][]=>a.length===0?[[]]:a.flatMap((x,i)=>permutations(a.filter((_,j)=>i!==j)).map(p=>[x,...p]));
+  for(const values of permutations(['1','2','3','4'])){
+   const matches=values.filter((v,i)=>v===order.items[i].answer).length;
+   expect(pointsFor(order,values)).toBe(matches===4?.5:matches>=2?.25:0);
+  }
+  expect(pointsFor(order,['3','','',''])).toBe(0);
+  expect(pointsFor(order,['3','1','',''])).toBe(.25);
+ });
+ it('honors all 16 multiple-choice combinations with wrong-choice deductions and floor zero',()=>{
+  const multi=q(lua,6), opts=multi.items[0].options!;
+  expect(multi.items.map(i=>i.answer[0])).toEqual(['A','D']);
+  for(let mask=0;mask<16;mask++){
+   const selected=opts.filter((_,i)=>mask&(1<<i));
+   const right=selected.filter(v=>['A','D'].includes(v[0])).length;
+   expect(pointsFor(multi,selected)).toBe(Math.max(0,(right-(selected.length-right))*.5));
+  }
+  expect(pointsFor(multi,[opts[0],opts[0]])).toBe(.5);
+ });
+ it('accepts either order and cultivar aliases but never counts one concept twice',()=>{
+  const item=q(lua,1);
+  expect(pointsFor(item,['củ sắn','khoai'])).toBe(.5);
+  expect([0,1].map(i=>rowCorrect(item,['củ sắn','khoai'],i))).toEqual([true,true]);
+  expect(pointsFor(item,['củ mì','củ sắn'])).toBe(.25);
+  expect([0,1].map(i=>rowCorrect(item,['củ mì','củ sắn'],i))).toEqual([true,false]);
+  expect(pointsFor(q(lua,9),['Tôi','nai con'])).toBe(.5);
+ });
+ it('accepts digit grouping without misgrading incorrect decimals and checks the complete pronoun',()=>{
+  expect(pointsFor(q(gom,3),['1141','1.090'])).toBe(.5);
+  expect(pointsFor(q(gom,3),['1 141','1090'])).toBe(.5);
+  expect(pointsFor(q(gom,3),['1.14','1090'])).toBe(.25);
+  expect(pointsFor(q(gom,3),['1141','109'])).toBe(.25);
+  expect(pointsFor(q(gom,8),['Chúng em'])).toBe(.5);
+  expect(pointsFor(q(gom,8),['em'])).toBe(0);
  });
 });

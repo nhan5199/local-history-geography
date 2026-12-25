@@ -66,7 +66,7 @@ describe('Sổ ôn tập', () => {
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
     const { page, component, select, click, refresh } = await createPage(async () => sets);
     const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Toán']);
+    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Gốm cổ sông Đồng Nai', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Sự tích cây lúa', 'Toán']);
     expect(component.activeSet()).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     component.changeSubject('subject:địa lí'); await refresh();
@@ -110,13 +110,13 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
     buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
     expect(component.activeSet()).toBeNull();
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(10);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(12);
   });
 
-  it('separates the six Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
+  it('separates the eight Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
     const {page,component,refresh,click}=await createPage(async()=>[]);
     component.changeSubject('subject:tiếng việt 5');await refresh();
-    expect(component.filteredSets().length).toBe(6);
+    expect(component.filteredSets().length).toBe(8);
     await click('.set-row[data-set-id="tieng-viet-5-khuc-ca-rung-xanh"]');
     expect(page.querySelector('#active-set-title')?.textContent).toContain('Khúc ca rừng xanh');
     expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(11);
@@ -175,6 +175,44 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('#viet-result')?.textContent).toContain('1 / 5 điểm trắc nghiệm');
   });
 
+  it('navigates Sự tích cây lúa, selects multiple answers and grades unordered blanks and ranked rows', async()=>{
+    const {page,click,refresh}=await createPage(async()=>[]);
+    await click('.set-row[data-set-id="tieng-viet-5-su-tich-cay-lua"]');
+    expect(page.querySelectorAll('.viet-question[data-question]')).toHaveLength(12);
+    const fill=async(id:string,value:string)=>{const field=page.querySelector<HTMLInputElement>(id)!;field.value=value;field.dispatchEvent(new Event('input'));await refresh();};
+    await fill('#viet-row-1-0','củ sắn');await fill('#viet-row-1-1','khoai');
+    const order=async(item:number)=>{page.querySelector<HTMLElement>('[data-order-question="3"][data-order-item="'+item+'"]')!.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));await refresh();};
+    await order(1);await order(3);await order(3);
+    expect([...page.querySelectorAll('[data-order-question="3"]')].map(x=>x.getAttribute('data-order-item'))).toEqual(['1','3','0','2']);
+    for(const option of [1,4,2])await click('[data-question="6"] .choice:nth-child('+option+') input');
+    expect(page.querySelectorAll('[data-question="6"] input:checked')).toHaveLength(3);
+    await click('[data-question="6"] .choice:nth-child(2) input');
+    expect(page.querySelectorAll('[data-question="6"] input:checked')).toHaveLength(2);
+    await click('[data-question="6"] .choice:nth-child(2) input');
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('1,5 / 5,5 điểm trắc nghiệm');
+    expect(page.querySelectorAll('[data-question="1"] .row-feedback.correct')).toHaveLength(2);
+    expect(page.querySelectorAll('[data-question="6"] .choice.correct')).toHaveLength(2);
+    expect(page.querySelectorAll('[data-question="6"] .choice.wrong')).toHaveLength(1);
+    await click('#viet-result button');
+    expect(page.querySelectorAll('[data-question="6"] input:checked')).toHaveLength(0);
+  });
+  it('opens Gốm cổ sông Đồng Nai, grades grouped digits, one-point single and exact matching', async()=>{
+    const {page,click,refresh}=await createPage(async()=>[]);
+    await click('.set-row[data-set-id="tieng-viet-5-gom-co-song-dong-nai"]');
+    expect(page.querySelectorAll('.viet-question[data-question]')).toHaveLength(12);
+    const fill=async(id:string,value:string)=>{const field=page.querySelector<HTMLInputElement>(id)!;field.value=value;field.dispatchEvent(new Event('input'));await refresh();};
+    await fill('#viet-row-3-0','1141');await fill('#viet-row-3-1','1.090');
+    await fill('#viet-row-8-0','Chúng em');
+    await click('[data-question="2"] [data-match-left="0"]');await click('[data-question="2"] [data-match-right="1"]');
+    await click('[data-question="2"] [data-match-left="1"]');await click('[data-question="2"] [data-match-right="0"]');
+    await click('[data-question="5"] .choice:nth-child(1) input');
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('2,5 / 6 điểm trắc nghiệm');
+    expect(page.querySelector('[data-question="12"] .official')?.textContent).toContain('Không dùng “cổ”');
+  });
+
   it('keeps curriculum filters and resets dependent filters when changing subject', async () => {
     const q = { ...base, grade: '10', chapter: 'Chương 1', topic: 'Bài 1' };
     const { page, component, select, click, refresh } = await createPage(async () => [makeSet('geo', 'Địa lí Việt Nam', 10, [q])]);
@@ -195,14 +233,14 @@ describe('Sổ ôn tập', () => {
   it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
     const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
     const { page, click } = await createPage(async () => sets);
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(47);
-    expect(page.querySelector('.set-count')?.textContent).toContain('47 bộ');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(49);
+    expect(page.querySelector('.set-count')?.textContent).toContain('49 bộ');
     expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     await click('.set-row[data-set-id="geo-39"]');
     expect(page.querySelectorAll('.question-card')).toHaveLength(1);
     await click('.back');
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(47);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(49);
     expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 
