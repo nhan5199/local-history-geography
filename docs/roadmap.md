@@ -529,3 +529,10 @@ results, and local/committed/deployed state.
 - [x] Mobile có nút sách nổi phía trái khi tới phần câu hỏi, nằm ngoài vùng trả lời. Mở bài đọc gốc trong hộp thoại native ở giữa màn hình; cuộn nội dung riêng, đóng bằng X/Escape/chạm nền, phục hồi đúng vị trí cuộn và focus; không mất câu trả lời. Bỏ nút cuộn đầu trang nổi che câu trả lời khi làm đề.
 - [x] Build production cục bộ thành công. Chromium 151: 6/6 lượt chấm toàn phần/điểm lẻ/bỏ trống trên ba đề (1440/390 px), 9/9 kiểm bố cục ở 1440/1024/768/390/320, lưu nháp khi về danh sách, tự luận và phần viết giữ nguyên; 2/2 lượt đề Địa lí mẫu, 2/2 thao tác nối và kéo thả chuột/chạm, 0 lỗi JavaScript. Không gửi dữ liệu lên Firebase; mạng ngoài bị chặn trong QA.
 - [ ] Xem trước ảnh thực tế desktop/mobile để Nhân duyệt. Chưa push/deploy, chưa kiểm trên điện thoại vật lý hoặc trình đọc màn hình thực.
+
+## 2026-12-25 ICT — Sắc màu em yêu: kéo thả trên điện thoại sau khi nhấn giữ (preview)
+
+- [x] Phản hồi iPhone thực tế: nhấn giữ thẻ Câu 3 nhưng không kéo được. Mã trước chỉ dùng PointerEvent và setPointerCapture; một kiểm thử lỗi giả định mất pointercancel tái hiện thứ tự không đổi trên bản R2. Không có thiết bị iOS để xác định nguyên nhân chính xác.
+- [x] TouchEvent độc lập với pointer capture: giữ thẻ 220 ms, dừng nếu vuốt sớm quá 9 px (cuộn trang bình thường), sau giữ mới cho kéo; chỉ ngăn touchmove cancelable khi đang kéo, hủy/đổi hướng/đa ngón/ra ngoài danh sách giữ dữ liệu đúng, chặn text selection/callout trong thẻ. Chuột/keyboard, đáp án, kiểu thẻ và bộ đọc giữ nguyên.
+- [x] Production build cục bộ pass. Native Chromium 390: giữ và kéo thành công khi pointercancel được chèn và setPointerCapture giả lập không khả dụng; kéo ngược, hủy, thả ngoài, chặn contextmenu, chạm ngắn, vuốt sớm từ thẻ cuộn thật 298px, popup giữ thứ tự/scroll. Desktop chuột + bàn phím + nối giữ nguyên; điểm Câu 3 đúng 1/1. Không lỗi JS; QA chặn mạng ngoài localhost.
+- [ ] Chờ Nhân duyệt và xác nhận trên iPhone thật sau khi triển khai. Không có WebKit browser driver/display hoạt động trong Cloud, chưa nghiệm thu Safari/iOS vật lý; chưa push/deploy.

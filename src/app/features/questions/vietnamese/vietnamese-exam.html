@@ -128,7 +128,7 @@
             <div class="viet-order-row" [class.dragging]="draggingItem(q,itemIndex)" [class.is-correct]="submitted() && orderAnswered(q) && itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))"
               [class.is-incorrect]="submitted() && orderAnswered(q) && !itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))" [attr.data-order-question]="q.number" [attr.data-order-position]="position" [attr.data-order-item]="itemIndex" role="listitem" [attr.tabindex]="submitted()?null:0"
               [attr.aria-label]="(submitted()?'Vị trí đã xếp '+(position+1)+', vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1))+': '+q.items[itemIndex].prompt" [attr.aria-describedby]="submitted()?null:'order-keyboard-'+q.number"
-              (pointerdown)="dragStart($event,q,itemIndex)" (keydown)="orderKey($event,q,itemIndex)">
+              (pointerdown)="dragStart($event,q,itemIndex)" (contextmenu)="blockOrderCallout($event)" (keydown)="orderKey($event,q,itemIndex)">
               <span class="order-position" [attr.aria-label]="submitted()?'Vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1)">{{submitted()?q.items[itemIndex].answer:position+1}}</span>
               <span class="order-text">{{q.items[itemIndex].prompt}}</span>
               @if(submitted()){
@@ -138,7 +138,7 @@
           }
         </div>
         @if(!submitted()){
-          <p class="instruction order-actions" role="status">{{orderAnswered(q)?'Đã lưu thứ tự.':'Thứ tự tự lưu sau khi kéo thả.'}}</p>
+          <p class="instruction order-actions" role="status">{{orderAnswered(q)?'Đã lưu thứ tự.':'Nhấn giữ thẻ trên điện thoại, rồi kéo thả để tự lưu thứ tự.'}}</p>
           <span class="visually-hidden" [id]="'order-keyboard-'+q.number">Dùng phím mũi tên lên hoặc xuống để chuyển dòng đang được chọn. Thứ tự tự lưu.</span>
           <span class="visually-hidden" aria-live="polite">{{orderStatus()}}</span>
         }@else if(!orderAnswered(q)){<p class="instruction">Em chưa sắp xếp các ý trước khi nộp bài.</p>}

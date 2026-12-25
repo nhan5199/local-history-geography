@@ -11,6 +11,9 @@ export const createVietnameseAttempt=()=>({
 });
 export type VietnameseAttempt=ReturnType<typeof createVietnameseAttempt>;
 
+type OrderDrag={question:number;item:number;pointer:number;source:'pointer'|'touch';moved:boolean;original:number[];answers:string[]};
+type OrderTouchPress={question:ExamQuestion;item:number;id:number;x:number;y:number;list:HTMLElement;timer:number;active:boolean};
+
 @Component({
  selector:'app-vietnamese-exam',
  imports:[NgTemplateOutlet],
@@ -92,6 +95,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
      this.host.nativeElement.querySelectorAll('.viet-match-board').forEach(node=>this.resizeObserver!.observe(node));
    }
    this.queueMatchLines();
+   this.host.nativeElement.addEventListener('touchstart',this.onOrderTouchStart,{passive:true});
    const win=this.host.nativeElement.ownerDocument.defaultView;
    if(win){
      this.readerWindow=win;
@@ -107,6 +111,8 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    }
  }
  ngOnDestroy():void {
+   this.host.nativeElement.removeEventListener('touchstart',this.onOrderTouchStart);
+   this.finishTouchPress(false);
    this.resizeObserver?.disconnect();if(this.lineFrame)cancelAnimationFrame(this.lineFrame);
    this.passageObserver?.disconnect();
    this.readerQuery?.removeEventListener('change',this.updateReaderShortcut);
@@ -149,7 +155,10 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    this.matchLines.set(next);
  }
 
- private readonly drag=signal<{question:number,item:number,pointer:number,moved:boolean,original:number[],answers:string[]}|null>(null);
+ private readonly drag=signal<OrderDrag|null>(null);
+ private touchPress:OrderTouchPress|null=null;
+ private touchDocument?:Document;
+ private lastTouchEnd=0;
  readonly orderStatus=signal('');
  orderIndexes(q:ExamQuestion):number[] {return this.attempt().orders()[q.number]??q.items.map((_,i)=>i);}
  orderAnswered(q:ExamQuestion):boolean {return q.items.every((_,i)=>!!this.answer(q.number,i));}
@@ -172,28 +181,110 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    this.orderIndexes(q).forEach((item,i)=>ranks[item]=String(i+1));
    this.answers.update(prev=>({...prev,[q.number]:ranks}));this.orderStatus.set('Đã lưu thứ tự.');
  }
+ // Mouse/pen use the existing pointer gesture. Touch gets a native TouchEvent
+ // path because WebKit can cancel pointer capture or turn a held row into a text callout.
+ private startOrderDrag(q:ExamQuestion,item:number,pointer:number,source:OrderDrag['source']):void {
+   this.drag.set({question:q.number,item,pointer,source,moved:false,original:[...this.orderIndexes(q)],answers:[...(this.answers()[q.number]??[])]});
+ }
  dragStart(event:PointerEvent,q:ExamQuestion,item:number):void {
-   if(this.submitted()||event.button!==0)return;
+   if(this.submitted()||event.pointerType==='touch'||event.button!==0||this.touchPress||Date.now()-this.lastTouchEnd<420)return;
    const row=event.currentTarget as HTMLElement;const target=event.target as HTMLElement;
    if(target.closest('button'))return;
    const list=row.closest<HTMLElement>('.viet-order-list');
-   if(!list)return;event.preventDefault();list.setPointerCapture(event.pointerId);
-   this.drag.set({question:q.number,item,pointer:event.pointerId,moved:false,original:[...this.orderIndexes(q)],answers:[...(this.answers()[q.number]??[])]});
+   if(!list)return;event.preventDefault();
+   // A touch pointer never depends on capture. Retain normal mouse/pen capture
+   // where available; do not throw if an embedded browser rejects it.
+   try{list.setPointerCapture(event.pointerId);}catch{/* pointer events still work within the list */}
+   this.startOrderDrag(q,item,event.pointerId,'pointer');
  }
  draggingItem(q:ExamQuestion,item:number):boolean {const d=this.drag();return d?.question===q.number&&d.item===item;}
- dragMove(event:PointerEvent,q:ExamQuestion):void {
-   const d=this.drag();if(!d||d.pointer!==event.pointerId||d.question!==q.number)return;
-   const target=this.host.nativeElement.ownerDocument.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('.viet-order-row');
-   if(!target||target.dataset['orderQuestion']!==String(q.number))return;
-   const to=Number(target.dataset['orderPosition']); const from=this.orderIndexes(q).indexOf(d.item);
+ private reorderAt(q:ExamQuestion,x:number,y:number):void {
+   const d=this.drag();if(!d||d.question!==q.number)return;
+   const target=this.host.nativeElement.ownerDocument.elementFromPoint(x,y)?.closest<HTMLElement>('.viet-order-row');
+   if(!target||target.dataset['orderQuestion']!==String(q.number)||!this.host.nativeElement.contains(target))return;
+   const to=Number(target.dataset['orderPosition']);const from=this.orderIndexes(q).indexOf(d.item);
    if(Number.isInteger(to)&&from>=0&&from!==to){this.moveOrder(q,from,to,false);this.drag.set({...d,moved:true});}
  }
- dragEnd(event:PointerEvent,q:ExamQuestion):void {
-   const d=this.drag();if(!d||d.pointer!==event.pointerId||d.question!==q.number)return;
+ private finishOrderDrag(q:ExamQuestion,commit:boolean):void {
+   const d=this.drag();if(!d||d.question!==q.number)return;
    this.drag.set(null);
-   if(!d.moved)return;
-   if(event.type==='pointerup')this.saveOrder(q);
+   if(!d.moved){if(d.source==='touch')this.orderStatus.set('');return;}
+   if(commit)this.saveOrder(q);
    else{this.attempt().orders.update(prev=>({...prev,[q.number]:d.original}));this.answers.update(prev=>({...prev,[q.number]:d.answers}));this.orderStatus.set('Đã hủy kéo thả.');}
+ }
+ dragMove(event:PointerEvent,q:ExamQuestion):void {
+   const d=this.drag();if(!d||d.source!=='pointer'||d.pointer!==event.pointerId||d.question!==q.number)return;
+   this.reorderAt(q,event.clientX,event.clientY);
+ }
+ dragEnd(event:PointerEvent,q:ExamQuestion):void {
+   const d=this.drag();if(!d||d.source!=='pointer'||d.pointer!==event.pointerId||d.question!==q.number)return;
+   this.finishOrderDrag(q,event.type==='pointerup');
+ }
+
+ // A short tap or swipe is not a reorder. A hold activates only if the finger
+ // remains within the slop radius; subsequent touchmove can cancel native pan.
+ // The temporary, non-passive move listener is removed on every end/cancel.
+ private readonly onOrderTouchStart=(event:TouchEvent):void=>{
+   if(this.submitted()||event.touches.length!==1||this.touchPress||this.drag())return;
+   const target=event.target instanceof Element?event.target:null;
+   const row=target?.closest<HTMLElement>('.viet-order-row');
+   const list=row?.closest<HTMLElement>('.viet-order-list:not(.is-submitted)');
+   if(!row||!list||!this.host.nativeElement.contains(row))return;
+   const q=this.exam().questions.find(v=>v.kind==='order'&&v.number===Number(row.dataset['orderQuestion']));
+   const item=Number(row.dataset['orderItem']);
+   if(!q||!Number.isInteger(item)||item<0||item>=q.items.length)return;
+   const touch=event.touches[0],doc=row.ownerDocument,win=doc.defaultView;
+   if(!touch||!win)return;
+   const press:OrderTouchPress={question:q,item,id:touch.identifier,x:touch.clientX,y:touch.clientY,list,timer:0,active:false};
+   this.touchPress=press;this.touchDocument=doc;
+   doc.addEventListener('touchstart',this.onOrderMultiTouch,{capture:true,passive:true});
+   doc.addEventListener('touchmove',this.onOrderTouchMove,{capture:true,passive:false});
+   doc.addEventListener('touchend',this.onOrderTouchEnd,{capture:true,passive:false});
+   doc.addEventListener('touchcancel',this.onOrderTouchCancel,{capture:true,passive:true});
+   win.addEventListener('blur',this.onOrderTouchBlur);
+   press.timer=win.setTimeout(()=>{
+     if(this.touchPress!==press||this.submitted())return;
+     press.active=true;this.startOrderDrag(q,item,press.id,'touch');
+     this.orderStatus.set('Đang kéo ý đã chọn.');
+   },220);
+ };
+ private readonly onOrderMultiTouch=(event:TouchEvent):void=>{
+   if(event.touches.length>1)this.finishTouchPress(false);
+ };
+ private readonly onOrderTouchMove=(event:TouchEvent):void=>{
+   const press=this.touchPress;if(!press)return;
+   if(event.touches.length!==1){this.finishTouchPress(false);return;}
+   const touch=Array.from(event.touches).find(t=>t.identifier===press.id);
+   if(!touch){this.finishTouchPress(false);return;}
+   const distance=Math.hypot(touch.clientX-press.x,touch.clientY-press.y);
+   if(!press.active){if(distance>9)this.finishTouchPress(false);return;}
+   // If the system already took over the gesture, restore the original order.
+   if(!event.cancelable){this.finishTouchPress(false);return;}
+   event.preventDefault();
+   if(distance>9||this.drag()?.moved)this.reorderAt(press.question,touch.clientX,touch.clientY);
+ };
+ private readonly onOrderTouchEnd=(event:TouchEvent):void=>{
+   const press=this.touchPress;if(!press)return;
+   const touch=Array.from(event.changedTouches).find(t=>t.identifier===press.id);if(!touch)return;
+   if(press.active&&event.cancelable)event.preventDefault();
+   const drop=press.list.ownerDocument.elementFromPoint(touch.clientX,touch.clientY)?.closest('.viet-order-list');
+   this.finishTouchPress(press.active&&event.touches.length===0&&drop===press.list);
+ };
+ private readonly onOrderTouchCancel=():void=>{this.finishTouchPress(false);};
+ private readonly onOrderTouchBlur=():void=>{this.finishTouchPress(false);};
+ private finishTouchPress(commit:boolean):void {
+   const press=this.touchPress,doc=this.touchDocument;if(!press)return;
+   this.touchPress=null;this.touchDocument=undefined;this.lastTouchEnd=Date.now();
+   doc?.defaultView?.clearTimeout(press.timer);
+   doc?.removeEventListener('touchstart',this.onOrderMultiTouch,true);
+   doc?.removeEventListener('touchmove',this.onOrderTouchMove,true);
+   doc?.removeEventListener('touchend',this.onOrderTouchEnd,true);
+   doc?.removeEventListener('touchcancel',this.onOrderTouchCancel,true);
+   doc?.defaultView?.removeEventListener('blur',this.onOrderTouchBlur);
+   if(this.drag()?.source==='touch')this.finishOrderDrag(press.question,commit);
+ }
+ blockOrderCallout(event:MouseEvent):void {
+   if(this.touchPress||Date.now()-this.lastTouchEnd<420)event.preventDefault();
  }
 
  readonly activeOption=signal(0);
@@ -251,11 +342,13 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  selectWriting(i:number):void {if(!this.submitted())this.writingChoice.set(i);}
  submit():void {
    if(this.submitted())return;
+   this.finishTouchPress(false);
    this.closeDropdown();
    this.submitted.set(true);this.queueMatchLines();
    setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#viet-result')?.focus(),0);
  }
  retry():void {
+   this.finishTouchPress(false);
    this.closeDropdown();this.selectedMatch.set({});this.matchStatus.set('');this.matchLines.set({});
    this.answers.set({}); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
    setTimeout(()=>{
