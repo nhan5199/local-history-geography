@@ -1,4 +1,4 @@
-<main class="questions-page">
+<main class="questions-page" [class.viet-exam-active]="!!getVietnameseExam(activeSet()?.id ?? '')">
   <header class="review-intro wrap">
     <p class="eyebrow">CÂU HỎI ÔN TẬP</p>
     <h1 id="review-title">Mở sổ ôn tập</h1>

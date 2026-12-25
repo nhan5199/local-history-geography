@@ -1,0 +1,11 @@
+/* Active Vietnamese reading exam: the catalogue remains unchanged, but the
+   workspace uses both pages of the notebook instead of the category sidebar. */
+.viet-exam-active{padding-top:0}
+.viet-exam-active .review-intro,.viet-exam-active .book-left,.viet-exam-active .rings{display:none}
+.viet-exam-active .notebook{display:block;min-height:0;width:min(1460px,calc(100% - 2rem))}
+.viet-exam-active .book-right{border-radius:inherit;padding:clamp(.75rem,1.4vw,1.3rem);box-shadow:none}
+.viet-exam-active .q-top h2{font-size:clamp(1.08rem,2vw,1.6rem);font-weight:850}
+@media(max-width:999px){
+ .viet-exam-active .notebook{width:calc(100% - 1rem)}
+ .viet-exam-active .book-right{padding:.5rem}
+}

@@ -1,0 +1,51 @@
+.viet-reader-layout{display:grid;gap:14px;min-width:0;align-items:start}
+.viet-reading-pane,.viet-questions-pane{min-width:0;border:1px solid #d4d9c0;border-radius:14px;background:#fffcf2;overflow:hidden}
+.viet-pane-header,.viet-reader-dialog-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#e6ebd7;border-bottom:1px solid #d4d9c0;color:#315640}
+.viet-pane-header h2,.viet-reader-dialog-bar h2{margin:0;font-size:1.03rem;line-height:1.3;font-weight:850}
+.viet-pane-header small,.viet-reader-dialog-bar small{font-size:.78rem;line-height:1.35;color:#526b5d;display:block}
+.viet-pane-header svg,.viet-reader-trigger svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.viet-reading-scroll{min-width:0;background:#fffdf7}
+.viet-reading-scroll .passage,.viet-reader-dialog .passage{border:0;border-radius:0}
+.viet-reading-scroll .passage-text,.viet-reader-dialog .passage-text{font-size:clamp(1rem,1.2vw,1.16rem)}
+.viet-questions-scroll{min-width:0}
+.viet-question-list{display:grid;gap:14px;min-width:0;padding:12px;background:#f7f6ec}
+.viet-reader-trigger{display:none}
+.viet-reader-dialog{box-sizing:border-box;width:min(640px,calc(100vw - 24px));max-width:none;max-height:min(87vh,760px);max-height:min(87dvh,760px);margin:auto;padding:0;border:1px solid #a8bb9d;border-radius:16px;background:#fffdf7;color:#234538;overflow:hidden;box-shadow:0 20px 60px #20392c66}
+.viet-reader-dialog[open]{display:flex;flex-direction:column}
+.viet-reader-dialog::backdrop{background:rgba(29,52,40,.57);touch-action:none}
+.viet-reader-dialog-bar{justify-content:space-between;flex:none;padding:10px 14px}
+.viet-reader-close{flex:none;width:44px;height:44px;border:1px solid #9eb39e;border-radius:12px;background:#fffdf7;color:#315640;font-size:1.85rem;line-height:1;cursor:pointer}
+.viet-reader-dialog-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.viet-reading-scroll:focus-visible,.viet-questions-scroll:focus-visible,.viet-reader-dialog-body:focus-visible,.viet-reader-trigger:focus-visible,.viet-reader-close:focus-visible{outline:3px solid #9b5a34;outline-offset:-3px}
+@media(min-width:1000px){
+ .viet-reader-layout{grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:14px;align-items:stretch;height: max(400px,calc(100vh - 250px));height:max(400px,calc(100dvh - 250px));}
+ .viet-reading-pane,.viet-questions-pane{display:flex;flex-direction:column;min-height:0}
+ .viet-pane-header{flex:none}
+ .viet-reading-scroll,.viet-questions-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin}
+ .viet-reading-scroll .passage{padding:clamp(16px,2vw,28px)}
+ .viet-questions-scroll .viet-question{padding:clamp(12px,1.4vw,20px)}
+ .viet-questions-scroll .word-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:999px){
+ .viet-reader-layout{gap:18px}
+ /* A narrow left rail keeps the book shortcut outside answer controls. */
+ .viet-questions-pane{margin-inline-start:32px}
+ .viet-pane-header{padding:10px 12px;gap:8px}
+ .viet-question-list{padding:6px;gap:12px}
+ .viet-questions-scroll .viet-question,.viet-questions-scroll .viet-result{padding:10px}
+ .viet-reader-trigger:not([hidden]){
+  position:fixed;z-index:25;left:max(3px,env(safe-area-inset-left));top:46%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:44px;min-height:62px;padding:5px 1px;
+  border:1px solid #315640;border-radius:12px;background:#345b47;color:#fff;cursor:pointer;font-weight:800;font-size:.66rem;
+  box-shadow:0 3px 8px #294e4233;line-height:1.15;text-align:center
+ }
+ .viet-reader-trigger svg{width:24px;height:24px}
+ .viet-reader-dialog .passage{padding:14px}
+ .viet-questions-scroll .choices,.viet-questions-scroll .word-choices{grid-template-columns:1fr}
+ .viet-questions-scroll .comparison.submitted,.viet-questions-scroll .row-item{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ .viet-questions-pane{margin-inline-start:30px}
+ .viet-reader-trigger:not([hidden]){width:42px}
+ .viet-questions-scroll .viet-question{padding:8px}
+}

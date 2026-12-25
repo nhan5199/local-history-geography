@@ -161,8 +161,13 @@ app-shell :where(button.viet-primary, button.demo-button, button.primary, button
 
 /* Keep the return button below the quiz instead of covering short-screen feedback. */
 @media (max-width: 760px) {
-  app-shell:has(app-questions-page .question-card) > .scroll-top {
+  app-shell:has(app-questions-page :is(.question-card,.viet-sheet)) > .scroll-top {
     position: static;
     margin: 0 1rem max(1rem, env(safe-area-inset-bottom));
   }
+}
+
+/* Give reading exams room for the mobile book rail without shrinking answers. */
+@media (max-width: 999px) {
+  app-shell .site-shell > main > app-questions-page:has(.viet-exam-active) { width: calc(100% - 12px); }
 }

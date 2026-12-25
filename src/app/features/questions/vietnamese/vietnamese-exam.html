@@ -2,16 +2,23 @@
   <div class="viet-header">
     <span>TIẾNG VIỆT 5</span><span>Đọc hiểu và kiến thức Tiếng Việt · 8 điểm · 35 phút</span>
   </div>
-  <article class="passage">
-    <p class="instruction">A. PHẦN ĐỌC HIỂU (8 điểm) · Đọc thầm bài sau</p>
-    <h3 id="viet-passage-title" tabindex="-1">{{ exam().title }}</h3>
-    @if (isPoem()) { <p class="excerpt">(Trích)</p> }
-    <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
-    <p class="attribution">({{ exam().attribution }})</p>
-    @if (exam().glossary?.length) {
-      <div class="glossary"><strong>Từ ngữ:</strong><ul>@for (word of exam().glossary; track word) {<li>{{ word }}</li>}</ul></div>
-    }
-  </article>
+  <div class="viet-reader-layout">
+    <section class="viet-reading-pane" aria-labelledby="viet-reading-label">
+      <header class="viet-pane-header">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v15M3 4c4.5-1 7-.2 9 2 2-2.2 4.5-3 9-2v15c-4.5-1-7-.2-9 2-2-2.2-4.5-3-9-2z"/></svg>
+        <div><h2 id="viet-reading-label">Bài đọc</h2><small>Đọc thầm và đối chiếu khi làm bài</small></div>
+      </header>
+      <div class="viet-reading-scroll" tabindex="0" role="region" aria-label="Nội dung bài đọc">
+        <ng-container *ngTemplateOutlet="passageContent; context: {titleId:'viet-passage-title'}" />
+      </div>
+    </section>
+    <section class="viet-questions-pane" aria-labelledby="viet-questions-label">
+      <header class="viet-pane-header">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m3-5h2m-2 6h2"/></svg>
+        <div><h2 id="viet-questions-label" tabindex="-1">Câu hỏi</h2><small>{{exam().questions.length}} câu đọc hiểu · Tự làm và nộp bài</small></div>
+      </header>
+      <div class="viet-questions-scroll" tabindex="0" role="region" aria-label="Các câu hỏi và phần trả lời">
+        <div class="viet-question-list">
   <p class="instruction">Em chọn đáp án, điền từ hoặc viết câu trả lời theo yêu cầu. Có thể sửa trước khi nộp cả bài.</p>
   @if(submitted()){
     <div class="viet-result" id="viet-result" role="status" tabindex="-1">
@@ -208,4 +215,35 @@
   }@else{
     <div class="submit-area"><button type="button" class="viet-primary" (click)="retry()">Làm lại</button></div>
   }
+        </div>
+      </div>
+    </section>
+  </div>
+  <button class="viet-reader-trigger" type="button" [hidden]="!readerShortcut()" aria-label="Mở bài đọc" aria-haspopup="dialog"
+    [attr.aria-expanded]="readerOpen()" aria-controls="viet-reader-dialog" (click)="openReader()">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v15M3 4c4.5-1 7-.2 9 2 2-2.2 4.5-3 9-2v15c-4.5-1-7-.2-9 2-2-2.2-4.5-3-9-2z"/></svg>
+    <span>Bài đọc</span>
+  </button>
+  <dialog class="viet-reader-dialog" id="viet-reader-dialog" aria-labelledby="viet-reader-dialog-title"
+    (close)="readerClosed()" (click)="readerBackdrop($event)">
+    <div class="viet-reader-dialog-bar">
+      <div><h2 id="viet-reader-dialog-title">Bài đọc</h2><small>Đọc lại rồi quay về câu hỏi</small></div>
+      <button type="button" class="viet-reader-close" autofocus aria-label="Đóng bài đọc" (click)="closeReader()">×</button>
+    </div>
+    <div class="viet-reader-dialog-body" role="region" aria-label="Nội dung bài đọc" tabindex="0">
+      <ng-container *ngTemplateOutlet="passageContent; context: {titleId:'viet-dialog-passage-title'}" />
+    </div>
+  </dialog>
 </section>
+<ng-template #passageContent let-titleId="titleId">
+  <article class="passage">
+    <p class="instruction">A. PHẦN ĐỌC HIỂU (8 điểm) · Đọc thầm bài sau</p>
+    <h3 [id]="titleId" tabindex="-1">{{ exam().title }}</h3>
+    @if (isPoem()) { <p class="excerpt">(Trích)</p> }
+    <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
+    <p class="attribution">({{ exam().attribution }})</p>
+    @if (exam().glossary?.length) {
+      <div class="glossary"><strong>Từ ngữ:</strong><ul>@for (word of exam().glossary; track word) {<li>{{ word }}</li>}</ul></div>
+    }
+  </article>
+</ng-template>

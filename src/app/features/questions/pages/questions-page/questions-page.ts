@@ -25,7 +25,7 @@ interface ReviewAttempt {
   selector: 'app-questions-page',
   imports: [RouterLink, CurriculumFilter, NgTemplateOutlet, VietnameseExamComponent],
   templateUrl: './questions-page.html',
-  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss', './questions-timeline.scss'],
+  styleUrls: ['./questions-page.scss', './questions-results.scss', './questions-thumbnails.scss', './questions-timeline.scss','./questions-reader-workspace.scss'],
 })
 export class QuestionsPage implements OnInit {
   readonly regionFilter = new RegionDiscovery();

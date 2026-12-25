@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
 import { type VietnameseExam, type ExamQuestion, itemCorrect, objectiveMaximum, pointsFor } from './vietnamese-exams';
 
@@ -12,8 +13,9 @@ export type VietnameseAttempt=ReturnType<typeof createVietnameseAttempt>;
 
 @Component({
  selector:'app-vietnamese-exam',
+ imports:[NgTemplateOutlet],
  templateUrl:'./vietnamese-exam.html',
- styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss'],
+ styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss','./vietnamese-reader-layout.scss'],
 })
 export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly exam=input.required<VietnameseExam>();
@@ -35,14 +37,83 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly matchLines=signal<Record<number,{x1:number;y1:number;x2:number;y2:number;color:string}[]>>({});
  private resizeObserver?:ResizeObserver;
  private lineFrame=0;
+ readonly readerShortcut=signal(false);
+ readonly readerOpen=signal(false);
+ private passageObserver?:IntersectionObserver;
+ private readerQuery?:MediaQueryList;
+ private readerWindow?:Window;
+ private readerScroll?:{x:number;y:number;overflow:string};
+ private readonly updateReaderShortcut=():void=>{
+   const win=this.readerWindow;
+   const pane=this.host.nativeElement.querySelector<HTMLElement>('.viet-questions-pane');
+   const mobile=!!this.readerQuery?.matches;
+   if(!mobile && this.readerOpen())this.closeReader();
+   const rect=pane?.getBoundingClientRect();
+   this.readerShortcut.set(!!win&&mobile&&!!rect&&rect.top<=win.innerHeight*.7&&rect.bottom>40);
+ };
+ private get readerDialog():HTMLDialogElement|null {
+   return this.host.nativeElement.querySelector<HTMLDialogElement>('#viet-reader-dialog');
+ }
+ openReader():void {
+   const dialog=this.readerDialog,win=this.readerWindow;
+   if(!dialog||!win||!this.readerQuery?.matches||dialog.open||typeof dialog.showModal!=='function')return;
+   this.closeDropdown();
+   const root=dialog.ownerDocument.documentElement;
+   this.readerScroll={x:win.scrollX,y:win.scrollY,overflow:root.style.overflow};
+   root.style.overflow='hidden';
+   try{dialog.showModal();this.readerOpen.set(true);}
+   catch{this.restoreReaderScroll();}
+ }
+ closeReader():void {if(this.readerDialog?.open)this.readerDialog.close();}
+ readerBackdrop(event:MouseEvent):void {
+   const dialog=this.readerDialog;
+   if(dialog && event.target===dialog){
+     const rect=dialog.getBoundingClientRect();
+     if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)this.closeReader();
+   }
+ }
+ private restoreReaderScroll():void {
+   const saved=this.readerScroll,win=this.readerWindow;
+   if(!saved||!win)return;
+   win.document.documentElement.style.overflow=saved.overflow;
+   if(win.scrollX!==saved.x||win.scrollY!==saved.y)win.scrollTo({left:saved.x,top:saved.y,behavior:'instant'});
+   this.readerScroll=undefined;
+ }
+ readerClosed():void {
+   this.readerOpen.set(false);
+   this.restoreReaderScroll();
+   this.updateReaderShortcut();
+   if(this.readerShortcut())this.host.nativeElement.querySelector<HTMLElement>('.viet-reader-trigger')?.focus({preventScroll:true});
+   else this.host.nativeElement.querySelector<HTMLElement>('#viet-passage-title')?.focus({preventScroll:true});
+ }
  ngAfterViewInit():void {
    if(typeof ResizeObserver!=='undefined'){
      this.resizeObserver=new ResizeObserver(()=>this.queueMatchLines());
      this.host.nativeElement.querySelectorAll('.viet-match-board').forEach(node=>this.resizeObserver!.observe(node));
    }
    this.queueMatchLines();
+   const win=this.host.nativeElement.ownerDocument.defaultView;
+   if(win){
+     this.readerWindow=win;
+     this.readerQuery=typeof win.matchMedia==='function'?win.matchMedia('(max-width: 999px)'):undefined;
+     this.readerQuery?.addEventListener('change',this.updateReaderShortcut);
+     const pane=this.host.nativeElement.querySelector<HTMLElement>('.viet-questions-pane');
+     if(pane&&typeof IntersectionObserver!=='undefined'){
+       this.passageObserver=new IntersectionObserver(this.updateReaderShortcut,{rootMargin:'-40px 0px -30% 0px'});
+       this.passageObserver.observe(pane);
+     }else win.addEventListener('scroll',this.updateReaderShortcut,{passive:true});
+     win.addEventListener('resize',this.updateReaderShortcut,{passive:true});
+     this.updateReaderShortcut();
+   }
  }
- ngOnDestroy():void {this.resizeObserver?.disconnect();if(this.lineFrame)cancelAnimationFrame(this.lineFrame);}
+ ngOnDestroy():void {
+   this.resizeObserver?.disconnect();if(this.lineFrame)cancelAnimationFrame(this.lineFrame);
+   this.passageObserver?.disconnect();
+   this.readerQuery?.removeEventListener('change',this.updateReaderShortcut);
+   this.readerWindow?.removeEventListener('scroll',this.updateReaderShortcut);
+   this.readerWindow?.removeEventListener('resize',this.updateReaderShortcut);
+   this.restoreReaderScroll();
+ }
  matchOptions(q:ExamQuestion):string[] {return q.items[0]?.options??[];}
  matchColor(i:number):string {return ['#287d78','#3675a8','#6155a4','#947a18'][i%4];}
  selectedLeft(q:ExamQuestion):number|null {return this.selectedMatch()[q.number]??null;}
@@ -187,6 +258,12 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  retry():void {
    this.closeDropdown();this.selectedMatch.set({});this.matchStatus.set('');this.matchLines.set({});
    this.answers.set({}); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
-   setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#viet-passage-title')?.focus(),0);
+   setTimeout(()=>{
+     const el=this.host.nativeElement;
+     el.querySelector<HTMLElement>('.viet-questions-scroll')?.scrollTo({top:0,behavior:'instant'});
+     el.querySelector<HTMLElement>('.viet-reading-scroll')?.scrollTo({top:0,behavior:'instant'});
+     el.querySelector<HTMLElement>('.viet-reader-dialog-body')?.scrollTo({top:0,behavior:'instant'});
+     el.querySelector<HTMLElement>('#viet-passage-title')?.focus();
+   },0);
  }
 }
