@@ -42,10 +42,10 @@ describe('Provided grade 5 exams December 25',()=>{
   const forest=getPracticeExam('tieng-viet-5-khuc-ca-rung-xanh')!;
   const shoes=getPracticeExam('tieng-viet-5-doi-giay-ba-ta-mau-xanh')!;
   const maths=getPracticeExam('toan-5-de-thi-thu-cuoi-hoc-ki-1-02')!;
-  it('retains all original sets and adds 6 unique catalog entries',()=>{
-    expect(PRACTICE_EXAMS.length).toBe(9);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(9);
+  it('retains all original sets and adds the 100-question math review alongside prior exams',()=>{
+    expect(PRACTICE_EXAMS.length).toBe(10);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(10);
     expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(8);
-    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id]);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id,'toan-5-on-tap-hki-100-cau']);
   });
   it('preserves each printed total and the approved Q12 change, while free questions score zero automatically',()=>{
     expect([forest,shoes,maths].map(x=>x.questions.length)).toEqual([11,12,12]);

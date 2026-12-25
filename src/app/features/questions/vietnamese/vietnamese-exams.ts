@@ -1,13 +1,17 @@
 import type { QuestionSet } from '../../../core/firebase/question.models';
 import { ADDITIONAL_EXAMS } from './additional-exams';
+import { MATH100_EXAM } from './math100-exam';
 
 export const VIETNAMESE_SUBJECT = 'Tiếng Việt 5';
+export interface ExamFigure {src:string;alt:string;}
 export interface ExamItem {
   prompt: string;
   options?: string[];
   answer: string;
   aliases?: string[];
   answerType?: 'integer';
+  figures?: ExamFigure[];
+  optionFigures?: Record<string,ExamFigure[]>;
 }
 export interface ExamQuestion {
   number: number;
@@ -16,6 +20,7 @@ export interface ExamQuestion {
   prompt: string;
   kind: 'single' | 'multiple' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
   context?: string;
+  figures?: ExamFigure[];
   items: ExamItem[];
   solution: string;
   annotation?: string;
@@ -34,6 +39,10 @@ export interface VietnameseExam {
   subject?: string;
   source?: string;
   poem?: boolean;
+  pageSize?: number;
+  sectionHeadings?: Record<number,string>;
+  durationMinutes?: number | null;
+  scoringNote?: string;
 }
 const mc = (number: number, level: number, prompt: string, options: string[], answer: string, solution: string): ExamQuestion =>
   ({number, level, points: .5, prompt, kind: 'single', items: [{prompt: '', options, answer}], solution});
@@ -172,9 +181,9 @@ Sắc màu Việt Nam.`,
 ];
 // Catalog projections stay local (not Firebase records and not teacher-bank entries).
 // Only the dedicated exam component handles these IDs; legacy review flows remain untouched.
-export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS];
+export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS, MATH100_EXAM];
 export const PRACTICE_CATALOG: QuestionSet[] = PRACTICE_EXAMS.map(exam => ({
- id: exam.id, title: exam.title, mode:'questions', createdAt:Date.UTC(2026,11,ADDITIONAL_EXAMS.includes(exam)?25:24), createdBy:'owner-source',
+ id: exam.id, title: exam.title, mode:'questions', createdAt:Date.UTC(2026,11,ADDITIONAL_EXAMS.includes(exam)||exam===MATH100_EXAM?25:24), createdBy:'owner-source',
  questions:exam.questions.map(q=>({id:exam.id+'-'+q.number, type:'essay', prompt:q.prompt, options:[], answers:[], explanation:'', subject:exam.subject??VIETNAMESE_SUBJECT, grade:'5'}))
 }));
 export const getPracticeExam = (id: string) => PRACTICE_EXAMS.find(exam=>exam.id===id);

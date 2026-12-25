@@ -1,4 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { ExamMathTextComponent } from '../math-input/exam-math-text';
+import { MathAnswerComponent } from '../math-input/math-answer';
 import { readingChunks, vietnameseVoice } from './reading-speech';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
 import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor, rowCorrect } from './vietnamese-exams';
@@ -9,6 +11,7 @@ export const createVietnameseAttempt=()=>({
  writingAnswers:signal<Record<number,string>>({}),
  orders:signal<Record<number,number[]>>({}),
  submitted:signal(false),
+ page:signal(0),
 });
 export type VietnameseAttempt=ReturnType<typeof createVietnameseAttempt>;
 
@@ -17,7 +20,7 @@ type OrderTouchPress={question:ExamQuestion;item:number;id:number;x:number;y:num
 
 @Component({
  selector:'app-vietnamese-exam',
- imports:[NgTemplateOutlet],
+ imports:[NgTemplateOutlet,MathAnswerComponent,ExamMathTextComponent],
  templateUrl:'./vietnamese-exam.html',
  styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss','./vietnamese-reader-layout.scss'],
 })
@@ -32,6 +35,14 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  get submitted(){return this.attempt().submitted;}
  readonly subject=computed(()=>this.exam().subject??VIETNAMESE_SUBJECT);
  readonly hasReading=computed(()=>!!this.exam().passage);
+ readonly isSymbolOption=(option:string)=>/^[+−<>=-]$/.test(option);
+ readonly isMath=computed(()=>/^Toán(?:\s|$)/i.test(this.subject()));
+ readonly pageCount=computed(()=>Math.max(1,Math.ceil(this.exam().questions.length/(this.exam().pageSize||this.exam().questions.length||1))));
+ readonly page=computed(()=>Math.min(this.attempt().page(),this.pageCount()-1));
+ readonly visibleQuestions=computed(()=>{const all=this.exam().questions,size=this.exam().pageSize||all.length||1;return all.slice(this.page()*size,(this.page()+1)*size);});
+ readonly pageNumbers=computed(()=>Array.from({length:this.pageCount()},(_,i)=>i));
+ readonly answeredQuestions=computed(()=>this.exam().questions.filter(q=>q.kind==='multiple'?(this.answers()[q.number]??[]).length>0:q.kind==='free'?!!this.answer(q.number).trim():q.items.every((_,i)=>!!this.answer(q.number,i).trim())).length);
+ goPage(page:number):void {if(!this.exam().pageSize||page<0||page>=this.pageCount())return;this.closeDropdown();this.finishTouchPress(false);this.attempt().page.set(page);setTimeout(()=>{this.host.nativeElement.querySelector<HTMLElement>('#viet-questions-label')?.scrollIntoView?.({block:'start',behavior:'instant'});this.host.nativeElement.querySelector<HTMLElement>('#viet-questions-label')?.focus({preventScroll:true});this.queueMatchLines();},0);}
  readonly total=computed(()=>this.exam().questions.reduce((sum,q)=>sum+q.points,0));
  readonly max=computed(()=>objectiveMaximum(this.exam()));
  readonly score=computed(()=>this.exam().questions.reduce((n,q)=>n+pointsFor(q,this.answers()[q.number]??[]),0));
@@ -407,14 +418,14 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    if(this.submitted())return;
    this.finishTouchPress(false);
    this.closeDropdown();
-   this.submitted.set(true);this.queueMatchLines();
+   this.submitted.set(true);if(this.exam().pageSize)this.attempt().page.set(0);this.queueMatchLines();
    setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#viet-result')?.focus(),0);
  }
  retry():void {
    this.stopReadingAloud(false);this.readingSpeechStatus.set('');
    this.finishTouchPress(false);
    this.closeDropdown();this.selectedMatch.set({});this.matchStatus.set('');this.matchLines.set({});
-   this.answers.set({}); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
+   this.answers.set({}); this.attempt().page.set(0); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
    setTimeout(()=>{
      const el=this.host.nativeElement;
      el.querySelector<HTMLElement>('.viet-questions-scroll')?.scrollTo({top:0,behavior:'instant'});

@@ -1,0 +1,36 @@
+:host{display:block;min-width:0;color:#234538}
+.math-answer{display:grid;gap:8px;min-width:0}
+.math-toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.math-toolbar button,.math-builder-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:39px;padding:6px 9px;border:1px solid #a3b79e;border-radius:8px;background:#fffdf7;color:#315640;font-size:1rem;font:inherit;font-weight:700;cursor:pointer}
+.math-toolbar .math-key{font-size:1.15rem;padding:6px 8px}
+.math-toolbar .math-special{gap:5px;font-size:.82rem;background:#e6ebd7}
+.math-toolbar button:focus-visible,.math-builder button:focus-visible{outline:3px solid #9b5a34;outline-offset:1px}
+.math-editor:focus,.math-builder input:focus{outline:0;box-shadow:none}
+.math-keyboard-focus .math-editor:focus-visible,.math-keyboard-focus .math-builder input:focus-visible{outline:3px solid #9b5a34;outline-offset:1px}
+.math-demo-mixed,.math-expression{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}
+.math-demo-fraction,.math-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.08;white-space:nowrap}
+.math-demo-fraction span:first-child,.math-numerator{border-bottom:1px solid currentColor;padding:0 3px 2px}
+.math-demo-fraction span:last-child,.math-denominator{padding:2px 3px 0}
+.math-builder{border:1px solid #b7c7aa;border-radius:12px;background:#eff3e9;padding:10px;display:grid;gap:8px}
+.math-builder-title{font-weight:800;font-size:.9rem}
+.math-builder-fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.math-builder-fields label{display:grid;gap:4px;font-size:.76rem;min-width:0}
+.math-builder input{box-sizing:border-box;max-width:100%;width:104px;min-height:42px;font:inherit;font-size:1rem;border:1px solid #a3b79e;border-radius:7px;padding:7px;background:#fff;color:inherit}
+.math-fraction-fields{display:grid;gap:3px}
+.math-fraction-bar{border-top:2px solid #315640}
+.math-builder-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.math-builder-actions .math-insert{background:#315640;color:white}
+.math-builder-actions .math-insert:disabled,.math-toolbar button:disabled{opacity:.55;cursor:not-allowed}
+.math-editor{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #a2b69c;border-radius:9px;background:white;color:#234538;font:inherit;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;font-variant-numeric:tabular-nums;cursor:text}
+.math-editor:empty::before{content:attr(data-placeholder);color:#718278;pointer-events:none}
+.math-editor[contenteditable="false"]{cursor:default;background:#fafcf8}
+.math-editor-multiline{font-family:inherit}
+:host ::ng-deep .math-editor .math-expression{display:inline-flex;align-items:center;gap:.15em;vertical-align:middle;line-height:1.12;white-space:nowrap;border-radius:4px;padding:.1em .12em;margin-inline:.08em;cursor:pointer;outline:0}
+:host ::ng-deep .math-editor .math-expression:hover,:host ::ng-deep .math-editor .math-expression:focus-visible{background:#e7f0df;outline:1px solid #9aab91}
+:host ::ng-deep .math-editor[contenteditable="false"] .math-expression{cursor:default;outline:0;background:transparent}
+:host ::ng-deep .math-editor .math-fraction{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;line-height:1.1;white-space:nowrap;min-width:1.1em;font-size:.95em}
+:host ::ng-deep .math-editor .math-whole{align-self:center;padding-inline-end:.08em}
+:host ::ng-deep .math-editor .math-numerator{border-bottom:1.5px solid currentColor;padding:0 .2em .1em}
+:host ::ng-deep .math-editor .math-denominator{padding:.1em .2em 0}
+.math-note{font-size:.82rem;color:#915a35}
+@media(max-width:540px){.math-toolbar{gap:4px}.math-toolbar button{min-width:37px;padding:6px}.math-builder-fields{gap:8px}.math-builder-actions{flex-basis:100%}.math-editor{font-size:1rem}}

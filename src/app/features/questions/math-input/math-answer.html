@@ -1,0 +1,27 @@
+<div class="math-answer" [class.math-keyboard-focus]="keyboardFocus()">
+ @if(!locked()){
+  <div class="math-toolbar" role="group" aria-label="Công cụ nhập toán học">
+   @for(key of keys;track key.name){
+    <button type="button" class="math-key" [attr.aria-label]="key.name" [disabled]="composing()" (pointerdown)="keepCaret($event)" (click)="insertKey(key.label)">{{key.label}}</button>
+   }
+   <button class="math-special" type="button" [disabled]="composing()" (pointerdown)="keepCaret($event)" (click)="openBuilder('fraction')"><span class="math-demo-fraction" aria-hidden="true"><span>a</span><span>b</span></span> Phân số</button>
+   <button class="math-special" type="button" [disabled]="composing()" (pointerdown)="keepCaret($event)" (click)="openBuilder('mixed')"><span aria-hidden="true" class="math-demo-mixed">2 <span class="math-demo-fraction"><span>1</span><span>3</span></span></span> Hỗn số</button>
+  </div>
+  @if(builder();as mode){
+   <section #builderPanel class="math-builder" [attr.aria-label]="mode==='fraction'?'Nhập phân số':'Nhập hỗn số'">
+    <div class="math-builder-title">{{editing()?'Sửa công thức':(mode==='fraction'?'Nhập phân số':'Nhập hỗn số')}}</div>
+    <div class="math-builder-fields">
+     @if(mode==='mixed'){<label>Phần nguyên<input type="text" inputmode="numeric" maxlength="18" [value]="whole()" (input)="whole.set($any($event.target).value)" placeholder="2"></label>}
+     <div class="math-fraction-fields">
+      <label>Tử số<input type="text" inputmode="numeric" maxlength="18" [value]="numerator()" (input)="numerator.set($any($event.target).value)" placeholder="1"></label>
+      <span class="math-fraction-bar" aria-hidden="true"></span>
+      <label>Mẫu số<input type="text" inputmode="numeric" maxlength="18" [value]="denominator()" (input)="denominator.set($any($event.target).value)" placeholder="3"></label>
+     </div>
+     <div class="math-builder-actions"><button type="button" class="math-insert" [disabled]="!formula()" (click)="insertFraction()">{{editing()?'Cập nhật':'Chèn vào bài'}}</button>@if(editing()){<button type="button" (click)="removeFraction()">Xóa công thức</button>}<button type="button" (click)="closeBuilder()">Hủy</button></div>
+    </div>
+   </section>
+  }
+ }
+ <div #editor class="math-editor" [class.math-editor-multiline]="multiline()" [id]="fieldId()" [attr.contenteditable]="locked()?'false':'true'" role="textbox" [attr.aria-readonly]="locked()" [attr.aria-multiline]="multiline()" [attr.aria-label]="placeholder()" [attr.data-placeholder]="placeholder()" [style.min-height]="multiline()?(rows()*1.8+1.2)+'em':null" [attr.spellcheck]="false" (input)="onInput()" (beforeinput)="onBeforeInput($event)" (keydown)="onKeydown($event)" (keyup)="rememberSelection()" (pointerup)="rememberSelection()" (click)="onEditorClick($event)" (focus)="rememberSelection()" (blur)="onBlur($event)" (paste)="onPaste($event)" (drop)="$event.preventDefault()" (copy)="onCopy($event)" (cut)="onCopy($event,true)" (compositionstart)="composing.set(true)" (compositionend)="endComposition()"></div>
+ @if(note()){<span class="math-note" role="status">{{note()}}</span>}
+</div>

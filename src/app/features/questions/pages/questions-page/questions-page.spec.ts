@@ -1,3 +1,4 @@
+import { readMathEditor } from '../../math-input/math-answer';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -66,7 +67,7 @@ describe('Sổ ôn tập', () => {
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
     const { page, component, select, click, refresh } = await createPage(async () => sets);
     const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Gốm cổ sông Đồng Nai', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Sự tích cây lúa', 'Toán']);
+    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Gốm cổ sông Đồng Nai', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Ôn tập cuối học kì I – Toán lớp 5 (100 câu)', 'Sắc màu em yêu', 'Sự tích cây lúa', 'Toán']);
     expect(component.activeSet()).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     component.changeSubject('subject:địa lí'); await refresh();
@@ -110,10 +111,10 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
     buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
     expect(component.activeSet()).toBeNull();
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(12);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(13);
   });
 
-  it('separates the eight Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
+  it('separates the eight Vietnamese exams and the two Math 5 exams, keeps each user attempt', async () => {
     const {page,component,refresh,click}=await createPage(async()=>[]);
     component.changeSubject('subject:tiếng việt 5');await refresh();
     expect(component.filteredSets().length).toBe(8);
@@ -124,7 +125,7 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.official')).toBeNull();
     await click('.back');
     component.changeSubject('subject:toán 5');await refresh();
-    expect(component.filteredSets().map(s=>s.id)).toEqual(['toan-5-de-thi-thu-cuoi-hoc-ki-1-02']);
+    expect(component.filteredSets().map(s=>s.id)).toEqual(expect.arrayContaining(['toan-5-de-thi-thu-cuoi-hoc-ki-1-02','toan-5-on-tap-hki-100-cau']));expect(component.filteredSets()).toHaveLength(2);
     await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
     expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(12);
     expect(page.querySelector('.viet-reading-pane,.viet-reader-trigger')).toBeNull();
@@ -136,6 +137,35 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('[data-question="12"] .official')?.textContent).toContain('155 kg');
   });
 
+
+  it('opens the 100-question math review, renders exact fractions without TeX, keeps page progress, and hides keys until submitting',async()=>{
+    const {page,component,refresh,click}=await createPage(async()=>[]);
+    component.changeSubject('subject:toán 5');await refresh();await click('.set-row[data-set-id="toan-5-on-tap-hki-100-cau"]');
+    expect(page.querySelectorAll('.viet-question[data-question]')).toHaveLength(10);
+    expect(page.querySelector('[data-question="3"] .exam-numerator')?.textContent).toBe('16');
+    expect(page.querySelector('[data-question="3"] .exam-denominator')?.textContent).toBe('18');
+    expect(page.querySelector('[data-question="3"]')?.textContent).not.toContain('\\frac');
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    await click('[data-question="1"] .choice:nth-child(3) input');
+    await click('.math-pagination [aria-label="Nhóm 2"]');
+    expect(page.querySelector('[data-question="11"]')).not.toBeNull();
+    await click('.back');await click('.set-row[data-set-id="toan-5-on-tap-hki-100-cau"]');
+    expect(page.querySelector('[data-question="11"]')).not.toBeNull();
+    await click('.math-pagination [aria-label="Nhóm 1"]');
+    expect(page.querySelector<HTMLInputElement>('[data-question="1"] .choice:nth-child(3) input')?.checked).toBe(true);
+    await click('.math-pagination [aria-label="Nhóm 8"]');
+    expect(page.querySelector('[data-question="77"] .math-inline-blank')?.textContent).toBe('?');
+    await click('[data-question="77"] .word-row:first-of-type .choice:first-child input');
+    expect(page.querySelector('[data-question="77"] .math-inline-blank')?.textContent).toBe('>');
+    await click('.math-pagination [aria-label="Nhóm 10"]');
+    expect(page.querySelector('[data-question="100"]')).not.toBeNull();
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('1,167 / 93');
+    expect(page.querySelectorAll('.official')).toHaveLength(10);
+    await click('#viet-result button');
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    expect(page.querySelector<HTMLInputElement>('[data-question="1"] .choice:nth-child(3) input')?.checked).toBe(false);
+  });
   it('opens Bác thợ gốm from the catalogue, keeps drafts, grades matching and hides self-review until submission', async () => {
     const {page,component,click,refresh}=await createPage(async()=>[]);
     component.changeSubject('subject:tiếng việt 5'); await refresh();
@@ -173,6 +203,41 @@ describe('Sổ ôn tập', () => {
     await click('[data-question="11"] [data-match-right="1"]');
     await click('.submit-area button');
     expect(page.querySelector('#viet-result')?.textContent).toContain('1 / 5 điểm trắc nghiệm');
+  });
+
+  it('supports math tools on every actual written Math 5 answer, preserves draft/prose and score on submit and retry',async()=>{
+    const {page,click,refresh}=await createPage(async()=>[]);
+    await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
+    expect(page.querySelectorAll('app-math-answer')).toHaveLength(4);
+    expect(page.querySelectorAll('app-math-answer .math-editor')).toHaveLength(4);
+    const input9=page.querySelector<HTMLElement>('#viet-answer-9')!;
+    const input10=page.querySelector<HTMLElement>('#viet-answer-10')!;
+    const fill=async(field:HTMLElement,value:string)=>{field.textContent=value;field.dispatchEvent(new Event('input'));await refresh();};
+    const text='  14,5\n+  2,5\n  17,0\nKết quả: ';
+    await fill(input9,text);input9.focus();const sel=input9.ownerDocument.getSelection()!,r=input9.ownerDocument.createRange();r.selectNodeContents(input9);r.collapse(false);sel.removeAllRanges();sel.addRange(r);
+    await click('[data-question="9"] .math-special:nth-last-child(1)');
+    const b=page.querySelectorAll<HTMLInputElement>('[data-question="9"] .math-builder input');
+    for(const [i,v] of ['2','1','3'].entries()){b[i].value=v;b[i].dispatchEvent(new Event('input'));await refresh();}
+    await click('[data-question="9"] .math-insert');
+    expect(readMathEditor(input9)).toBe(text+'2 1/3');
+    expect(page.querySelector('[data-question="9"] .math-whole')?.textContent).toBe('2');
+    expect(page.querySelector('[data-question="9"] .math-numerator')?.textContent).toBe('1');
+    await fill(input10,'5,6 × 2 = 11,2 m²');
+    expect(readMathEditor(input9)).toBe(text+'2 1/3');
+    await click('.back');await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
+    expect(readMathEditor(page.querySelector<HTMLElement>('#viet-answer-9')!)).toBe(text+'2 1/3');
+    expect(readMathEditor(page.querySelector<HTMLElement>('#viet-answer-10')!)).toBe('5,6 × 2 = 11,2 m²');
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('0 / 4 điểm trắc nghiệm');
+    expect(page.querySelectorAll('app-math-answer .math-editor[contenteditable="false"]')).toHaveLength(4);
+    expect(page.querySelector('.math-toolbar')).toBeNull();
+    expect(page.querySelector('[data-question="9"] .math-whole')?.textContent).toBe('2');
+    await click('#viet-result button');
+    expect(readMathEditor(page.querySelector<HTMLElement>('#viet-answer-9')!)).toBe('');
+    expect(page.querySelector('.math-preview')).toBeNull();
+    await click('.back');await click('.set-row[data-set-id="tieng-viet-5-bac-tho-gom"]');
+    expect(page.querySelector('app-math-answer')).toBeNull();
+    expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(2);
   });
 
   it('reads the passage in Vietnamese from both controls, safely stops/restarts and cancels on leaving',async()=>{
@@ -289,14 +354,14 @@ describe('Sổ ôn tập', () => {
   it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
     const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
     const { page, click } = await createPage(async () => sets);
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(49);
-    expect(page.querySelector('.set-count')?.textContent).toContain('49 bộ');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(50);
+    expect(page.querySelector('.set-count')?.textContent).toContain('50 bộ');
     expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     await click('.set-row[data-set-id="geo-39"]');
     expect(page.querySelectorAll('.question-card')).toHaveLength(1);
     await click('.back');
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(49);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(50);
     expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 

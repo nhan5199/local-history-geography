@@ -571,3 +571,20 @@ results, and local/committed/deployed state.
 - [x] Hai nút chia sẻ trạng thái đọc; dừng, đọc lại từ đầu, tự kết thúc và hủy khi đóng popup, rời đề hoặc làm lại; báo rõ nếu thiết bị chưa hỗ trợ/không có giọng Việt/lỗi tổng hợp âm thanh. Giữ bản sửa nút Bài đọc nổi và vị trí câu hỏi.
 - [x] Build production thành công, 114/114 kiểm thử Questions (gồm thứ tự đoạn đọc, giọng tiếng Việt, start/stop/retry/error/leave và không có nút ở Toán). Kiểm thử speech engine giả lập không chứng minh âm thanh nghe được.
 - [ ] Kiểm tra nút trên production, giọng đọc thật phụ thuộc thiết bị; Nhân sẽ chọn giọng sau.
+
+## 2026-12-25 ICT — Prototype công cụ nhập toán học (KHÔNG PUSH)
+
+- [x] Mục Toán 5 dùng bộ nhập chung cho textarea tự luận, trường điền ngắn và trường viết nếu có. Mọi câu hỏi chọn đáp án giữ nguyên. Không đổi Tiếng Việt, cách chấm, dữ liệu hay API. Giữ nguyên lời văn, dấu thập phân, đơn vị, khoảng trắng và phép tính nhiều dòng, không tự tính hộ.
+- [x] Nút ký hiệu, form tử/mẫu và phần nguyên/tử/mẫu để chèn tại con trỏ, hỗ trợ chọn nhiều ký tự; xem phân số/hỗn số dạng xếp dọc. Bài làm nguyên văn được giữ lại khi nộp và hiển thị cùng bản trình bày; khóa chỉnh, bỏ toolbar khi nộp, làm lại xóa đáp án. Bản thử không dùng thư viện math runtime mới; MathLive là hướng so sánh nếu cần sửa trực tiếp từng ô công thức.
+- [x] Build và 119/119 test Questions pass, trong đó fixture trường điền ngắn và đề Toán thực có 4 tự luận. Native Chromium 158: 1440×900 desktop, 390×844 và 320×640 touch emulation, mỗi viewport thử chèn hỗn số, phân số, dấu phẩy giữa 2 số, giữ các dòng đặt tính, thay câu, trở danh mục rồi mở lại, nộp và làm lại. 0 lỗi trang/overflow. Điểm tự động 0/4 khi bỏ trống 8 câu trắc nghiệm. Không nghiệm thu iOS vật lý.
+- [ ] Chờ Nhân xem ảnh prototype, chọn chỉnh sửa hoặc duyệt. Không push, không deploy; main production vẫn 210c3f0e.
+
+### 25/12/2026 – Bản thử 100 câu Toán 5 HKI (chưa push)
+- Đọc DOCX nguồn 100 câu, 25 hình gốc, 99 phân số OMML (94 hiển thị đề học sinh); không đưa màu đỏ/lời giải vào đề trước nộp. Toán 5, 10 câu mỗi nhóm, tiến độ giữ nguyên khi đổi nhóm/quay lại.
+- Dùng bộ trình bày công thức an toàn không thực thi LaTeX: phân số xếp tử/mẫu có nhãn đọc, hỗn số, đơn vị, số thập phân giữ đúng nguồn. Các câu điền dấu hiện dấu đã chọn ngay vào ô công thức; không chèn HTML tùy ý. Tất cả câu có đáp án gốc, 7 câu mở tự đối chiếu, 93 câu tự chấm (điểm mô phỏng 1/câu, không phải barem in).
+- Tệp nguồn màu đỏ chỉ dùng làm đáp án; câu 73c giữ nguyên đề quy chiếu diện tích/chu vi khác đại lượng và đáp án Sai; câu 93 chuyển danh sách phân số gốc thành chọn nhiều. Không thêm Firebase write, không deploy cho tới khi Nhân duyệt.
+
+### 26/12/2026 – Trình bày phân số/hỗn số ngay trong ô làm bài (chưa push)
+- [x] Thay ô nhập toán dạng text + bản xem riêng bằng editor văn bản có khối công thức nội tuyến: tử trên gạch/mẫu dưới và phần nguyên căn giữa; chọn khối để sửa/xóa, chèn tại con trỏ, undo/redo, nhập văn bản/dòng mới; dán chỉ văn bản thuần, giữ chuỗi dữ liệu hiện hữu. Tối ưu focus bàn phím và không hiện viền sau chạm/chuột. Không thêm thư viện, không lưu dữ liệu học sinh vào storage hoặc DB, không thay giọng đọc.
+- [x] 288/288 kiểm thử nguồn (35 suites) và build production; Chromium headless thực 1440×900, 390×844 và 320×640 touch emulation: chèn ở đầu/cuối/giữa, sửa/xóa, undo/redo, đoạn văn, dòng mới, paste chỉ text, nhập sự kiện IME giả lập, kiểm focus bàn phím, đổi nhóm/rời đề quay lại, nộp khóa ô và lời giải, tài liệu reload giữ quy tắc cũ (xóa bản nháp bộ nhớ). Kiểm ảnh cuối cho thấy phân số nằm trong chính ô nhập; 0 lỗi trang/overflow.
+- [ ] Nhân duyệt trước push/deploy. Chưa kiểm trên iPhone vật lý/IME vật lý; định dạng phân số gõ dạng slash tự chuyển khi rời ô; nút chèn và dán chuyển ngay. Không đổi 100 câu và 25 hình nguồn.

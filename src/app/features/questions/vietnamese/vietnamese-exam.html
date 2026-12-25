@@ -1,6 +1,6 @@
 <section class="viet-sheet" [attr.aria-label]="'Đề ôn tập '+subject()">
   <div class="viet-header">
-    <span>{{subject().toLocaleUpperCase('vi')}}</span>@if(exam().source){<span>{{exam().source}}</span>}<span>{{hasReading()?'Đọc hiểu và kiến thức Tiếng Việt':'Trắc nghiệm và tự luận'}} · {{displayNumber(total())}} điểm · 35 phút</span>
+    <span>{{subject().toLocaleUpperCase('vi')}}</span>@if(exam().source){<span>{{exam().source}}</span>}<span>{{hasReading()?'Đọc hiểu và kiến thức Tiếng Việt':exam().pageSize?'Ôn tập trắc nghiệm Toán':'Trắc nghiệm và tự luận'}} · {{displayNumber(total())}} điểm@if(exam().durationMinutes!==null){ · {{exam().durationMinutes??35}} phút}</span>
   </div>
   <div class="viet-reader-layout" [class.no-reading]="!hasReading()">
     @if(hasReading()){
@@ -30,28 +30,36 @@
       <button type="button" class="viet-primary" (click)="retry()">Làm lại</button>
     </div>
   }
-  @for(q of exam().questions; track q.number) {
-    @if(!hasReading() && q.number===1){<h3 class="exam-section-heading">I. TRẮC NGHIỆM (4 điểm)</h3>}
-    @if(!hasReading() && q.number===9){<h3 class="exam-section-heading">II. TỰ LUẬN (6 điểm)</h3>}
+  @if(exam().scoringNote){<p class="instruction">{{exam().scoringNote}}</p>}
+  @if(exam().pageSize){<ng-container *ngTemplateOutlet="mathPageNav" />}
+  @for(q of visibleQuestions(); track q.number) {
+    @if(!hasReading() && !exam().sectionHeadings && q.number===1){<h3 class="exam-section-heading">I. TRẮC NGHIỆM (4 điểm)</h3>}
+    @if(!hasReading() && !exam().sectionHeadings && q.number===9){<h3 class="exam-section-heading">II. TỰ LUẬN (6 điểm)</h3>}
+    @if(exam().sectionHeadings?.[q.number];as heading){<h3 class="exam-section-heading">{{heading}}</h3>}
     <article class="viet-question" [attr.data-question]="q.number" [attr.aria-labelledby]="'viet-q-'+q.number">
       <header>
         <span class="q-number">Câu {{q.number}}</span><span class="q-level">@if(q.level){Mức {{q.level}} · }{{displayNumber(q.points)}} điểm</span>
         @if(submitted() && q.kind!=='free'){<span class="points">Điểm: {{displayNumber(pointsFor(q,answers()[q.number]||[]))}} / {{displayNumber(q.points)}}</span>}
       </header>
-      <h4 [id]="'viet-q-'+q.number">{{q.prompt}}</h4>
-      @if(q.context){<div class="context">{{q.context}}</div>}
+      <h4 [id]="'viet-q-'+q.number"><app-exam-math-text [value]="q.prompt" [enabled]="isMath()"/></h4>
+      @if(q.figures?.length){<div class="exam-figures">@for(figure of q.figures;track figure.src){<img [src]="figure.src" [alt]="figure.alt" loading="lazy" decoding="async">}</div>}
+      @if(q.context){<div class="context"><app-exam-math-text [value]="q.context" [enabled]="isMath()"/></div>}
       @if(q.kind==='free'){
         @if(q.annotation){<p class="instruction">{{q.annotation}}</p>}
         <div class="comparison" [class.submitted]="submitted()">
           <div class="student">
             <label [for]="'viet-answer-'+q.number">Bài làm của em</label>
+            @if(isMath()){
+              <app-math-answer [fieldId]="'viet-answer-'+q.number" [value]="answer(q.number)" [multiline]="true" [rows]="5" [locked]="submitted()" (valueChange)="setAnswer(q.number,0,$event)" />
+            }@else{
             <textarea [id]="'viet-answer-'+q.number" [value]="answer(q.number)" rows="5" maxlength="10000" [readOnly]="submitted()" (input)="setAnswer(q.number,0,$any($event.target).value)" [placeholder]="hasReading()?'Nhập câu trả lời của em…':'Nhập cách làm và đáp số của em…'"></textarea>
+            }
             @if(submitted() && !answer(q.number).trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
           </div>
           @if(submitted()){
             <section class="official" [attr.aria-label]="'Đáp án câu '+q.number">
               <strong>Đáp án / Hướng dẫn chấm</strong>
-              <p>{{q.solution}}</p>
+              <p><app-exam-math-text [value]="q.solution" [enabled]="isMath()"/></p>
               <small>Câu tự luận · tự đối chiếu, không chấm điểm tự động.</small>
             </section>
           }
@@ -61,7 +69,7 @@
           @for(option of q.items[0].options ?? [];track option; let i=$index){
             <label class="choice" [class.selected]="answer(q.number)===option" [class.correct]="submitted() && itemCorrect(q.items[0],option)" [class.wrong]="submitted() && answer(q.number)===option && !itemCorrect(q.items[0],option)">
               <input type="radio" [name]="'viet-single-'+q.number" [checked]="answer(q.number)===option" [disabled]="submitted()" (change)="setAnswer(q.number,0,option)">
-              <span>{{option}}</span>
+              <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
             </label>
           }
         </div>
@@ -71,7 +79,7 @@
           @for(option of q.items[0].options??[];track option){
             <label class="choice" [class.selected]="multipleSelected(q,option)" [class.correct]="submitted() && multipleCorrect(q,option)" [class.wrong]="submitted() && multipleSelected(q,option) && !multipleCorrect(q,option)">
               <input type="checkbox" [checked]="multipleSelected(q,option)" [disabled]="submitted()" (change)="toggleMultiple(q,option,$any($event.target).checked)">
-              <span>{{option}}</span>
+              <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
             </label>
           }
         </div>
@@ -83,7 +91,7 @@
             @for(item of q.items;track $index;let i=$index){
               <tr>
                 <th scope="row" [id]="'matrix-'+q.number+'-row-'+i">
-                  @for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}
+                  @for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}
                   @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
                 </th>
                 @for(option of item.options??[];track option;let j=$index){
@@ -97,13 +105,13 @@
         </table>
       } @else if(q.kind==='word-choice'){
         @for(item of q.items;track $index;let i=$index){
-          <div class="word-row" role="radiogroup" [attr.aria-labelledby]="'word-row-'+q.number+'-'+i">
-            <strong [id]="'word-row-'+q.number+'-'+i">{{item.prompt}}</strong>
-            <div class="choices word-choices">
+          <div class="word-row" [class.math-symbol-row]="isMath() && item.prompt.includes('□') && !!item.options?.length && item.options!.every(isSymbolOption)" role="radiogroup" [attr.aria-labelledby]="'word-row-'+q.number+'-'+i">
+            <strong [id]="'word-row-'+q.number+'-'+i">@if(isMath() && item.prompt.includes('□') && !!item.options?.length && item.options!.every(isSymbolOption)) {<app-exam-math-text [value]="item.prompt.split('□')[0]"/><span class="math-inline-blank" [class.filled]="!!answer(q.number,i)" [attr.aria-label]="answer(q.number,i)?'Dấu đã chọn '+answer(q.number,i):'Ô trống'">{{answer(q.number,i)||'?'}}</span><app-exam-math-text [value]="item.prompt.split('□').slice(1).join('□')"/>} @else {<app-exam-math-text [value]="item.prompt" [enabled]="isMath()"/>}</strong>
+            <div class="choices word-choices" [class.math-symbol-choices]="isMath() && !!item.options?.length && item.options!.every(isSymbolOption)">
               @for(option of item.options??[];track option){
                 <label class="choice" [class.selected]="answer(q.number,i)===option" [class.correct]="submitted() && itemCorrect(item,option)" [class.wrong]="submitted() && answer(q.number,i)===option && !itemCorrect(item,option)">
                   <input type="radio" [name]="'viet-word-'+q.number+'-'+i" [checked]="answer(q.number,i)===option" [disabled]="submitted()" (change)="setAnswer(q.number,i,option)">
-                  <span>{{option}}</span>
+                  <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of item.optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
                 </label>
               }
             </div>
@@ -120,7 +128,7 @@
                 [class.is-correct]="submitted() && itemCorrect(item,answer(q.number,i))"
                 [class.is-incorrect]="submitted() && !!answer(q.number,i) && !itemCorrect(item,answer(q.number,i))"
                 [attr.aria-describedby]="answer(q.number,i)?'match-description-'+q.number+'-'+i:null" (click)="selectMatchLeft(q,i)">
-                <span>{{item.prompt}}</span><span class="match-dot" aria-hidden="true"></span>
+                <span><app-exam-math-text [value]="item.prompt" [enabled]="isMath()"/></span><span class="match-dot" aria-hidden="true"></span>
               </button>
               @if(answer(q.number,i)){<span class="visually-hidden" [id]="'match-description-'+q.number+'-'+i">Đã nối: {{answer(q.number,i)}}</span>}
               @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'Đúng':answer(q.number,i)?'Sai':'Chưa nối'}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
@@ -131,7 +139,7 @@
           </svg>
           <div class="match-column"><h5>Cột B</h5>
             @for(option of matchOptions(q);track option;let j=$index){
-              <button type="button" class="match-right" [attr.data-match-right]="j" [disabled]="submitted()" [attr.aria-pressed]="selectedLeft(q)!==null && answer(q.number,selectedLeft(q)!)===option" (click)="selectMatchRight(q,option)"><span class="match-dot" aria-hidden="true"></span><span>{{option}}</span></button>
+              <button type="button" class="match-right" [attr.data-match-right]="j" [disabled]="submitted()" [attr.aria-pressed]="selectedLeft(q)!==null && answer(q.number,selectedLeft(q)!)===option" (click)="selectMatchRight(q,option)"><span class="match-dot" aria-hidden="true"></span><span><app-exam-math-text [value]="option" [enabled]="isMath()"/></span></button>
             }
           </div>
         </div>
@@ -144,7 +152,7 @@
               [attr.aria-label]="(submitted()?'Vị trí đã xếp '+(position+1)+', vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1))+': '+q.items[itemIndex].prompt" [attr.aria-describedby]="submitted()?null:'order-keyboard-'+q.number"
               (pointerdown)="dragStart($event,q,itemIndex)" (contextmenu)="blockOrderCallout($event)" (keydown)="orderKey($event,q,itemIndex)">
               <span class="order-position" [attr.aria-label]="submitted()?'Vị trí đúng '+q.items[itemIndex].answer:'Vị trí '+(position+1)">{{submitted()?q.items[itemIndex].answer:position+1}}</span>
-              <span class="order-text">{{q.items[itemIndex].prompt}}</span>
+              <span class="order-text"><app-exam-math-text [value]="q.items[itemIndex].prompt" [enabled]="isMath()"/></span>
               @if(submitted()){
                 <span class="visually-hidden">{{!orderAnswered(q)?'Chưa sắp xếp':itemCorrect(q.items[itemIndex],answer(q.number,itemIndex))?'Đúng':'Sai'}}</span>
               }
@@ -160,7 +168,7 @@
         <div class="row-items">
           @for(item of q.items;track $index;let i=$index){
             <div class="row-item">
-              <label [id]="comboId(q.number,i)+'-label'" [for]="comboId(q.number,i)">@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong>{{segment.part}}</strong>}@else{<span>{{segment.part}}</span>}}</label>
+              <label [id]="comboId(q.number,i)+'-label'" [for]="comboId(q.number,i)">@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}</label>
               @if(item.options){
                 <div class="viet-select" [class.is-open]="comboOpen(q.number,i)">
                   <button type="button" class="viet-combobox" role="combobox" [id]="comboId(q.number,i)"
@@ -171,7 +179,7 @@
                     [attr.aria-activedescendant]="comboOpen(q.number,i)?comboId(q.number,i)+'-opt-'+activeOption():null"
                     (click)="toggleDropdown(q.number,i,item.options)" (keydown)="dropdownKey($event,q.number,i,item.options)"
                     (blur)="closeDropdown()">
-                    <span [id]="comboId(q.number,i)+'-value'">{{answer(q.number,i)||'Chọn đáp án'}}</span>
+                    <span [id]="comboId(q.number,i)+'-value'"><app-exam-math-text [value]="answer(q.number,i)||'Chọn đáp án'" [enabled]="isMath()"/></span>
                     <span class="viet-chevron" aria-hidden="true"></span>
                   </button>
                   @if(comboOpen(q.number,i)){
@@ -180,14 +188,18 @@
                         <div role="option" class="viet-option" [id]="comboId(q.number,i)+'-opt-'+j"
                           [attr.aria-selected]="answer(q.number,i)===option" [class.active]="activeOption()===j"
                           (pointerdown)="$event.preventDefault()" (click)="chooseDropdown(q.number,i,option)">
-                          {{option||'Chọn đáp án'}}
+                          <app-exam-math-text [value]="option||'Chọn đáp án'" [enabled]="isMath()"/>
                         </div>
                       }
                     </div>
                   }
                 </div>
               }@else{
+                @if(isMath()){
+                  <app-math-answer [fieldId]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [maxLength]="120" [locked]="submitted()" placeholder="Nhập kết quả…" (valueChange)="setAnswer(q.number,i,$event)" />
+                }@else{
                 <input type="text" [id]="'viet-row-'+q.number+'-'+i" [value]="answer(q.number,i)" [readOnly]="submitted()" maxlength="120" (input)="setAnswer(q.number,i,$any($event.target).value)" placeholder="Điền từ">
+                }
               }
               @if(submitted()){
                 <small class="row-feedback" [class.correct]="rowCorrect(q,answers()[q.number]??[],i)">{{rowCorrect(q,answers()[q.number]??[],i)?'✓ Đúng':q.scoreRule==='unordered'?'Chưa đúng hoặc bị lặp':'Đáp án: '+item.answer}} · {{displayNumber(rowCorrect(q,answers()[q.number]??[],i)?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>
@@ -197,7 +209,7 @@
         </div>
       }
       @if(submitted() && q.kind!=='free'){
-        <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p>{{q.solution}}</p></section>
+        <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p><app-exam-math-text [value]="q.solution" [enabled]="isMath()"/></p></section>
       }
     </article>
   }
@@ -212,7 +224,11 @@
         @if(prompts.length===1 || writingChoice()===i){
           <div class="comparison" [class.submitted]="submitted()">
             <div class="student"><label [for]="'viet-writing-'+i">Bài làm của em</label>
+              @if(isMath()){
+                <app-math-answer [fieldId]="'viet-writing-'+i" [value]="writingAnswers()[i]||''" [multiline]="true" [rows]="8" [locked]="submitted()" (valueChange)="write(i,$event)" />
+              }@else{
               <textarea [id]="'viet-writing-'+i" rows="8" maxlength="10000" [value]="writingAnswers()[i]||''" [readOnly]="submitted()" (input)="write(i,$any($event.target).value)" placeholder="Viết đoạn văn của em…"></textarea>
+              }
               @if(submitted() && !(writingAnswers()[i]||'').trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
             </div>
             @if(submitted()){
@@ -224,9 +240,10 @@
       @if(submitted() && prompts.length>1 && writingChoice()===null){<p class="instruction">Em chưa chọn đề viết.@if(!exam().writingSolutions){ Tài liệu gốc không có đáp án phần viết.}</p>}
     </section>
   }
-  @if(!submitted()){
+  @if(exam().pageSize){<ng-container *ngTemplateOutlet="mathPageNav" />}
+  @if(!submitted() && (!exam().pageSize||page()===pageCount()-1)){
     <div class="submit-area"><p>Chỉ xem đáp án khi đã nộp bài. Phần tự luận không chấm tự động.</p><button type="button" class="viet-primary" (click)="submit()">Nộp bài</button></div>
-  }@else{
+  }@else if(submitted()){
     <div class="submit-area"><button type="button" class="viet-primary" (click)="retry()">Làm lại</button></div>
   }
         </div>
@@ -276,4 +293,13 @@
       <div class="glossary"><strong>Từ ngữ:</strong><ul>@for (word of exam().glossary; track word) {<li>{{ word }}</li>}</ul></div>
     }
   </article>
+</ng-template>
+
+<ng-template #mathPageNav>
+  <nav class="math-pagination" aria-label="Các nhóm câu hỏi">
+    <p aria-live="polite"><strong>{{answeredQuestions()}} / {{exam().questions.length}} câu đã trả lời</strong> · Nhóm {{page()+1}} / {{pageCount()}}</p>
+    <div><button type="button" [disabled]="page()===0" (click)="goPage(page()-1)">Trước</button>
+    @for(index of pageNumbers();track index){<button type="button" class="page-index" [class.active]="page()===index" [attr.aria-current]="page()===index?'page':null" [attr.aria-label]="'Nhóm '+(index+1)" (click)="goPage(index)">{{index+1}}</button>}
+    <button type="button" [disabled]="page()===pageCount()-1" (click)="goPage(page()+1)">Tiếp</button></div>
+  </nav>
 </ng-template>
