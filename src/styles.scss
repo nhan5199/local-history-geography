@@ -130,6 +130,16 @@ app-shell :where(button, .primary-cta, .explore-link, .region-cta) {
   transition: translate var(--ui-fast) var(--ui-ease), background-color var(--ui-fast), box-shadow var(--ui-move), border-color var(--ui-fast);
 }
 app-shell :where(button:not(:disabled), .primary-cta, .explore-link, .region-cta):active { translate: 0 2px; }
+// Tactile press feedback for explicit navigation/action controls, not spatial quiz targets.
+// Individual scale does not replace any existing transform or alter layout.
+app-shell :where(button.viet-primary, button.demo-button, button.primary, button.save-place, .primary-cta, .explore-link, .region-cta) {
+  transition: scale 130ms var(--ui-ease), translate var(--ui-fast) var(--ui-ease), background-color var(--ui-fast), box-shadow var(--ui-move), border-color var(--ui-fast);
+}
+app-shell :where(button.viet-primary, button.demo-button, button.primary, button.save-place, .primary-cta, .explore-link, .region-cta):not(:disabled):not([aria-disabled="true"]):active {
+  scale: .98 .94;
+  translate: 0 1px;
+}
+
 .ui-enter { animation: ui-enter 340ms var(--ui-ease); }
 .ui-feedback { animation: ui-feedback 300ms var(--ui-ease); }
 @keyframes ui-enter { from { opacity: 0; translate: 0 12px; } }

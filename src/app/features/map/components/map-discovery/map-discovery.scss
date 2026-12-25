@@ -1,11 +1,16 @@
 :host { display: block; min-width: 0; padding: 0 1rem 1rem; }
 
-.tool-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; padding: .25rem; border-radius: 14px; background: #eef2ee; }
+.tool-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; padding: .25rem; border-radius: 14px; background: #eef2ee; }
+/* One shared pill follows the selected mode; buttons retain their native semantics and hit area. */
+.tool-tabs::before { content: ''; position: absolute; z-index: 0; inset-block: .25rem; inset-inline-start: .25rem; inline-size: calc((100% - .75rem) / 2); box-sizing: border-box; border: 1px solid var(--ui-line); border-radius: 10px; background: #fff; box-shadow: 0 1px 3px #263e3021; pointer-events: none; transition: translate 260ms var(--ui-ease); }
+.tool-tabs:has(> button:nth-child(2)[aria-pressed='true'])::before { translate: calc(100% + .25rem) 0; }
+.tool-tabs > button { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .tool-tabs::before { transition: none; } }
 .tool-tabs button, .topic-filters button, .text-button, .place-actions button {
   min-height: 44px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--storybook-ink); padding: .3rem .55rem; font-size: .82rem; font-weight: 750; line-height: 1.25;
 }
-.tool-tabs button[aria-pressed='true'] { border-color: var(--ui-line); background: #fff; box-shadow: 0 1px 3px #263e3021; }
-.tool-tabs button:hover, .text-button:hover { background: var(--ui-sage); }
+.tool-tabs button[aria-pressed='true'] { background: transparent; }
+.tool-tabs button:not([aria-pressed='true']):hover, .text-button:hover { background: var(--ui-sage); }
 .topic-filters { display: flex; flex-wrap: wrap; gap: .25rem; margin-block: .6rem; }
 .topic-filters button { display: inline-flex; align-items: center; gap: .3rem; background: #f6f8f6; font-size: .76rem; }
 .topic-filters button[aria-pressed='true'] { border-color: #a7b9ab; background: var(--ui-sage); }
