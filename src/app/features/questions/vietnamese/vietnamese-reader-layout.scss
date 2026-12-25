@@ -55,3 +55,11 @@
 .no-reading .viet-questions-pane{margin-inline-start:0}
 .no-reading .viet-questions-scroll{overflow:visible;scrollbar-gutter:auto}
 .exam-section-heading{font-size:1rem;margin:8px 4px 0;color:#315640}
+
+.viet-speech-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 16px}
+.viet-speech-button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #315640;border-radius:10px;background:#e6ebd7;color:#315640;font-weight:750;font-size:.91rem;cursor:pointer}
+.viet-speech-button.is-reading{background:#315640;color:#fff}
+.viet-speech-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.viet-speech-button:focus-visible{outline:3px solid #9b5a34;outline-offset:2px}
+.viet-speech-status{font-size:.78rem;color:#526b5d;max-width:100%}
+.viet-speech-status:empty{display:none}

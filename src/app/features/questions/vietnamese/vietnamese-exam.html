@@ -257,6 +257,18 @@
   <article class="passage">
     <p class="instruction">A. PHẦN ĐỌC HIỂU ({{displayNumber(total())}} điểm) · Đọc thầm bài sau</p>
     <h3 [id]="titleId" tabindex="-1">{{ exam().title }}</h3>
+    <div class="viet-speech-controls">
+      <button type="button" class="viet-speech-button" [class.is-reading]="readingActive()" (click)="toggleReadingAloud()" [attr.aria-pressed]="readingActive()">
+        @if(readingActive()){
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          Dừng đọc
+        }@else{
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
+          Đọc thành tiếng
+        }
+      </button>
+      <span class="viet-speech-status" role="status" aria-live="polite">{{readingSpeechStatus()}}</span>
+    </div>
     @if (exam().id==='tieng-viet-5-sac-mau-em-yeu') { <p class="excerpt">(Trích)</p> }
     <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
     <p class="attribution">({{ exam().attribution }})</p>
