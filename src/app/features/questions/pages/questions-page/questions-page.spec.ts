@@ -32,7 +32,7 @@ describe('Sổ ôn tập', () => {
   it('sorts timeline ticks without changing the imported order and keeps the selection editable until submit', async () => {
     const q = { ...base, topic: 'Trục thời gian', options: ['2015', '2005', '2010', '2000'], answers: ['2005'] };
     const { page, click } = await createPage(async () => [makeSet('years', 'Trường em', 1, [q])]);
-    await click('.set-row:not([data-set-id^="tieng-viet-5-"])');
+    await click('.set-row:not([data-set-id^="tieng-viet-5-"]):not([data-set-id^="toan-5-"])');
     expect([...page.querySelectorAll('.timeline button')].map(b => b.textContent!.trim())).toEqual(['2000', '2005', '2010', '2015']);
     expect(q.options[0]).toBe('2015');
     await click('.timeline button:first-child');
@@ -48,7 +48,7 @@ describe('Sổ ôn tập', () => {
   it('preserves ordinary single answers when the topic or the four year format does not match', async () => {
     const q = { ...base, options: ['2015', '2005', '2010', '2000'], answers: ['2005'] };
     const { page, click } = await createPage(async () => [makeSet('regular', 'Bài', 1, [q, { ...base, id: 'other', topic: 'Trục thời gian' }])]);
-    await click('.set-row:not([data-set-id^="tieng-viet-5-"])');
+    await click('.set-row:not([data-set-id^="tieng-viet-5-"]):not([data-set-id^="toan-5-"])');
     expect(page.querySelectorAll('input[type=radio]')).toHaveLength(4);
     await click('input[type=radio]');
     expect(page.querySelector('#review-feedback')).not.toBeNull();
@@ -61,7 +61,7 @@ describe('Sổ ôn tập', () => {
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
     const { page, component, select, click, refresh } = await createPage(async () => sets);
     const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Toán']);
+    expect(titles()).toEqual(['Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Toán']);
     expect(component.activeSet()).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     component.changeSubject('subject:địa lí'); await refresh();
@@ -105,7 +105,30 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
     buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
     expect(component.activeSet()).toBeNull();
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(6);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(9);
+  });
+
+  it('separates the five Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
+    const {page,component,refresh,click}=await createPage(async()=>[]);
+    component.changeSubject('subject:tiếng việt 5');await refresh();
+    expect(component.filteredSets().length).toBe(5);
+    await click('.set-row[data-set-id="tieng-viet-5-khuc-ca-rung-xanh"]');
+    expect(page.querySelector('#active-set-title')?.textContent).toContain('Khúc ca rừng xanh');
+    expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(11);
+    expect(page.querySelector('.viet-reading-pane')).not.toBeNull();
+    expect(page.querySelector('.official')).toBeNull();
+    await click('.back');
+    component.changeSubject('subject:toán 5');await refresh();
+    expect(component.filteredSets().map(s=>s.id)).toEqual(['toan-5-de-thi-thu-cuoi-hoc-ki-1-02']);
+    await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
+    expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(12);
+    expect(page.querySelector('.viet-reading-pane,.viet-reader-trigger')).toBeNull();
+    expect(page.querySelector('.official')).toBeNull();
+    await click('[data-question="1"] input:nth-of-type(1)');
+    expect(page.querySelector('.official')).toBeNull();
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('/ 4');
+    expect(page.querySelector('[data-question="12"] .official')?.textContent).toContain('155 kg');
   });
 
   it('keeps curriculum filters and resets dependent filters when changing subject', async () => {
@@ -115,7 +138,7 @@ describe('Sổ ôn tập', () => {
     await select('app-curriculum-filter select:nth-of-type(1)', '10');
     await select('app-curriculum-filter label:nth-of-type(2) select', 'Chương 1');
     await select('app-curriculum-filter label:nth-of-type(3) select', 'Bài 1');
-    await click('.set-row:not([data-set-id^="tieng-viet-5-"])'); expect(component.activeSet()?.id).toBe('geo');
+    await click('.set-row:not([data-set-id^="tieng-viet-5-"]):not([data-set-id^="toan-5-"])'); expect(component.activeSet()?.id).toBe('geo');
     await click('.back');
     expect([...page.querySelectorAll<HTMLSelectElement>('app-curriculum-filter select')].map(input => input.value))
       .toEqual(['10', 'Chương 1', 'Bài 1']);
@@ -128,14 +151,14 @@ describe('Sổ ôn tập', () => {
   it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
     const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
     const { page, click } = await createPage(async () => sets);
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(43);
-    expect(page.querySelector('.set-count')?.textContent).toContain('43 bộ');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(46);
+    expect(page.querySelector('.set-count')?.textContent).toContain('46 bộ');
     expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     await click('.set-row[data-set-id="geo-39"]');
     expect(page.querySelectorAll('.question-card')).toHaveLength(1);
     await click('.back');
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(43);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(46);
     expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 
@@ -249,7 +272,7 @@ describe('Sổ ôn tập', () => {
     const essay: LearningQuestion = { id: 'essay', type: 'essay', prompt: 'Giải thích', options: [], answers: ['Đáp án chuẩn\nGiải thích.'], explanation: '', context: 'Bảng số liệu' };
     const set = makeSet('mixed', 'Địa lí 10', 1, [base, { ...base, id: 'skip' }, essay, { ...essay, id: 'skip-essay' }]);
     const { page, component, click, refresh } = await createPage(async () => [set]);
-    await click('.set-row:not([data-set-id^="tieng-viet-5-"])');
+    await click('.set-row:not([data-set-id^="tieng-viet-5-"]):not([data-set-id^="toan-5-"])');
     await click('.option:first-of-type input'); await click('.submit-next'); await click('.submit-next');
     expect(page.querySelector('.question-context')?.textContent).toContain('Bảng số liệu');
     const input = page.querySelector<HTMLTextAreaElement>('textarea')!;
@@ -272,7 +295,7 @@ describe('Sổ ôn tập', () => {
     const grid = { ...base, type: 'grid' as const, prompt: 'Chọn ô giữa', options: 'ABCDEFGHI'.split(''), answers: ['E'] };
     const group = { ...base, id: 'q2', type: 'group' as const, options: ['Lẻ', 'Chẵn', '1', '2', '3'], answers: ['Lẻ','Chẵn','Lẻ'] };
     const { page, click, component, refresh } = await createPage(async () => [makeSet('qset', 'Sơ đồ', 1, [grid, group])]);
-    await click('.set-row:not([data-set-id^="tieng-viet-5-"])');
+    await click('.set-row:not([data-set-id^="tieng-viet-5-"]):not([data-set-id^="toan-5-"])');
     await click('.mini-map button:nth-child(5)');
     expect(page.querySelector('.feedback')).toBeNull();
     await click('.check-answer');

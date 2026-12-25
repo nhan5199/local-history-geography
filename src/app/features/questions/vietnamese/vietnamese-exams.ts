@@ -1,4 +1,5 @@
 import type { QuestionSet } from '../../../core/firebase/question.models';
+import { ADDITIONAL_EXAMS } from './additional-exams';
 
 export const VIETNAMESE_SUBJECT = 'Tiếng Việt 5';
 export interface ExamItem {
@@ -8,7 +9,7 @@ export interface ExamItem {
 }
 export interface ExamQuestion {
   number: number;
-  level: number;
+  level?: number;
   points: number;
   prompt: string;
   kind: 'single' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
@@ -25,6 +26,11 @@ export interface VietnameseExam {
   glossary?: string[];
   questions: ExamQuestion[];
   writing?: string[];
+  writingSolutions?: string[];
+  writingPoints?: number;
+  subject?: string;
+  source?: string;
+  poem?: boolean;
 }
 const mc = (number: number, level: number, prompt: string, options: string[], answer: string, solution: string): ExamQuestion =>
   ({number, level, points: .5, prompt, kind: 'single', items: [{prompt: '', options, answer}], solution});
@@ -163,11 +169,12 @@ Sắc màu Việt Nam.`,
 ];
 // Catalog projections stay local (not Firebase records and not teacher-bank entries).
 // Only the dedicated exam component handles these IDs; legacy review flows remain untouched.
-export const VIETNAMESE_CATALOG: QuestionSet[] = VIETNAMESE_EXAMS.map(exam => ({
- id: exam.id, title: exam.title, mode:'questions', createdAt:Date.UTC(2026,11,24), createdBy:'owner-source',
- questions:exam.questions.map(q=>({id:exam.id+'-'+q.number, type:'essay', prompt:q.prompt, options:[], answers:[], explanation:'', subject:VIETNAMESE_SUBJECT, grade:'5'}))
+export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS];
+export const PRACTICE_CATALOG: QuestionSet[] = PRACTICE_EXAMS.map(exam => ({
+ id: exam.id, title: exam.title, mode:'questions', createdAt:Date.UTC(2026,11,ADDITIONAL_EXAMS.includes(exam)?25:24), createdBy:'owner-source',
+ questions:exam.questions.map(q=>({id:exam.id+'-'+q.number, type:'essay', prompt:q.prompt, options:[], answers:[], explanation:'', subject:exam.subject??VIETNAMESE_SUBJECT, grade:'5'}))
 }));
-export const getVietnameseExam = (id: string) => VIETNAMESE_EXAMS.find(exam=>exam.id===id);
+export const getPracticeExam = (id: string) => PRACTICE_EXAMS.find(exam=>exam.id===id);
 const normalized = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
 export function itemCorrect(item: ExamItem, actual: string): boolean { return !!actual?.trim() && normalized(actual)===normalized(item.answer); }
 export function pointsFor(q: ExamQuestion, answers: readonly string[]): number {

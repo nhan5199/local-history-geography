@@ -1,0 +1,124 @@
+import type { ExamQuestion, VietnameseExam } from './vietnamese-exams';
+
+const single = (number: number, level: number|undefined, prompt: string, options: string[], correct: number, solution: string): ExamQuestion => ({
+  number, level, points: 0.5, prompt, kind: 'single', items: [{prompt:'', options, answer:options[correct]}], solution
+});
+const free = (number: number, level:number|undefined, points:number, prompt:string, solution:string, context?:string, annotation?:string):ExamQuestion => ({
+  number, level, points, prompt, kind:'free', items:[], solution, context, annotation
+});
+const forestOptions = ['a. vi vu, thầm thì','b. xôn xao, xôn xao','c. rì rào, dặt dìu, khe khẽ','d. nhè nhẹ, mềm mại, du dương'];
+export const ADDITIONAL_EXAMS: VietnameseExam[] = [
+ {
+  id:'tieng-viet-5-khuc-ca-rung-xanh',title:'Khúc ca rừng xanh',poem:true,
+  attribution:'Phạm Anh Xuân, Tập thơ Chú cá con và ngôi sao nhỏ, Nhà xuất bản Kim Đồng, 2025',
+  source:'Sở GD&ĐT TP. Hồ Chí Minh · Kiểm tra cuối HKI ngày 21/12/2026',
+  passage:`Mẹ ơi! Mẹ thấy không
+Cả khu rừng đang hát
+Lá rung lên khúc nhạc
+Nghe xôn xao, xôn xao
+
+Có tiếng suối rì rào
+Dặt dìu và khe khẽ
+Tiếng cỏ xanh nhè nhẹ
+Mềm mại và du dương
+
+Lũ chim chóc ven đường
+Cứ véo von trầm bổng
+Rừng thông cao lồng lộng
+Hát vi vu thầm thì
+
+Ồ, tiếng vó ngựa phi
+Hí vang lừng núi biếc
+Nai gọi bạn da diết
+Thăm thẳm phía rừng xa
+
+Rừng cất lên bài ca
+Thân thương mà hùng vĩ
+Thật bình yên mẹ nhỉ
+Khúc hát của rừng xanh.`,
+  questions:[
+   single(1,undefined,'Bạn nhỏ trong bài thơ muốn mẹ cảm nhận điều gì?',['A. Bạn nhỏ đang đi vào rừng.','B. Cả khu rừng đang hát.','C. Khu rừng thật thân thương.','D. Các sự vật chào đón bạn nhỏ.'],1,'B. Cả khu rừng đang hát.\nCách làm: Đọc hai dòng thơ đầu để xác định điều bạn nhỏ muốn mẹ cảm nhận.'),
+   {number:2,points:.5,prompt:'Mỗi sự vật dưới đây góp những âm thanh gì vào khúc hát của khu rừng? Nối mỗi sự vật ở cột A với một từ ngữ phù hợp ở cột B.',kind:'match',items:['1. lá','2. suối','3. cỏ','4. thông'].map((prompt,i)=>({prompt,options:forestOptions,answer:forestOptions[[1,2,3,0][i]]})),solution:'1 – b; 2 – c; 3 – d; 4 – a.\nCách làm: Tìm tên từng sự vật trong bài thơ rồi đọc từ ngữ miêu tả âm thanh đi kèm. Nối mỗi sự vật đúng một lần.'},
+   free(3,undefined,.5,'Tác giả sử dụng những từ nào để gợi tả khúc hát của mỗi loài vật? Viết tiếp câu trả lời của em.','Chim chóc: véo von, trầm bổng\nNgựa: (hí) vang lừng\nNai: (gọi bạn) da diết\nCách làm: Tìm các loài vật trong khổ 3, khổ 4; chép đúng những từ ngữ gợi tả tiếng hót, tiếng hí và tiếng gọi bạn. Không thay bằng từ đồng nghĩa.','Chim chóc: …\nNgựa: …\nNai: …'),
+   single(4,undefined,'Theo bạn nhỏ, bài ca của rừng có đặc điểm gì?',['A. Du dương, hùng vĩ và bình yên.','B. Trầm bổng, hùng vĩ và bình yên.','C. Thăm thẳm, hùng vĩ và bình yên.','D. Thân thương, hùng vĩ và bình yên.'],3,'D. Thân thương, hùng vĩ và bình yên.\nCách làm: Đọc khổ thơ cuối và chọn phương án nêu đủ ba đặc điểm của bài ca rừng xanh.'),
+   free(5,undefined,1,'Theo em, khổ thơ cuối bài nói về điều gì?','Khổ thơ cuối nói về vẻ đẹp của khúc ca rừng xanh. Những âm thanh của thiên nhiên hòa quyện thành một bài ca vừa thân thương, hùng vĩ, vừa mang đến cho bạn nhỏ cảm giác bình yên.\nCách làm: Nêu ý chính của cả khổ thơ bằng lời của mình, không chỉ chép lại các dòng thơ. Có thể nêu tình yêu thiên nhiên của bạn nhỏ nếu giải thích phù hợp.\nBiểu điểm: Nêu được điều khổ thơ cuối muốn nói theo ý kiến cá nhân: 1,0 điểm.'),
+   free(6,undefined,1,'Em thích âm thanh hoặc hình ảnh nào trong bài thơ? Vì sao?','Em thích nhất tiếng suối rì rào, dặt dìu và khe khẽ vì âm thanh ấy êm dịu như một bản nhạc, khiến em tưởng tượng mình đang đứng bên dòng suối trong mát và cảm thấy thật bình yên.\nCách trả lời khác: Em thích hình ảnh lá cây rung lên thành khúc nhạc vì hình ảnh ấy làm em hình dung những chiếc lá như đang cùng nhau hát, khiến khu rừng trở nên sống động và gần gũi.\nCách làm: Trả lời đủ hai ý: em thích âm thanh/hình ảnh nào → vì sao em thích. Lí do phải gắn với chi tiết đã chọn.\nBiểu điểm: Nêu một âm thanh hoặc hình ảnh: 0,25 điểm; lí giải hợp lí, thuyết phục: 0,75 điểm.'),
+   free(7,undefined,1,'Em có muốn được cảm nhận “khúc ca rừng xanh” không? Vì sao?','Em rất muốn được cảm nhận “khúc ca rừng xanh” vì em muốn tận mắt ngắm nhìn khu rừng, lắng nghe tiếng suối, tiếng chim hót và cảm nhận vẻ đẹp bình yên của thiên nhiên.\nCách trả lời khác: Em không muốn nghe những âm thanh vang lừng trong rừng vì em dễ giật mình và thích những nơi yên tĩnh hơn.\nCách làm: Nêu rõ có hoặc không, sau đó giải thích lí do của riêng mình. Cả hai ý kiến đều có thể được điểm nếu hợp lí, thuyết phục.\nBiểu điểm: Khẳng định ý kiến cá nhân và giải thích phù hợp: 1,0 điểm.'),
+   single(8,undefined,'Từ nào dưới đây đồng nghĩa với từ “khe khẽ”?',['A. xôn xao','B. rì rào','C. nhè nhẹ','D. vi vu'],2,'C. nhè nhẹ.\n“Khe khẽ” nghĩa là nhẹ, nhỏ, êm; “nhè nhẹ” cũng gợi mức độ nhẹ nhàng. Các từ còn lại gợi những âm thanh khác nhau, không đồng nghĩa trong ngữ cảnh này.'),
+   {number:9,points:.5,prompt:'Tìm một từ trong bài thơ:',kind:'rows',items:[{prompt:'Gợi tả chiều cao:',answer:'lồng lộng'},{prompt:'Gợi tả chiều sâu hoặc xa:',answer:'thăm thẳm'}],solution:'Gợi tả chiều cao: lồng lộng (0,25 điểm).\nGợi tả chiều sâu hoặc xa: thăm thẳm (0,25 điểm).\nCách làm: Đọc khổ 3 để tìm từ tả chiều cao của rừng thông; đọc khổ 4 để tìm từ gợi độ sâu, xa của khu rừng. Yêu cầu chỉ tìm một từ cho mỗi ý.'},
+   free(10,undefined,1,'Ở khổ thơ đầu tiên, từ “lá” được dùng với nghĩa gốc hay nghĩa chuyển? Đặt một câu có từ “lá” được dùng với nghĩa chuyển.','Từ “lá” được dùng với nghĩa gốc, chỉ bộ phận của cây. (0,5 điểm)\nĐặt câu: Những lá cờ đỏ sao vàng tung bay trên sân trường. (0,5 điểm)\nVí dụ khác: Em viết một lá thư gửi ông bà.\nCách làm: Nghĩa gốc là nghĩa ban đầu của từ. Nghĩa chuyển được hình thành trên cơ sở nghĩa gốc. Lá cờ, lá thư đều gợi những vật mỏng, dẹt như lá cây. Đặt một câu hoàn chỉnh, dùng từ đúng nghĩa chuyển.'),
+   free(11,undefined,1,'Đặt câu giới thiệu bài thơ hoặc một sự vật trong bài thơ “Khúc ca rừng xanh”, trong câu có sử dụng dấu gạch ngang để đánh dấu bộ phận chú thích, giải thích.','Bài thơ “Khúc ca rừng xanh” – một sáng tác của Phạm Anh Xuân – giúp em thêm yêu thiên nhiên.\nVí dụ khác: Tiếng suối – một âm thanh dịu dàng của núi rừng – làm cho khúc ca rừng xanh thêm êm ái.\nCách làm: Chọn bài thơ hoặc một sự vật trong bài thơ. Nêu thêm thông tin chú thích, giải thích rồi đặt bộ phận đó giữa hai dấu gạch ngang. Khi bỏ phần chú thích, câu chính vẫn đầy đủ ý.\nBiểu điểm: Đặt được câu đúng yêu cầu: 1,0 điểm. Không dùng dấu gạch ngang làm dấu đầu dòng hoặc đánh dấu lời thoại.')
+  ],
+  writing:['Viết đoạn văn thể hiện tình cảm, cảm xúc của em về bài thơ “Khúc ca rừng xanh”.','Viết bài văn tả một cảnh đẹp thiên nhiên (cánh rừng, dòng sông, núi đồi, bãi biển,…) mà em thích.'],
+  writingPoints:10,
+  writingSolutions:[
+`HƯỚNG DẪN LẬP Ý
+• Mở đoạn: Giới thiệu tên bài thơ, tác giả và tình cảm chung.
+• Thân đoạn: Nêu nội dung, lựa chọn hình ảnh/âm thanh tiêu biểu, dẫn chứng từ thơ, bộc lộ cảm xúc và giải thích; nêu tác dụng của từ láy, nhân hóa hoặc nhịp thơ.
+• Kết đoạn: Khẳng định lại tình cảm với bài thơ, liên hệ hoặc rút ra bài học.
+
+BÀI LÀM THAM KHẢO
+Đọc bài thơ “Khúc ca rừng xanh” của nhà thơ Phạm Anh Xuân, em như được cùng bạn nhỏ bước vào một khu rừng đầy âm thanh. Em say mê vẻ đẹp sống động của thiên nhiên và cảm thấy thật bình yên trước khúc hát của núi rừng. Qua cuộc trò chuyện với mẹ, bạn nhỏ giúp em khám phá tiếng hát riêng của từng sự vật. Em thích nhất hình ảnh lá cây rung lên thành khúc nhạc. Bằng biện pháp nhân hóa, nhà thơ khiến cả khu rừng như một dàn đồng ca đang cất tiếng hát. Những từ láy “xôn xao”, “rì rào”, “khe khẽ” gợi cho em tiếng lá lay động và tiếng suối chảy êm đềm. Em tưởng như đang lắng nghe một bản nhạc dịu dàng giữa không gian xanh mát. Tiếng chim véo von, tiếng ngựa hí vang lừng và tiếng nai gọi bạn da diết cũng làm em thích thú. Những âm thanh lúc trầm, lúc bổng khiến khu rừng hiện lên thật rộn ràng và giàu sức sống. Đặc biệt, câu thơ “Thật bình yên mẹ nhỉ” giúp em cảm nhận được niềm vui của bạn nhỏ khi được sẻ chia vẻ đẹp thiên nhiên với mẹ. Thể thơ năm chữ cùng ngôn ngữ giàu hình ảnh và âm thanh làm cho khúc hát trở nên gần gũi. Qua bài thơ, em hiểu rằng thiên nhiên cũng có những âm thanh kì diệu nếu chúng ta biết lắng nghe. Em cảm ơn nhà thơ Phạm Anh Xuân đã viết nên bài thơ “Khúc ca rừng xanh” thật hay và ý nghĩa. Những vần thơ ấy khiến em thêm yêu thiên nhiên và mong được góp sức giữ gìn màu xanh của núi rừng.
+Lưu ý: Đây là một đoạn văn hoàn chỉnh (14 câu), chỉ lùi đầu dòng một lần.
+
+BIỂU ĐIỂM PHẦN VIẾT (10 điểm)
+Bố cục, nội dung: 5,0; kĩ năng (dùng từ, đặt câu, liên kết câu,…): 3,0; hình thức (chữ viết, chính tả, trình bày): 1,5; sáng tạo: 0,5.`,
+`HƯỚNG DẪN LẬP Ý
+• Mở bài: Giới thiệu cảnh đẹp và thời điểm quan sát.
+• Thân bài: Tả bao quát rồi tả chi tiết; có thể tả cảnh thay đổi theo thời gian; kết hợp màu sắc, âm thanh, hoạt động của con người.
+• Kết bài: Nêu tình cảm của em đối với cảnh đẹp và mong muốn giữ gìn cảnh quan.
+
+BÀI LÀM THAM KHẢO – BÌNH MINH TRÊN HỒ TRỊ AN
+Quê hương Đồng Nai có nhiều cảnh đẹp, nhưng nơi em yêu thích nhất là hồ Trị An. Một buổi sáng cuối tuần, em được cùng gia đình đến ngắm bình minh trên hồ. Khung cảnh thanh bình ấy đã để lại trong em ấn tượng khó quên.
+
+Khi trời còn tờ mờ sáng, mặt hồ rộng lớn chìm trong màn sương mỏng. Từ xa, những dãy núi chỉ hiện lên như những nét vẽ mờ trên nền trời xám nhạt. Mặt nước lặng lẽ, đôi lúc gợn lên những vòng sóng nhỏ. Một làn gió mát từ hồ thổi tới, mang theo hơi nước trong lành. Em đứng yên, lặng nghe tiếng chim ríu rít gọi nhau trên những tán cây ven bờ.
+
+Chẳng bao lâu, phía chân trời bắt đầu hửng sáng. Mặt trời từ từ nhô lên, nhuộm hồng những đám mây. Ánh nắng đầu ngày trải một dải vàng lung linh trên mặt hồ. Màn sương dần tan, để lộ màu xanh của rừng cây và mặt nước mênh mông. Những chiếc thuyền đánh cá nhỏ bé lướt qua, để lại sau lưng những vệt sóng dài. Thỉnh thoảng, một chú chim trắng sà xuống mặt nước rồi vỗ cánh bay lên. Tiếng máy thuyền từ xa vọng lại làm cho khung cảnh thêm nhộn nhịp. Em thích thú ngắm nhìn mặt hồ thay đổi từng phút dưới ánh nắng ban mai. Càng nhìn, em càng thấy thiên nhiên quê mình thật đẹp và đáng quý.
+
+Rời hồ Trị An, em vẫn lưu luyến vẻ đẹp bình dị của buổi sáng hôm ấy. Em mong có dịp trở lại nơi đây và tự nhủ sẽ luôn có ý thức giữ gìn môi trường để hồ mãi xanh, trong lành.
+
+BIỂU ĐIỂM PHẦN VIẾT (10 điểm)
+Bố cục, nội dung: 5,0; kĩ năng: 3,0; hình thức: 1,5; sáng tạo: 0,5. Bài mẫu chỉ là một cách làm; học sinh có thể tả cảnh thiên nhiên khác phù hợp đề bài.`
+  ]
+ },
+ {
+  id:'tieng-viet-5-doi-giay-ba-ta-mau-xanh',title:'Đôi giày ba ta màu xanh',attribution:'Theo Hàng Chức Nguyên',source:'Đề kiểm tra thử cuối học kì I · Đề 02 · Năm học 2026–2027',
+  passage:`Ngày còn bé, có lần tôi đã thấy anh họ tôi đi đôi giày ba ta màu xanh nước biển. Chao ôi! Đôi giày mới đẹp làm sao! Cổ giày ôm sát chân. Thân giày làm bằng vải cứng, dáng thon thả, màu vải như màu da trời những ngày thu. Phần thân giày gần sát cổ có hai hàng khuy dập và luồn một sợi dây trắng nhỏ vắt ngang. Tôi tưởng tượng nếu mang nó vào chắc bước đi sẽ nhẹ và nhanh hơn, tôi sẽ chạy trên những con đường đất mịn trong làng trước cái nhìn thèm muốn của các bạn tôi…
+
+Sau này làm công tác Đội ở một phường, có lần tôi phải vận động Lái, một cậu bé lang thang, đi học. Tôi đi theo Lái trên khắp các đường phố. Một lần, tôi bắt gặp cậu ngẩn ngơ nhìn theo đôi giày ba ta màu xanh của một cậu bé đang dạo chơi. Hoá ra trẻ con thời nào cũng giống nhau. Tôi quyết định chọn đôi giày ba ta màu xanh để thưởng cho Lái trong buổi đầu tiên cậu đến lớp.
+
+Hôm nhận giày, tay Lái run run, môi cậu mấp máy, mắt hết nhìn đôi giày, lại nhìn xuống đôi bàn chân mình đang ngọ nguậy dưới đất. Lúc ra khỏi lớp, Lái cột hai chiếc giày vào nhau, đeo vào cổ, nhảy tưng tưng.`,
+  glossary:['Giày ba ta: giày làm bằng vải cứng, cổ thấp.','Vận động: tuyên truyền, giải thích, động viên để người khác tự nguyện làm một việc nào đó.','Cột: buộc.'],
+  questions:[
+   single(1,1,'Ngày bé, nhân vật “tôi” từng ước mơ điều gì?',['A. Sau này lớn lên sẽ được làm phụ trách Đội để giúp đỡ trẻ em.','B. Có một đôi giày ba ta màu xanh giống như đôi giày của anh họ.','C. Sau này lớn lên sẽ mở một cửa hàng bán giày ba ta thật đẹp.','D. Được chạy trên những con đường làng cùng với anh họ của mình.'],1,'B. Có một đôi giày ba ta màu xanh giống như đôi giày của anh họ.'),
+   single(2,1,'Màu xanh của đôi giày ba ta được tác giả ví với hình ảnh nào?',['A. Màu da trời những ngày xuân.','B. Màu da trời những ngày hạ.','C. Màu da trời những ngày thu.','D. Màu da trời những ngày đông.'],2,'C. Màu da trời những ngày thu.'),
+   single(3,1,'Khi làm công tác Đội ở một phường, nhân vật “tôi” được giao nhiệm vụ gì?',['A. Khuyên nhủ một cậu bé thường xuyên bỏ học đi chơi trở lại trường.','B. Dạy kèm môn Toán cho Lái để cậu có thể theo kịp các bạn cùng lớp.','C. Tìm một mái ấm gia đình để nhận nuôi cậu bé mồ côi tên Lái.','D. Vận động Lái, một cậu bé sống lang thang trên đường phố, đi học.'],3,'D. Vận động Lái, một cậu bé sống lang thang trên đường phố, đi học.'),
+   single(4,1,'Hôm nhận được quà, khi ra khỏi lớp, Lái đã làm gì với đôi giày ba ta màu xanh?',['A. Mang ngay vào chân và chạy khắp sân trường.','B. Nhờ nhân vật “tôi” cất giữ giúp vào trong cặp.','C. Cột hai chiếc giày vào nhau, đeo vào cổ, nhảy tưng tưng.','D. Ngồi ngắm nhìn đôi giày mãi ở cuối lớp học.'],2,'C. Cột hai chiếc giày vào nhau, đeo vào cổ, nhảy tưng tưng.'),
+   single(5,2,'Vì sao nhân vật “tôi” quyết định chọn đôi giày ba ta màu xanh để thưởng cho Lái?',['A. Vì đó là đôi giày rẻ tiền và dễ tìm mua ở ngoài chợ.','B. Vì nhân vật “tôi” muốn tạo một bất ngờ lớn cho cả lớp.','C. Vì nhân vật “tôi” thấu hiểu ước mơ, sở thích của Lái giống hệt mình thuở nhỏ.','D. Vì Lái đã trực tiếp xin nhân vật “tôi” mua tặng đôi giày đó.'],2,'C. Vì nhân vật “tôi” thấu hiểu ước mơ, sở thích của Lái giống hệt mình thuở nhỏ.'),
+   single(6,2,'Dòng nào dưới đây nêu đúng ý nghĩa của câu chuyện “Đôi giày ba ta màu xanh”?',['A. Ca ngợi vẻ đẹp bền bỉ, tiện lợi của những đôi giày ba ta truyền thống.','B. Kể lại kỉ niệm tuổi thơ đáng nhớ của nhân vật “tôi” với người anh họ.','C. Ca ngợi tấm lòng nhân hậu, sự quan tâm tinh tế của chị phụ trách Đội đã giúp cậu bé lang thang thực hiện ước mơ và vui sướng đến trường.','D. Khuyên trẻ em phải biết giữ gìn quần áo, giày dép sạch đẹp khi đi học.'],2,'C. Ca ngợi tấm lòng nhân hậu, sự quan tâm tinh tế của chị phụ trách Đội đã giúp cậu bé lang thang thực hiện ước mơ và vui sướng đến trường.'),
+   free(7,2,1,'Tìm những chi tiết trong bài miêu tả sự xúc động, vui sướng của Lái ngay lúc nhận được đôi giày?','Tay Lái run run (0,25 điểm), môi cậu mấp máy (0,25 điểm), mắt hết nhìn đôi giày lại nhìn xuống đôi bàn chân mình đang ngọ nguậy dưới đất (0,5 điểm).'),
+   free(8,3,1,'Qua câu chuyện, em học tập được điều gì từ cách quan tâm, giúp đỡ người khác của nhân vật “tôi”?','Qua câu chuyện, em học được từ nhân vật “tôi”: cần có lòng nhân hậu, biết quan tâm, yêu thương và tinh tế thấu hiểu ước mơ, sở thích của người khác để giúp đỡ họ một cách ý nghĩa nhất.'),
+   single(9,1,'Từ nào dưới đây đồng nghĩa với từ “thèm muốn” trong câu: “Tôi sẽ chạy trên những con đường đất mịn trong làng trước cái nhìn thèm muốn của các bạn tôi”?',['A. Ao ước','B. Thất vọng','C. Ngạc nhiên','D. Hài lòng'],0,'A. Ao ước.'),
+   single(10,1,'Trong câu: “Tôi tưởng tượng nếu mang nó vào chắc bước đi sẽ nhẹ và nhanh hơn...”, từ “nó” thuộc loại đại từ nào và dùng để làm gì?',['A. Đại từ xưng hô, dùng để chỉ người nói.','B. Đại từ nghi vấn, dùng để hỏi về sự vật.','C. Đại từ thay thế, dùng để thay thế cho cụm từ “đôi giày ba ta”.','D. Đại từ xưng hô, dùng để chỉ người nghe.'],2,'C. Đại từ thay thế, dùng để thay thế cho cụm từ “đôi giày ba ta”.'),
+   single(11,1,'Dấu gạch ngang trong câu “Ông nội của Nam – một người nông dân hiền lành – đã gắn bó với mảnh vườn sau nhà suốt mấy chục năm.” có tác dụng gì?',['A. Đánh dấu lời nói của nhân vật.','B. Đánh dấu các ý được liệt kê.','C. Nối các từ ngữ trong một liên danh.','D. Đánh dấu phần chú thích, giải thích.'],3,'D. Đánh dấu phần chú thích, giải thích.'),
+   free(12,3,1.5,'Em hãy viết 2 – 3 câu giới thiệu một đồ dùng học tập hoặc một món quà em yêu thích, trong đó có sử dụng đại từ thay thế, rồi gạch chân dưới đại từ đó.','Em được mẹ tặng cho một chiếc xe đạp. [Đó] là món quà mà em đã ao ước có từ lâu.\nEm rất thích chiếc kẹp tóc mẹ đã tặng em. [Nó] là một món quà rất dễ thương.\nBiểu điểm đã điều chỉnh theo yêu cầu: Viết câu phù hợp, mạch lạc (0,5 điểm); dùng đúng đại từ thay thế (0,5 điểm); xác định và đánh dấu đại từ đó (0,5 điểm).',undefined,'Trong ô viết, đặt đại từ cần gạch chân trong dấu [ ] hoặc ghi riêng ở dòng cuối.')
+  ]
+ },
+ {
+  id:'toan-5-de-thi-thu-cuoi-hoc-ki-1-02',title:'Đề kiểm tra thử cuối học kì I – Đề 02',subject:'Toán 5',attribution:'',passage:'',source:'Năm học 2026–2027 · Đề 02',
+  questions:[
+   single(1,undefined,'Số thập phân gồm năm mươi lăm đơn vị và bảy phần trăm được viết là',['A. 55,7','B. 55,07','C. 55,007','D. 505,7'],1,'B. 55,07.'),
+   single(2,undefined,'Chữ số 7 trong số thập phân 42,179 có giá trị là:',['A. 7','B. 7/10','C. 7/100','D. 7/1000'],2,'C. Số 7 nằm ở hàng phần trăm → giá trị của số 7 là 7/100 = 0,07.'),
+   single(3,undefined,'Số nào dưới đây bé hơn 18,5 nhưng khi làm tròn đến hàng phần mười lại được 18,5?',['A. 18,44','B. 18,462','C. 18,52','D. 18,505'],1,'B. 18,462.'),
+   single(4,undefined,'Đơn vị đo diện tích nào dưới đây thường dùng để đo diện tích đất nông nghiệp, lâm nghiệp hoặc một khu vực rộng lớn?',['A. cm²','B. dm²','C. mm²','D. ha'],3,'D. ha.'),
+   single(5,undefined,'Dựa vào các góc, tên gọi chung của hình tam giác có ba góc nhọn là gì?',['A. Hình tam giác vuông','B. Hình tam giác tù','C. Hình tam giác nhọn','D. Hình tam giác đều'],2,'C. Hình tam giác nhọn.'),
+   single(6,undefined,'Một hình tam giác có độ dài đáy là 6,4 cm và chiều cao tương ứng là 35 mm. Diện tích của hình tam giác đó là',['A. 22,4 cm²','B. 11,2 cm²','C. 9,9 cm²','D. 19,8 cm²'],1,'B. 11,2 cm².\nĐổi: 35 mm = 3,5 cm.\nDiện tích hình tam giác = a × h : 2 = 6,4 × 3,5 : 2 = 11,2 cm².'),
+   single(7,undefined,'Một biển báo giao thông hình tròn có bán kính 35 cm. Chu vi của biển báo đó là',['A. 1,099 m','B. 2,198 m','C. 21,98 m','D. 3,8465 m'],1,'B. 2,198 m.\nChu vi biển báo = r × 2 × 3,14 = 35 × 2 × 3,14 = 219,8 cm.\nĐổi: 219,8 cm = 2,198 m.'),
+   single(8,undefined,'Mẹ mua 2,5 kg cam với giá 32 000 đồng/kg và đưa cho cô thu ngân tờ tiền 100 000 đồng. Cô thu ngân phải trả lại cho mẹ bao nhiêu tiền?',['A. 80 000 đồng','B. 30 000 đồng','C. 20 000 đồng','D. 15 000 đồng'],2,'C. 20 000 đồng.\nSố tiền mua 2,5 kg cam: 32 000 × 2,5 = 80 000 đồng.\nCô thu ngân phải trả lại: 100 000 – 80 000 = 20 000 đồng.'),
+   free(9,undefined,2,'Đặt tính rồi tính.','a) 45,87 + 19,6 = 65,47\nb) 72,4 − 38,56 = 33,84\nc) 24,5 × 3,4 = 83,3\nd) 19,72 : 5,8 = 3,4','a) 45,87 + 19,6\nb) 72,4 − 38,56\nc) 24,5 × 3,4\nd) 19,72 : 5,8','Trình bày phép đặt tính và kết quả từng ý a, b, c, d.'),
+   free(10,undefined,1,'Viết số thập phân thích hợp vào chỗ chấm.','a) 5 km 48 m = 5 + 48/1000 = 5,048 km.\nb) 3 tấn 125 kg = 3 + 125/1000 = 3,125 tấn.\nc) 14 m² 9 dm² = 14 + 9/100 = 14,09 m².\nd) 650 ha = 650/100 = 6,5 km².','a) 5 km 48 m = … km\nb) 3 tấn 125 kg = … tấn\nc) 14 m² 9 dm² = … m²\nd) 650 ha = … km²'),
+   free(11,undefined,1,'Một thửa ruộng hình thang có độ dài hai đáy lần lượt là 42 m và 28 m, chiều cao bằng trung bình cộng của hai đáy. Tính diện tích thửa ruộng hình thang đó.','Chiều cao thửa ruộng hình thang là:\n(42 + 28) : 2 = 35 (m)\nDiện tích thửa ruộng hình thang là:\nS = (a + b) × h : 2\n(42 + 28) × 35 : 2 = 1 225 (m²)\nĐáp số: 1 225 m².'),
+   free(12,undefined,2,'Một cửa hàng nhập về 1,5 tấn gạo. Ngày thứ nhất cửa hàng bán được 2/5 số gạo đó. Ngày thứ hai cửa hàng bán được nhiều hơn ngày thứ nhất 145 kg gạo. Hỏi sau hai ngày, cửa hàng đó còn lại bao nhiêu ki-lô-gam gạo?','Đổi: 1,5 tấn = 1500 kg.\nNgày thứ nhất cửa hàng bán được: 1500 × 2/5 = 600 (kg), hoặc 1500 : 5 × 2 = 600 (kg).\nNgày thứ hai cửa hàng bán được: 600 + 145 = 745 (kg).\nSau hai ngày cửa hàng đó còn: 1500 − (600 + 745) = 155 (kg), hoặc 1500 − 600 − 745 = 155 (kg).\nĐáp số: 155 kg.')
+  ]
+ }
+];

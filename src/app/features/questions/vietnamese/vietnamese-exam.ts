@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
-import { type VietnameseExam, type ExamQuestion, itemCorrect, objectiveMaximum, pointsFor } from './vietnamese-exams';
+import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor } from './vietnamese-exams';
 
 export const createVietnameseAttempt=()=>({
  answers:signal<Record<number,string[]>>({}),
@@ -29,6 +29,9 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  get writingChoice(){return this.attempt().writingChoice;}
  get writingAnswers(){return this.attempt().writingAnswers;}
  get submitted(){return this.attempt().submitted;}
+ readonly subject=computed(()=>this.exam().subject??VIETNAMESE_SUBJECT);
+ readonly hasReading=computed(()=>!!this.exam().passage);
+ readonly total=computed(()=>this.exam().questions.reduce((sum,q)=>sum+q.points,0));
  readonly max=computed(()=>objectiveMaximum(this.exam()));
  readonly score=computed(()=>this.exam().questions.reduce((n,q)=>n+pointsFor(q,this.answers()[q.number]??[]),0));
  readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
@@ -52,7 +55,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    const mobile=!!this.readerQuery?.matches;
    if(!mobile && this.readerOpen())this.closeReader();
    const rect=pane?.getBoundingClientRect();
-   this.readerShortcut.set(!!win&&mobile&&!!rect&&rect.top<=win.innerHeight*.7&&rect.bottom>40);
+   this.readerShortcut.set(this.hasReading()&&!!win&&mobile&&!!rect&&rect.top<=win.innerHeight*.7&&rect.bottom>40);
  };
  private get readerDialog():HTMLDialogElement|null {
    return this.host.nativeElement.querySelector<HTMLDialogElement>('#viet-reader-dialog');
@@ -322,9 +325,9 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
      case 'Tab': this.closeDropdown(); break;
    }
  }
- readonly displayNumber=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:2});
+ readonly displayNumber=(n:number)=>n.toLocaleString('vi-VN',{maximumFractionDigits:3});
  readonly segments=(s:string)=>s.split('**').map((part,i)=>({part,bold:i%2===1}));
- readonly isPoem=computed(()=>this.exam().id==='tieng-viet-5-sac-mau-em-yeu');
+ readonly isPoem=computed(()=>!!this.exam().poem||this.exam().id==='tieng-viet-5-sac-mau-em-yeu');
  answer(q:number,i=0):string { return this.answers()[q]?.[i]??''; }
  setAnswer(q:number,i:number,value:string):void {
    if(this.submitted())return;

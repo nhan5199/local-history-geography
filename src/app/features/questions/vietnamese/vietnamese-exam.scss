@@ -34,3 +34,6 @@
 :where(input,select,textarea,button):focus-visible{outline:3px solid #9b5a34;outline-offset:2px}
 @media(max-width:900px){.choices{grid-template-columns:1fr}}
 @media(max-width:700px){.row-item,.comparison.submitted{grid-template-columns:1fr}.points{margin-left:0}.viet-question,.passage{padding:12px}.viet-header{font-size:.77rem}}
+
+/* Full model essays need the full question width and sit below the learner submission. */
+.writing.full-solution .comparison.submitted{grid-template-columns:minmax(0,1fr)}

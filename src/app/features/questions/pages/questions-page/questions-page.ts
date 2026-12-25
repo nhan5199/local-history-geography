@@ -10,7 +10,7 @@ import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/qu
 import { DEMO_QUESTION_SETS } from '../../data/demo-question-sets';
 import { questionSetPhoto } from './question-set-photos';
 import { VietnameseExamComponent, createVietnameseAttempt, type VietnameseAttempt } from '../../vietnamese/vietnamese-exam';
-import { VIETNAMESE_CATALOG, getVietnameseExam } from '../../vietnamese/vietnamese-exams';
+import { PRACTICE_CATALOG, getPracticeExam } from '../../vietnamese/vietnamese-exams';
 import type { PlacePhotoEntry } from '../../../map/data/place-photos';
 
 interface ReviewAttempt {
@@ -35,8 +35,8 @@ export class QuestionsPage implements OnInit {
   readonly topic = signal('');
   readonly sortOrder = signal('title-asc');
   private readonly titleComparer = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
-  readonly catalogSets = computed(() => [...this.sets(), ...VIETNAMESE_CATALOG]);
-  readonly getVietnameseExam = getVietnameseExam;
+  readonly catalogSets = computed(() => [...this.sets(), ...PRACTICE_CATALOG]);
+  readonly getPracticeExam = getPracticeExam;
   readonly subjectQuestions = computed(() => [...this.catalogSets(), this.demo].flatMap(set => set.questions));
   readonly curriculumQuestions = computed(() => this.subjectQuestions().filter(question => !this.subject() || subjectValue(question) === this.subject()));
   readonly setSubjectLabel = setSubjectLabel;
@@ -130,7 +130,7 @@ export class QuestionsPage implements OnInit {
   }
 
   changeSubject(value: string): void {
-    if(this.activeSet() && getVietnameseExam(this.activeSet()!.id)) this.setExamLink(null);
+    if(this.activeSet() && getPracticeExam(this.activeSet()!.id)) this.setExamLink(null);
     this.pickedSet.set(null);
     this.attempt.set(null);
     if (value === this.subject()) return;
@@ -155,9 +155,9 @@ export class QuestionsPage implements OnInit {
 
   ngOnInit(): void {
     const examId=this.route.snapshot.queryParamMap.get('exam');
-    const examSet=VIETNAMESE_CATALOG.find(set=>set.id===examId);
+    const examSet=PRACTICE_CATALOG.find(set=>set.id===examId);
     if(examSet) {
-      this.subject.set('subject:tiếng việt 5');
+      this.subject.set(subjectValue(examSet.questions[0]));
       this.pickedSet.set(examSet.id);
       this.attempt.set(this.freshAttempt(examSet.id));
     }
@@ -181,7 +181,7 @@ export class QuestionsPage implements OnInit {
   }
 
   open(set: QuestionSet): void {
-    if(getVietnameseExam(set.id)) this.setExamLink(set.id);
+    if(getPracticeExam(set.id)) this.setExamLink(set.id);
     this.pickedSet.set(set.id);
     this.attempt.set(this.freshAttempt(set.id));
     this.focusAfterRender('#active-set-title');
@@ -189,7 +189,7 @@ export class QuestionsPage implements OnInit {
 
   close(): void {
     const id = this.activeSet()?.id;
-    if(id && getVietnameseExam(id)) this.setExamLink(null);
+    if(id && getPracticeExam(id)) this.setExamLink(null);
     this.pickedSet.set(null);
     this.attempt.set(null);
     if (id === this.demo.id) this.focusAfterRender('.demo-button');

@@ -49,3 +49,9 @@
  .viet-reader-trigger:not([hidden]){width:42px}
  .viet-questions-scroll .viet-question{padding:8px}
 }
+
+/* Non-reading exams retain the full-width question sheet, without a reading rail. */
+.viet-reader-layout.no-reading{display:block;height:auto;max-width:960px;width:100%;margin-inline:auto}
+.no-reading .viet-questions-pane{margin-inline-start:0}
+.no-reading .viet-questions-scroll{overflow:visible;scrollbar-gutter:auto}
+.exam-section-heading{font-size:1rem;margin:8px 4px 0;color:#315640}

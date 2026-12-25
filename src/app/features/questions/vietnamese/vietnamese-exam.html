@@ -1,8 +1,9 @@
-<section class="viet-sheet" aria-label="Đề ôn tập Tiếng Việt 5">
+<section class="viet-sheet" [attr.aria-label]="'Đề ôn tập '+subject()">
   <div class="viet-header">
-    <span>TIẾNG VIỆT 5</span><span>Đọc hiểu và kiến thức Tiếng Việt · 8 điểm · 35 phút</span>
+    <span>{{subject().toLocaleUpperCase('vi')}}</span>@if(exam().source){<span>{{exam().source}}</span>}<span>{{hasReading()?'Đọc hiểu và kiến thức Tiếng Việt':'Trắc nghiệm và tự luận'}} · {{displayNumber(total())}} điểm · 35 phút</span>
   </div>
-  <div class="viet-reader-layout">
+  <div class="viet-reader-layout" [class.no-reading]="!hasReading()">
+    @if(hasReading()){
     <section class="viet-reading-pane" aria-labelledby="viet-reading-label">
       <header class="viet-pane-header">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v15M3 4c4.5-1 7-.2 9 2 2-2.2 4.5-3 9-2v15c-4.5-1-7-.2-9 2-2-2.2-4.5-3-9-2z"/></svg>
@@ -12,26 +13,29 @@
         <ng-container *ngTemplateOutlet="passageContent; context: {titleId:'viet-passage-title'}" />
       </div>
     </section>
+    }
     <section class="viet-questions-pane" aria-labelledby="viet-questions-label">
       <header class="viet-pane-header">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m3-5h2m-2 6h2"/></svg>
-        <div><h2 id="viet-questions-label" tabindex="-1">Câu hỏi</h2><small>{{exam().questions.length}} câu đọc hiểu · Tự làm và nộp bài</small></div>
+        <div><h2 id="viet-questions-label" tabindex="-1">Câu hỏi</h2><small>{{exam().questions.length}} {{hasReading()?'câu đọc hiểu':'câu hỏi'}} · Tự làm và nộp bài</small></div>
       </header>
       <div class="viet-questions-scroll" tabindex="0" role="region" aria-label="Các câu hỏi và phần trả lời">
         <div class="viet-question-list">
-  <p class="instruction">Em chọn đáp án, điền từ hoặc viết câu trả lời theo yêu cầu. Có thể sửa trước khi nộp cả bài.</p>
+  <p class="instruction">{{hasReading()?'Em chọn đáp án, điền từ hoặc viết câu trả lời theo yêu cầu.':'Em chọn đáp án hoặc trình bày cách làm theo yêu cầu.'}} Có thể sửa trước khi nộp cả bài.</p>
   @if(submitted()){
     <div class="viet-result" id="viet-result" role="status" tabindex="-1">
       <strong>Điểm chấm tự động: {{displayNumber(score())}} / {{displayNumber(max())}} điểm trắc nghiệm</strong>
-      <span>Phần đọc hiểu có tổng 8 điểm. Phần tự luận và viết không tính vào điểm tự động; em tự đối chiếu theo đáp án và hướng dẫn chấm.</span>
+      <span>{{hasReading()?'Phần đọc hiểu':'Toàn bài'}} có tổng {{displayNumber(total())}} điểm. Phần tự luận và viết không tính vào điểm tự động; em tự đối chiếu theo đáp án và hướng dẫn chấm.</span>
       @if(unanswered()){<span>{{unanswered()}} ý trắc nghiệm chưa trả lời (0 điểm cho các ý đó).</span>}
       <button type="button" class="viet-primary" (click)="retry()">Làm lại</button>
     </div>
   }
   @for(q of exam().questions; track q.number) {
+    @if(!hasReading() && q.number===1){<h3 class="exam-section-heading">I. TRẮC NGHIỆM (4 điểm)</h3>}
+    @if(!hasReading() && q.number===9){<h3 class="exam-section-heading">II. TỰ LUẬN (6 điểm)</h3>}
     <article class="viet-question" [attr.data-question]="q.number" [attr.aria-labelledby]="'viet-q-'+q.number">
       <header>
-        <span class="q-number">Câu {{q.number}}</span><span class="q-level">Mức {{q.level}} · {{displayNumber(q.points)}} điểm</span>
+        <span class="q-number">Câu {{q.number}}</span><span class="q-level">@if(q.level){Mức {{q.level}} · }{{displayNumber(q.points)}} điểm</span>
         @if(submitted() && q.kind!=='free'){<span class="points">Điểm: {{displayNumber(pointsFor(q,answers()[q.number]||[]))}} / {{displayNumber(q.points)}}</span>}
       </header>
       <h4 [id]="'viet-q-'+q.number">{{q.prompt}}</h4>
@@ -41,7 +45,7 @@
         <div class="comparison" [class.submitted]="submitted()">
           <div class="student">
             <label [for]="'viet-answer-'+q.number">Bài làm của em</label>
-            <textarea [id]="'viet-answer-'+q.number" [value]="answer(q.number)" rows="5" maxlength="10000" [readOnly]="submitted()" (input)="setAnswer(q.number,0,$any($event.target).value)" placeholder="Nhập câu trả lời của em…"></textarea>
+            <textarea [id]="'viet-answer-'+q.number" [value]="answer(q.number)" rows="5" maxlength="10000" [readOnly]="submitted()" (input)="setAnswer(q.number,0,$any($event.target).value)" [placeholder]="hasReading()?'Nhập câu trả lời của em…':'Nhập cách làm và đáp số của em…'"></textarea>
             @if(submitted() && !answer(q.number).trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
           </div>
           @if(submitted()){
@@ -188,8 +192,8 @@
     </article>
   }
   @if(exam().writing;as prompts){
-    <section class="viet-question writing">
-      <header><span class="q-number">B. TIẾNG VIỆT VIẾT</span><span class="q-level">35 phút · tự đối chiếu</span></header>
+    <section class="viet-question writing" [class.full-solution]="!!exam().writingSolutions">
+      <header><span class="q-number">B. TIẾNG VIỆT VIẾT</span><span class="q-level">35 phút · @if(exam().writingPoints){ {{displayNumber(exam().writingPoints!)}} điểm riêng · } tự đối chiếu</span></header>
       @if(prompts.length>1){<p class="instruction">Em hãy chọn một trong hai đề sau:</p>}
       @for(prompt of prompts;track $index;let i=$index){
         @if(prompts.length>1){
@@ -202,12 +206,12 @@
               @if(submitted() && !(writingAnswers()[i]||'').trim()){<p class="instruction">Em chưa viết câu trả lời.</p>}
             </div>
             @if(submitted()){
-              <section class="official"><strong>Đáp án / Hướng dẫn chấm</strong><p>Tài liệu gốc chưa cung cấp bài mẫu hay hướng dẫn chấm riêng cho phần viết. Em giữ bài làm để tự đối chiếu cùng giáo viên; phần này không chấm điểm tự động.</p></section>
+              <section class="official"><strong>Đáp án / Hướng dẫn chấm</strong><p>{{exam().writingSolutions?.[i]??'Tài liệu gốc chưa cung cấp bài mẫu hay hướng dẫn chấm riêng cho phần viết. Em giữ bài làm để tự đối chiếu cùng giáo viên; phần này không chấm điểm tự động.'}}</p></section>
             }
           </div>
         }
       }
-      @if(submitted() && prompts.length>1 && writingChoice()===null){<p class="instruction">Em chưa chọn đề viết. Tài liệu gốc không có đáp án phần viết.</p>}
+      @if(submitted() && prompts.length>1 && writingChoice()===null){<p class="instruction">Em chưa chọn đề viết.@if(!exam().writingSolutions){ Tài liệu gốc không có đáp án phần viết.}</p>}
     </section>
   }
   @if(!submitted()){
@@ -219,6 +223,7 @@
       </div>
     </section>
   </div>
+  @if(hasReading()){
   <button class="viet-reader-trigger" type="button" [hidden]="!readerShortcut()" aria-label="Mở bài đọc" aria-haspopup="dialog"
     [attr.aria-expanded]="readerOpen()" aria-controls="viet-reader-dialog" (click)="openReader()">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v15M3 4c4.5-1 7-.2 9 2 2-2.2 4.5-3 9-2v15c-4.5-1-7-.2-9 2-2-2.2-4.5-3-9-2z"/></svg>
@@ -234,12 +239,13 @@
       <ng-container *ngTemplateOutlet="passageContent; context: {titleId:'viet-dialog-passage-title'}" />
     </div>
   </dialog>
+  }
 </section>
 <ng-template #passageContent let-titleId="titleId">
   <article class="passage">
-    <p class="instruction">A. PHẦN ĐỌC HIỂU (8 điểm) · Đọc thầm bài sau</p>
+    <p class="instruction">A. PHẦN ĐỌC HIỂU ({{displayNumber(total())}} điểm) · Đọc thầm bài sau</p>
     <h3 [id]="titleId" tabindex="-1">{{ exam().title }}</h3>
-    @if (isPoem()) { <p class="excerpt">(Trích)</p> }
+    @if (exam().id==='tieng-viet-5-sac-mau-em-yeu') { <p class="excerpt">(Trích)</p> }
     <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
     <p class="attribution">({{ exam().attribution }})</p>
     @if (exam().glossary?.length) {

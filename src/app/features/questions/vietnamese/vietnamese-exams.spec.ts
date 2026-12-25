@@ -1,4 +1,4 @@
-import { VIETNAMESE_EXAMS, objectiveMaximum, pointsFor } from './vietnamese-exams';
+import { VIETNAMESE_EXAMS, PRACTICE_EXAMS, PRACTICE_CATALOG, getPracticeExam, objectiveMaximum, pointsFor } from './vietnamese-exams';
 
 describe('Tiếng Việt 5: source and objective scoring', () => {
   const [triAn, ngay, sacMau] = VIETNAMESE_EXAMS;
@@ -35,5 +35,34 @@ describe('Tiếng Việt 5: source and objective scoring', () => {
       ['lá cờ','khăn quàng','trang giấy','rực rỡ'],['yên tĩnh','bát ngát','cao vợi','đồng bằng']]);
     expect(pointsFor(q,['rực rỡ','đồng bằng'])).toBe(.5);expect(pointsFor(q,['rực rỡ','yên tĩnh'])).toBe(.25);
     expect(pointsFor(q,[])).toBe(0);
+  });
+});
+
+describe('Provided grade 5 exams December 25',()=>{
+  const forest=getPracticeExam('tieng-viet-5-khuc-ca-rung-xanh')!;
+  const shoes=getPracticeExam('tieng-viet-5-doi-giay-ba-ta-mau-xanh')!;
+  const maths=getPracticeExam('toan-5-de-thi-thu-cuoi-hoc-ki-1-02')!;
+  it('retains all original sets and adds 3 unique catalog entries',()=>{
+    expect(PRACTICE_EXAMS.length).toBe(6);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(6);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(5);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id]);
+  });
+  it('preserves each printed total and the approved Q12 change, while free questions score zero automatically',()=>{
+    expect([forest,shoes,maths].map(x=>x.questions.length)).toEqual([11,12,12]);
+    expect([forest,shoes,maths].map(x=>x.questions.reduce((sum,q)=>sum+q.points,0))).toEqual([8,8,10]);
+    expect([forest,shoes,maths].map(objectiveMaximum)).toEqual([2.5,4.5,4]);
+    expect(shoes.questions[11].points).toBe(1.5);
+    expect(forest.writingPoints).toBe(10);expect(forest.writing?.length).toBe(2);expect(forest.writingSolutions?.length).toBe(2);
+    for (const exam of [forest,shoes,maths]) {
+      expect(exam.questions.reduce((v,q)=>v+pointsFor(q,q.items.map(i=>i.answer)),0)).toBe(objectiveMaximum(exam));
+      expect(exam.questions.reduce((v,q)=>v+pointsFor(q,[]),0)).toBe(0);
+    }
+  });
+  it('preserves official matching and exact math choice key',()=>{
+    expect(forest.questions[1].items.map(x=>x.answer[0])).toEqual(['b','c','d','a']);
+    expect(maths.questions.slice(0,8).map(x=>x.items[0].answer[0])).toEqual(['B','C','B','D','C','B','B','C']);
+    expect(shoes.questions.filter(q=>q.kind==='single').map(q=>q.items[0].answer[0])).toEqual(['B','C','D','C','C','C','A','C','D']);
+    expect(maths.questions[11].solution).toContain('155 kg');
+    expect(maths.questions[10].solution).toContain('1 225 m²');
   });
 });

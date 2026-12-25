@@ -1,4 +1,4 @@
-<main class="questions-page" [class.viet-exam-active]="!!getVietnameseExam(activeSet()?.id ?? '')">
+<main class="questions-page" [class.viet-exam-active]="!!getPracticeExam(activeSet()?.id ?? '')">
   <header class="review-intro wrap">
     <p class="eyebrow">CÂU HỎI ÔN TẬP</p>
     <h1 id="review-title">Mở sổ ôn tập</h1>
@@ -56,17 +56,17 @@
     </aside>
     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="book-right">
-      @if (loading() && subject() !== 'subject:tiếng việt 5') { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
-      @else if (error() && subject() !== 'subject:tiếng việt 5') { <div class="status" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="load()">Thử tải lại</button></div> }
+      @if (loading() && subject() !== 'subject:tiếng việt 5' && subject() !== 'subject:toán 5') { <p class="status" role="status">Đang tải bộ câu hỏi…</p> }
+      @else if (error() && subject() !== 'subject:tiếng việt 5' && subject() !== 'subject:toán 5') { <div class="status" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="load()">Thử tải lại</button></div> }
       @if (activeSet(); as set) {
         <div class="q-top">
           <h2 id="active-set-title" tabindex="-1">{{ set.title }}</h2>
           <button type="button" class="back" (click)="close()">← Danh sách</button>
         </div>
         <div class="q-meta"><span class="q-tag">{{ set.id === demo.id ? 'Dữ liệu minh họa' : setSubjectLabel(set) }}</span>
-          @if (!getVietnameseExam(set.id) && question()) { <span class="page-num" aria-label="Tiến độ">Câu {{ index() + 1 }} / {{ set.questions.length }}</span> }
+          @if (!getPracticeExam(set.id) && question()) { <span class="page-num" aria-label="Tiến độ">Câu {{ index() + 1 }} / {{ set.questions.length }}</span> }
         </div>
-        @if (getVietnameseExam(set.id); as exam) {
+        @if (getPracticeExam(set.id); as exam) {
           <app-vietnamese-exam [exam]="exam" [attempt]="vietAttempt(exam.id)" />
         } @else if (question(); as question) {
           <article class="question-card" aria-labelledby="review-prompt">
