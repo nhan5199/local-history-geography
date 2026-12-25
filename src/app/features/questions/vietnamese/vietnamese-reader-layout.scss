@@ -9,7 +9,7 @@
 .viet-reading-scroll .passage-text,.viet-reader-dialog .passage-text{font-size:clamp(1rem,1.2vw,1.16rem)}
 .viet-questions-scroll{min-width:0}
 .viet-question-list{display:grid;gap:14px;min-width:0;padding:12px;background:#f7f6ec}
-.viet-reader-trigger{display:none}
+.viet-reader-float,.viet-reader-trigger{display:none}
 .viet-reader-dialog{box-sizing:border-box;width:min(640px,calc(100vw - 24px));max-width:none;max-height:min(87vh,760px);max-height:min(87dvh,760px);margin:auto;padding:0;border:1px solid #a8bb9d;border-radius:16px;background:#fffdf7;color:#234538;overflow:hidden;box-shadow:0 20px 60px #20392c66}
 .viet-reader-dialog[open]{display:flex;flex-direction:column}
 .viet-reader-dialog::backdrop{background:rgba(29,52,40,.57);touch-action:none}
@@ -28,13 +28,14 @@
 }
 @media(max-width:999px){
  .viet-reader-layout{gap:18px}
- /* A narrow left rail keeps the book shortcut outside answer controls. */
- .viet-questions-pane{margin-inline-start:32px}
+ /* The reading and question panes share the full grid width on phones. */
+ .viet-questions-pane{margin-inline-start:0}
  .viet-pane-header{padding:10px 12px;gap:8px}
  .viet-question-list{padding:6px;gap:12px}
  .viet-questions-scroll .viet-question,.viet-questions-scroll .viet-result{padding:10px}
+ .viet-reader-float{display:block;position:fixed;z-index:25;left:max(3px,env(safe-area-inset-left));top:46%;width:0;height:0;pointer-events:none}
  .viet-reader-trigger:not([hidden]){
-  position:fixed;z-index:25;left:max(3px,env(safe-area-inset-left));top:46%;transform:translateY(-50%);
+  position:absolute;left:0;top:0;transform:translateY(-50%);pointer-events:auto;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:44px;min-height:62px;padding:5px 1px;
   border:1px solid #315640;border-radius:12px;background:#345b47;color:#fff;cursor:pointer;font-weight:800;font-size:.66rem;
   box-shadow:0 3px 8px #294e4233;line-height:1.15;text-align:center
@@ -45,7 +46,6 @@
  .viet-questions-scroll .comparison.submitted,.viet-questions-scroll .row-item{grid-template-columns:1fr}
 }
 @media(max-width:360px){
- .viet-questions-pane{margin-inline-start:30px}
  .viet-reader-trigger:not([hidden]){width:42px}
  .viet-questions-scroll .viet-question{padding:8px}
 }

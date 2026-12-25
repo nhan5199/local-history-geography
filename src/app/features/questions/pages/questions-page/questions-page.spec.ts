@@ -175,6 +175,20 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('#viet-result')?.textContent).toContain('1 / 5 điểm trắc nghiệm');
   });
 
+  it('keeps the reading shortcut outside the layout and preserves the non-reading sheet', async()=>{
+    const {page,click}=await createPage(async()=>[]);
+    await click('.set-row[data-set-id="tieng-viet-5-gom-co-song-dong-nai"]');
+    const layout=page.querySelector('.viet-reader-layout')!;
+    const floating=page.querySelector('.viet-reader-float')!;
+    expect(layout.contains(floating)).toBe(false);
+    expect(floating.querySelector('.viet-reader-trigger')?.getAttribute('aria-controls')).toBe('viet-reader-dialog');
+    expect(page.querySelector('dialog#viet-reader-dialog')).not.toBeNull();
+    expect(layout.querySelectorAll(':scope > section')).toHaveLength(2);
+    await click('.back');await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
+    expect(page.querySelector('.viet-reader-layout.no-reading')).not.toBeNull();
+    expect(page.querySelector('.viet-reader-float')).toBeNull();
+  });
+
   it('navigates Sự tích cây lúa, selects multiple answers and grades unordered blanks and ranked rows', async()=>{
     const {page,click,refresh}=await createPage(async()=>[]);
     await click('.set-row[data-set-id="tieng-viet-5-su-tich-cay-lua"]');

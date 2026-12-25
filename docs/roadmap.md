@@ -558,3 +558,9 @@ results, and local/committed/deployed state.
 - [x] Đề 06: câu nối 1–b, 2–a; nhập số 1141/1090 với hoặc không có dấu nhóm hàng nghìn; đúng/sai đủ chữ; câu 5 một lựa chọn 1 điểm; câu 11 chọn từ riêng. Điểm tự động 6, tự luận câu 6/12 tự so sánh 2 điểm.
 - [x] Bổ sung hai mục Tiếng Việt 5; tổng 8 đề Tiếng Việt, 1 Toán. Giữ đề cũ, luồng đọc/đáp án/nháp, không ghi Firebase. Build production thành công, 110/110 kiểm thử Questions (gồm đủ 24 hoán vị xếp, 16 tập lựa chọn, điểm thành phần và DOM thao tác thực tại TestBed; 0 lỗi).
 - [ ] Sau push (theo yêu cầu đưa lên Đồng Nai), xác minh trên tên miền production bằng trình duyệt Cloud. Chưa kiểm trên iPhone vật lý.
+
+## 2026-12-25 ICT — Nút Bài đọc nổi không chiếm lề trên điện thoại
+
+- [x] Nhân báo lỗi trên iPhone thật: khung câu hỏi lệch phải vì SCSS cũ chừa margin-inline-start 32px (30px dưới 360px). Bỏ lề dành riêng; khung bài đọc và câu hỏi dùng cùng chiều ngang. Nút Bài đọc được đặt absolute trong lớp neo fixed kích thước 0, không chiếm ô grid hoặc chiều rộng nội dung; lớp neo không nhận pointer events, nút vẫn nhận click/chạm. Giữ vị trí nổi bên trái khi cuộn, dialog, trạng thái focus, desktop hai khung cuộn và đề Toán.
+- [x] Build production thành công và 111/111 kiểm thử Questions qua, xác nhận DOM nút nằm ngoài layout và đề Toán không có nút. Kiểm CSS trong bundle thực: mobile margin 0, lớp neo fixed 0×0, nút absolute.
+- [ ] Xác minh production sau push. Chưa kiểm lại trên iPhone vật lý.

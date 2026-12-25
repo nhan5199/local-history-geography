@@ -234,11 +234,13 @@
     </section>
   </div>
   @if(hasReading()){
+  <div class="viet-reader-float">
   <button class="viet-reader-trigger" type="button" [hidden]="!readerShortcut()" aria-label="Mở bài đọc" aria-haspopup="dialog"
     [attr.aria-expanded]="readerOpen()" aria-controls="viet-reader-dialog" (click)="openReader()">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v15M3 4c4.5-1 7-.2 9 2 2-2.2 4.5-3 9-2v15c-4.5-1-7-.2-9 2-2-2.2-4.5-3-9-2z"/></svg>
     <span>Bài đọc</span>
   </button>
+  </div>
   <dialog class="viet-reader-dialog" id="viet-reader-dialog" aria-labelledby="viet-reader-dialog-title"
     (close)="readerClosed()" (click)="readerBackdrop($event)">
     <div class="viet-reader-dialog-bar">
