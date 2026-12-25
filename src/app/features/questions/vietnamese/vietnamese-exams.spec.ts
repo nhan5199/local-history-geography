@@ -42,9 +42,9 @@ describe('Provided grade 5 exams December 25',()=>{
   const forest=getPracticeExam('tieng-viet-5-khuc-ca-rung-xanh')!;
   const shoes=getPracticeExam('tieng-viet-5-doi-giay-ba-ta-mau-xanh')!;
   const maths=getPracticeExam('toan-5-de-thi-thu-cuoi-hoc-ki-1-02')!;
-  it('retains all original sets and adds 3 unique catalog entries',()=>{
-    expect(PRACTICE_EXAMS.length).toBe(6);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(6);
-    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(5);
+  it('retains all original sets and adds 4 unique catalog entries',()=>{
+    expect(PRACTICE_EXAMS.length).toBe(7);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(7);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(6);
     expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id]);
   });
   it('preserves each printed total and the approved Q12 change, while free questions score zero automatically',()=>{
@@ -65,4 +65,30 @@ describe('Provided grade 5 exams December 25',()=>{
     expect(maths.questions[11].solution).toContain('155 kg');
     expect(maths.questions[10].solution).toContain('1 225 m²');
   });
+});
+
+describe('Bác thợ gốm – source, scoring and catalogue',()=>{
+ const exam=getPracticeExam('tieng-viet-5-bac-tho-gom')!;
+ it('keeps exactly 12 questions, total 8 points and the printed levels',()=>{
+  expect(exam.questions.map(q=>q.number)).toEqual(Array.from({length:12},(_,i)=>i+1));
+  expect(exam.questions.reduce((sum,q)=>sum+q.points,0)).toBe(8);
+  expect([1,2,3].map(level=>exam.questions.filter(q=>q.level===level).reduce((sum,q)=>sum+q.points,0))).toEqual([3,3,2]);
+  expect(exam.questions.filter(q=>q.kind==='free').map(q=>q.number)).toEqual([6,7,12]);
+  expect(exam.writing).toBeUndefined();
+  expect(exam.poem).toBe(true);
+  expect(exam.passage.split('\n\n').map(x=>x.split('\n').length)).toEqual([3,5,7,3]);
+  expect(PRACTICE_CATALOG.find(x=>x.id===exam.id)?.questions[0].subject).toBe('Tiếng Việt 5');
+ });
+ it('retains exact source answer keys and independent scoring of the matching question',()=>{
+  expect(exam.questions.filter(q=>q.kind==='single').map(q=>q.items[0].answer[0])).toEqual(['B','D','C','A','B','D','C','A']);
+  const match=exam.questions[10];
+  expect(match.kind).toBe('match');expect(match.items.map(x=>x.answer[0])).toEqual(['b','a']);
+  expect(pointsFor(match,[match.items[0].answer,''])).toBe(.5);
+  expect(pointsFor(match,[match.items[1].answer,match.items[0].answer])).toBe(0);
+  expect(pointsFor(match,match.items.map(x=>x.answer))).toBe(1);
+  expect(objectiveMaximum(exam)).toBe(5);
+  expect(exam.questions.reduce((sum,q)=>sum+pointsFor(q,q.items.map(x=>x.answer)),0)).toBe(5);
+  expect(exam.questions.reduce((sum,q)=>sum+pointsFor(q,[]),0)).toBe(0);
+  expect(exam.questions[5].solution).not.toContain('đề cũ');
+ });
 });

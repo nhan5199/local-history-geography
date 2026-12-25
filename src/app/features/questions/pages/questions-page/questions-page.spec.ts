@@ -5,6 +5,11 @@ import { QuestionLibraryService } from '../../../../core/firebase/question-libra
 import type { LearningQuestion, QuestionSet } from '../../../../core/firebase/question.models';
 import { QuestionsPage } from './questions-page';
 
+// jsdom lacks Element.scrollTo; emulate only scrolling in the retry test environment.
+if (typeof HTMLElement.prototype.scrollTo !== 'function') {
+  Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value(this: HTMLElement, options?: ScrollToOptions) { if (typeof options?.top === 'number') this.scrollTop=options.top; } });
+}
+
 const base: LearningQuestion = { id: 'q', type: 'single', prompt: 'Chọn A?', options: ['A', 'B'], answers: ['A'], explanation: 'Giải thích A.', subject: 'Địa lí' };
 const makeSet = (id: string, title: string, createdAt: number, questions: LearningQuestion[] = [base]): QuestionSet =>
   ({ id, title, createdAt, createdBy: 'teacher', mode: 'questions', questions });
@@ -61,7 +66,7 @@ describe('Sổ ôn tập', () => {
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
     const { page, component, select, click, refresh } = await createPage(async () => sets);
     const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Toán']);
+    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Sắc màu em yêu', 'Toán']);
     expect(component.activeSet()).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     component.changeSubject('subject:địa lí'); await refresh();
@@ -105,13 +110,13 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
     buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
     expect(component.activeSet()).toBeNull();
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(9);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(10);
   });
 
-  it('separates the five Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
+  it('separates the six Vietnamese exams and the single Math 5 exam, keeps each user attempt', async () => {
     const {page,component,refresh,click}=await createPage(async()=>[]);
     component.changeSubject('subject:tiếng việt 5');await refresh();
-    expect(component.filteredSets().length).toBe(5);
+    expect(component.filteredSets().length).toBe(6);
     await click('.set-row[data-set-id="tieng-viet-5-khuc-ca-rung-xanh"]');
     expect(page.querySelector('#active-set-title')?.textContent).toContain('Khúc ca rừng xanh');
     expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(11);
@@ -129,6 +134,45 @@ describe('Sổ ôn tập', () => {
     await click('.submit-area button');
     expect(page.querySelector('#viet-result')?.textContent).toContain('/ 4');
     expect(page.querySelector('[data-question="12"] .official')?.textContent).toContain('155 kg');
+  });
+
+  it('opens Bác thợ gốm from the catalogue, keeps drafts, grades matching and hides self-review until submission', async () => {
+    const {page,component,click,refresh}=await createPage(async()=>[]);
+    component.changeSubject('subject:tiếng việt 5'); await refresh();
+    const row='.set-row[data-set-id="tieng-viet-5-bac-tho-gom"]';
+    await click(row);
+    expect(page.querySelector('#active-set-title')?.textContent).toContain('Bác thợ gốm');
+    expect(page.querySelectorAll('.viet-question[data-question]')).toHaveLength(12);
+    expect(page.querySelector('.viet-reading-pane .passage-text')?.textContent).toContain('Giọt mồ hôi bay…');
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    for(const [n,j] of [[1,1],[2,3],[3,2],[4,0],[5,1],[8,3],[9,2],[10,0]])
+      await click('[data-question="'+n+'"] .choice:nth-child('+(j+1)+') input');
+    const text='Nhịp điệu đều đặn, gợi vòng quay và sự chăm chỉ.';
+    const input=page.querySelector<HTMLTextAreaElement>('#viet-answer-6')!;
+    input.value=text;input.dispatchEvent(new Event('input'));await refresh();
+    await click('[data-question="11"] [data-match-left="0"]');
+    await click('[data-question="11"] [data-match-right="1"]');
+    await click('[data-question="11"] [data-match-left="1"]');
+    await click('[data-question="11"] [data-match-right="0"]');
+    await click('.back'); await click(row);
+    expect(page.querySelector<HTMLTextAreaElement>('#viet-answer-6')?.value).toBe(text);
+    expect(page.querySelector<HTMLInputElement>('[data-question="1"] .choice:nth-child(2) input')?.checked).toBe(true);
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('5 / 5 điểm trắc nghiệm');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('8 điểm');
+    expect(page.querySelector<HTMLTextAreaElement>('#viet-answer-6')?.readOnly).toBe(true);
+    expect(page.querySelector<HTMLTextAreaElement>('#viet-answer-6')?.value).toBe(text);
+    expect(page.querySelector('[data-question="6"] .official')?.textContent).toContain('Chấp nhận diễn đạt tương đương');
+    expect(page.querySelector('[data-question="11"] .official')?.textContent).toContain('1 – b; 2 – a.');
+    await click('#viet-result button');
+    expect(page.querySelectorAll('.official')).toHaveLength(0);
+    expect(page.querySelector<HTMLTextAreaElement>('#viet-answer-6')?.value).toBe('');
+    await click('[data-question="1"] .choice:nth-child(2) input');
+    await click('[data-question="11"] [data-match-left="0"]');
+    await click('[data-question="11"] [data-match-right="1"]');
+    await click('.submit-area button');
+    expect(page.querySelector('#viet-result')?.textContent).toContain('1 / 5 điểm trắc nghiệm');
   });
 
   it('keeps curriculum filters and resets dependent filters when changing subject', async () => {
@@ -151,14 +195,14 @@ describe('Sổ ôn tập', () => {
   it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
     const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
     const { page, click } = await createPage(async () => sets);
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(46);
-    expect(page.querySelector('.set-count')?.textContent).toContain('46 bộ');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(47);
+    expect(page.querySelector('.set-count')?.textContent).toContain('47 bộ');
     expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     await click('.set-row[data-set-id="geo-39"]');
     expect(page.querySelectorAll('.question-card')).toHaveLength(1);
     await click('.back');
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(46);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(47);
     expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 

@@ -543,3 +543,10 @@ results, and local/committed/deployed state.
 - [x] Danh mục Tiếng Việt 5 có 5 đề, Toán 5 có 1 đề; ba slug riêng. Giữ nguyên nội dung và chấm của ba đề trước và trình làm bài Địa lí. Bài đọc Tiếng Việt có hai khung độc lập desktop và popup mobile; Toán chỉ có câu hỏi, không có khung/nút sách. Hướng dẫn và bài mẫu chỉ hiện sau nộp, bài học sinh giữ riêng. Ghép đúng 4 cặp Khúc ca với điểm 0,125 mỗi cặp.
 - [x] Build production và browser Chromium bản thực cục bộ 6/6 (1440 và 390 px). Tất cả đề mới mở đúng link, đúng số câu; chấm tự động lần lượt 2,5/2,5 (đọc hiểu 8), 4,5/4,5 (đọc hiểu 8), 4/4 (Toán 10); chọn và đổi hai đề viết, lưu nháp từng đề, cả hai bài mẫu hiển thị đúng khi nộp, điểm viết 10 không cộng vào tự động. Mạng ngoài bị chặn, không ghi Firebase; không có lỗi JS/horizontal overflow.
 - [ ] Chờ Nhân duyệt ảnh bản cục bộ trước push/deploy. Chưa kiểm thực tế trên iPhone/Safari.
+
+## 2026-12-25 ICT — Bổ sung Bác thợ gốm (candidate)
+
+- [x] Nhập đề đọc hiểu Bác thợ gốm từ DOCX Nhân cung cấp; giữ nguồn thơ Đàm Chu Văn, 12 câu và 8 điểm (mức 1/2/3: 3/3/2). Có 8 câu chọn đáp án, câu 11 nối hai cặp (1–b, 2–a), câu 6/7/12 tự luận hiển thị đáp án/hướng dẫn sau nộp. Câu 6 theo đề mới, không thêm đáp án của câu nối cũ. Tổng tự động 5 điểm; tự luận 3 điểm tự đối chiếu.
+- [x] Bổ sung một mục Tiếng Việt 5 trong danh sách hiện có (6 đề Tiếng Việt, 1 đề Toán); không đổi Firebase, các đề trước hay giao diện người dùng. Đường dẫn `?exam=tieng-viet-5-bac-tho-gom`.
+- [x] Build production cục bộ qua; 103/103 kiểm thử Questions qua, bao gồm thao tác DOM TestBed mở danh mục, chọn đáp án, nối, nhập tự luận, quay lại giữ nháp, nộp đủ 5/5, nộp điểm lẻ 1/5 và làm lại; kiểm bổ sung khớp đáp án và mức độ.
+- [ ] Chưa nghiệm thu Chromium thực/ảnh desktop-mobile: binary Chromium trên Cloud thiếu; cài headless shell CDN trả 403; trình duyệt Cloud không thể kết nối máy chủ localhost, MSI ngoại tuyến. Không push/deploy trước khi Nhân duyệt hoặc kiểm tra được bản thật.

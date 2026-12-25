@@ -120,5 +120,48 @@ Hôm nhận giày, tay Lái run run, môi cậu mấp máy, mắt hết nhìn đ
    free(11,undefined,1,'Một thửa ruộng hình thang có độ dài hai đáy lần lượt là 42 m và 28 m, chiều cao bằng trung bình cộng của hai đáy. Tính diện tích thửa ruộng hình thang đó.','Chiều cao thửa ruộng hình thang là:\n(42 + 28) : 2 = 35 (m)\nDiện tích thửa ruộng hình thang là:\nS = (a + b) × h : 2\n(42 + 28) × 35 : 2 = 1 225 (m²)\nĐáp số: 1 225 m².'),
    free(12,undefined,2,'Một cửa hàng nhập về 1,5 tấn gạo. Ngày thứ nhất cửa hàng bán được 2/5 số gạo đó. Ngày thứ hai cửa hàng bán được nhiều hơn ngày thứ nhất 145 kg gạo. Hỏi sau hai ngày, cửa hàng đó còn lại bao nhiêu ki-lô-gam gạo?','Đổi: 1,5 tấn = 1500 kg.\nNgày thứ nhất cửa hàng bán được: 1500 × 2/5 = 600 (kg), hoặc 1500 : 5 × 2 = 600 (kg).\nNgày thứ hai cửa hàng bán được: 600 + 145 = 745 (kg).\nSau hai ngày cửa hàng đó còn: 1500 − (600 + 745) = 155 (kg), hoặc 1500 − 600 − 745 = 155 (kg).\nĐáp số: 155 kg.')
   ]
+ },
+ {
+  id:'tieng-viet-5-bac-tho-gom',title:'Bác thợ gốm',poem:true,
+  attribution:'Đàm Chu Văn (Chùm thơ thiếu nhi, Hội Nhà văn Việt Nam)',
+  source:'Đề ôn tập cuối học kì I · Năm học 2026 – 2027',
+  passage:`Xoay, xoay, xoay, xoay!
+Tinh anh đôi mắt
+Dẻo mềm đôi tay
+
+Xoay, xoay, xoay, xoay!
+Ngổn ngang đất sét
+Đã đâu hình hài
+Bình hoa chậu cảnh
+Hiện dần vòng xoay
+
+Xoay, xoay, xoay, xoay!
+Xoay nước sang lửa
+Xoay đêm sang ngày
+Từ tuổi thanh niên
+Đến khi đầu bạc
+Một đời bác thợ
+Xoay cùng bàn xoay
+
+Xoay, xoay, xoay, xoay!
+Giọt mồ hôi hát
+Giọt mồ hôi bay…`,
+  questions:[
+   single(1,1,'Bác thợ dùng nguyên liệu gì để làm gốm?',['A. Cát vàng.','B. Đất sét.','C. Đá vôi.','D. Bột gỗ.'],1,'B. Đất sét.\nDẫn chứng: “Ngổn ngang đất sét”. Bác thợ dùng đất sét để tạo hình đồ gốm.'),
+   single(2,1,'Những sản phẩm nào hiện dần trên bàn xoay?',['A. Bát đũa, xoong nồi.','B. Tượng đá, đồ đồng.','C. Gạch ngói, ấm chén.','D. Bình hoa, chậu cảnh.'],3,'D. Bình hoa, chậu cảnh.\nDẫn chứng: “Bình hoa chậu cảnh / Hiện dần vòng xoay”.'),
+   single(3,1,'Bác thợ gắn bó với bàn xoay trong khoảng thời gian nào?',['A. Chỉ trong những năm còn trẻ.','B. Chỉ trong một ngày.','C. Từ tuổi thanh niên đến khi đầu bạc.','D. Từ sáng sớm đến buổi trưa.'],2,'C. Từ tuổi thanh niên đến khi đầu bạc.\nDẫn chứng: “Từ tuổi thanh niên / Đến khi đầu bạc”. Bác gắn bó với nghề suốt một đời.'),
+   single(4,1,'Đôi mắt và đôi tay của bác thợ được miêu tả như thế nào?',['A. Đôi mắt tinh anh, đôi tay dẻo mềm.','B. Đôi mắt mệt mỏi, đôi tay run rẩy.','C. Đôi mắt hiền từ, đôi tay chai sạn.','D. Đôi mắt lim dim, đôi tay vụng về.'],0,'A. Đôi mắt tinh anh, đôi tay dẻo mềm.\nDẫn chứng: “Tinh anh đôi mắt / Dẻo mềm đôi tay”. Tinh anh gợi đôi mắt nhanh nhạy, dẻo mềm gợi đôi tay khéo léo.'),
+   single(5,2,'Nội dung chính của bài thơ là gì?',['A. Miêu tả vẻ đẹp của những sản phẩm gốm.','B. Ca ngợi sự khéo léo, cần cù và say mê nghề của bác thợ gốm.','C. Giới thiệu những nguyên liệu dùng để làm gốm.','D. Hướng dẫn cách sử dụng bàn xoay để làm gốm.'],1,'B. Ca ngợi sự khéo léo, cần cù và say mê nghề của bác thợ gốm.\nCách làm: Xác định bài thơ viết về ai và muốn ca ngợi điều gì. Bài thơ tập trung vào người lao động, không phải hướng dẫn cách làm gốm.'),
+   free(6,2,1,'Việc lặp lại từ “xoay” và dòng thơ “Xoay, xoay, xoay, xoay!” nhiều lần trong bài có tác dụng gì?','Cách làm: Nêu hai ý: (1) nhịp điệu gợi bàn xoay quay liên tục; (2) làm nổi bật sự chăm chỉ, bền bỉ, say mê nghề của bác thợ.\nPhương án trả lời 1: Việc lặp lại từ “xoay” và dòng thơ “Xoay, xoay, xoay, xoay!” tạo nhịp điệu đều đặn như vòng quay của bàn xoay, đồng thời nhấn mạnh sự cần cù, bền bỉ và niềm say mê nghề của bác thợ gốm.\nPhương án trả lời 2: Điệp từ “xoay” và việc lặp lại dòng thơ ở đầu mỗi khổ tạo nhịp điệu đều đặn, gợi hình ảnh bàn xoay quay không ngừng, qua đó làm nổi bật sự chăm chỉ và gắn bó lâu dài với nghề của bác thợ.\nHướng dẫn chấm: Nêu được tác dụng tạo nhịp điệu, gợi vòng quay liên tục: 0,5 điểm; nêu được tác dụng làm nổi bật phẩm chất hoặc sự gắn bó với nghề của bác thợ: 0,5 điểm. Chấp nhận diễn đạt tương đương.'),
+   free(7,3,1,'Em sẽ làm gì để thể hiện sự trân trọng công sức của người thợ gốm? (Viết một câu.)','Cách làm: Nêu một việc làm cụ thể, phù hợp với khả năng của em. Có thể nêu thêm lí do trong cùng một câu.\nPhương án trả lời 1: Em sẽ giữ gìn những đồ dùng bằng gốm thật cẩn thận vì đó là thành quả lao động của người thợ.\nPhương án trả lời 2: Em sẽ tìm hiểu về nghề gốm truyền thống để hiểu và trân trọng công sức của các bác thợ gốm.\nPhương án trả lời 3: Em sẽ không nghịch ngợm làm vỡ những sản phẩm gốm.\nHướng dẫn chấm: Nêu được một việc làm phù hợp, rõ ý: 1 điểm. Không bắt buộc giải thích lí do vì đề chỉ hỏi việc làm. Chấp nhận câu trả lời tương đương.'),
+   single(8,1,'Từ nào đồng nghĩa với từ “dẻo mềm” trong bài thơ?',['A. Cứng cáp.','B. Nhanh nhẹn.','C. Mạnh mẽ.','D. Mềm mại.'],3,'D. Mềm mại.\nTrong ngữ cảnh miêu tả đôi tay, hai từ đều gợi sự mềm dẻo, uyển chuyển.'),
+   single(9,1,'Trong câu “Ai đã làm chiếc bình này?”, từ nào là đại từ dùng để hỏi?',['A. Làm.','B. Chiếc.','C. Ai.','D. Bình.'],2,'C. Ai.\n“Ai” dùng để hỏi về người thực hiện hành động làm chiếc bình.'),
+   single(10,2,'Từ “đầu” trong câu “Nhà bác thợ nằm ở đầu làng.” được dùng với nghĩa nào?',['A. Vị trí bắt đầu của một nơi.','B. Bộ phận trên cùng của cơ thể người.','C. Người đứng đầu một nhóm.','D. Thời điểm kết thúc một việc.'],0,'A. Vị trí bắt đầu của một nơi.\nĐây là nghĩa chuyển, chỉ vị trí bắt đầu của làng, không chỉ bộ phận cơ thể.'),
+   {number:11,level:2,points:1,prompt:'Nối mỗi câu ở cột A với công dụng của dấu gạch ngang ở cột B.',kind:'match',items:[
+    {prompt:'1. Bàn xoay – dụng cụ tạo hình đồ gốm – quay đều.',options:['a. Đánh dấu lời nói trực tiếp của nhân vật.','b. Đánh dấu bộ phận chú thích, giải thích.'],answer:'b. Đánh dấu bộ phận chú thích, giải thích.'},
+    {prompt:'2. Bác thợ nói:\n– Cháu hãy quan sát nhé!',options:['a. Đánh dấu lời nói trực tiếp của nhân vật.','b. Đánh dấu bộ phận chú thích, giải thích.'],answer:'a. Đánh dấu lời nói trực tiếp của nhân vật.'}
+   ],solution:'1 – b; 2 – a.\n1. Bàn xoay – dụng cụ tạo hình đồ gốm – quay đều. Cặp dấu gạch ngang đánh dấu bộ phận chú thích, giải thích cho “bàn xoay”.\n2. Bác thợ nói:\n– Cháu hãy quan sát nhé!\nDấu gạch ngang đánh dấu lời nói trực tiếp của bác thợ. Mỗi ý nối đúng: 0,5 điểm.'},
+   free(12,3,1,'Đặt hai câu với từ “tay”, trong đó một câu sử dụng từ “tay” với nghĩa gốc, một câu sử dụng từ “tay” với nghĩa chuyển.','Cách làm: Nghĩa gốc chỉ bộ phận cơ thể người; nghĩa chuyển chỉ bộ phận của đồ vật có sự liên hệ với tay người về vị trí, hình dáng hoặc chức năng.\nPhương án trả lời 1:\n• Nghĩa gốc: Em rửa tay trước khi ăn.\n• Nghĩa chuyển: Tay áo của em bị dính đất.\nPhương án trả lời 2:\n• Nghĩa gốc: Bé giơ tay xin phát biểu.\n• Nghĩa chuyển: Hai tay ghế được làm bằng gỗ.\nHướng dẫn chấm: Mỗi câu dùng đúng nghĩa, rõ ý: 0,5 điểm. Chấp nhận các câu tương đương.','Nghĩa gốc: …\nNghĩa chuyển: …')
+  ]
  }
 ];
