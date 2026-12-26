@@ -74,3 +74,11 @@
 @media (max-width: 480px) { .login-label, .brand-name { display: none; } .brand-compact { display: inline; } .login-link { min-width: 44px; } }
 @media (max-width: 359px) { .brand-mark { display: none; } }
 @media (prefers-reduced-motion: reduce) { .brand:hover .brand-mark { rotate: none; } .main-nav a:is(:hover, :active) { translate: none; } }
+
+.traffic-choice { margin: .25rem max(var(--page-gutter), 1rem) .65rem; padding: .65rem .85rem; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; background: #f6f8f2; border: 1px solid #c3cfc6; border-radius: 12px; color: #294e42; font-size: .84rem; }
+.traffic-choice p { margin: 0; flex: 1 1 280px; }
+.traffic-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.traffic-actions button, .traffic-settings button { min-height: 44px; padding: .4rem .75rem; border: 1px solid #879d8f; border-radius: 8px; background: #fff; color: #294e42; font-weight: 700; }
+.traffic-settings { padding: .5rem 1rem; text-align: center; }
+.traffic-settings button { border-color: transparent; background: transparent; font-size: .78rem; text-decoration: underline; }
+.introduction-view .traffic-choice { margin-top: var(--header-clearance, 80px); }

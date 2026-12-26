@@ -1,11 +1,12 @@
 import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, afterRenderEffect, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ProjectCompanion } from '../../features/companion/components/project-companion/project-companion';
 import { ExplorerScene } from '../../features/lessons/components/explorer-scene/explorer-scene';
 import { routeScenery } from '../../shared/data-access/page-scenery';
 import { SITE_NAME } from '../../shared/site-name';
+import { PublicAnalytics } from '../../core/analytics/public-analytics';
 
 @Component({
   selector: 'app-shell',
@@ -15,6 +16,14 @@ import { SITE_NAME } from '../../shared/site-name';
   host: { '[class.pointer-input]': 'pointerInput()' },
 })
 export class AppShell {
+  protected readonly analytics = new PublicAnalytics(document, window);
+  protected readonly analyticsChoice = signal(this.analytics.choice);
+  protected readonly analyticsPage = signal(false);
+  setAnalyticsChoice(choice: 'granted' | 'denied'): void {
+    this.analytics.setChoice(choice);
+    this.analyticsChoice.set(this.analytics.choice);
+  }
+
   protected readonly siteName = SITE_NAME;
   readonly pointerInput = signal(false);
   protected readonly mobileMenuOpen = signal(false);
@@ -26,6 +35,16 @@ export class AppShell {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const observeAnalytics = (url: string) => {
+      this.analytics.navigate(url);
+      this.analyticsPage.set(this.analytics.enabled && this.analytics.currentPage !== null);
+    };
+    if (this.router.navigated) observeAnalytics(this.router.url);
+    const analyticsSubscription = this.router.events.subscribe(event => {
+      if (event instanceof NavigationStart) this.analytics.startNavigation(event.url);
+      if (event instanceof NavigationEnd) observeAnalytics(event.urlAfterRedirects);
+    });
+    destroyRef.onDestroy(() => analyticsSubscription.unsubscribe());
     afterNextRender(() => {
       const header = this.element.querySelector<HTMLElement>('.site-header')!;
       const nav = this.element.querySelector<HTMLElement>('.main-nav')!;

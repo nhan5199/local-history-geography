@@ -36,10 +36,27 @@
     </div>
   </header>
 
+  @if (analyticsPage() && analyticsChoice() === null) {
+    <aside class="traffic-choice" aria-label="Quyền riêng tư">
+      <p>Trang web mở miễn phí, không cần đăng nhập. Người lớn có thể cho phép thống kê lượt truy cập bằng Google Analytics; không thu bài làm hay thông tin tài khoản.</p>
+      <div class="traffic-actions">
+        <button type="button" (click)="setAnalyticsChoice('granted')">Cho phép thống kê</button>
+        <button type="button" (click)="setAnalyticsChoice('denied')">Không cho phép</button>
+      </div>
+    </aside>
+  }
+
   <main id="main-content" tabindex="-1">
     @if (scenery(); as scenery) { <app-explorer-scene class="page-scenery" [scenery]="scenery" /> }
     <router-outlet />
   </main>
+  @if (analyticsPage() && analyticsChoice() !== null) {
+    <div class="traffic-settings">
+      <button type="button" (click)="setAnalyticsChoice(analyticsChoice() === 'granted' ? 'denied' : 'granted')">
+        {{ analyticsChoice() === 'granted' ? 'Tắt thống kê lượt truy cập' : 'Cho phép thống kê lượt truy cập' }}
+      </button>
+    </div>
+  }
 
 </div>
 
