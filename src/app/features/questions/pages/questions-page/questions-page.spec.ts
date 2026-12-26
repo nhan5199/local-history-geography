@@ -240,45 +240,43 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(2);
   });
 
-  it('reads the passage in Vietnamese from both controls, safely stops/restarts and cancels on leaving',async()=>{
-    const spoken:any[]=[];
-    let cancelled=0;
-    const originalSynth=Object.getOwnPropertyDescriptor(window,'speechSynthesis');
-    const originalUtterance=Object.getOwnPropertyDescriptor(window,'SpeechSynthesisUtterance');
-    class FakeUtterance {
-      lang='';rate=1;voice:SpeechSynthesisVoice|null=null;
-      onstart:(()=>void)|null=null;onend:(()=>void)|null=null;onerror:(()=>void)|null=null;
-      constructor(readonly text:string){}
+  it('plays the exact Ngọc Linh reading from both controls, safely stops/restarts and cancels on leaving',async()=>{
+    const played:FakeAudio[]=[];
+    let stopped=0;
+    const originalAudio=Object.getOwnPropertyDescriptor(window,'Audio');
+    class FakeAudio {
+      src='';preload='';
+      onplaying:(()=>void)|null=null;onwaiting:(()=>void)|null=null;onended:(()=>void)|null=null;onerror:(()=>void)|null=null;
+      play(){played.push(this);this.onplaying?.();return Promise.resolve();}
+      pause(){stopped++;}
+      removeAttribute(name:string){if(name==='src')this.src='';}
+      load(){}
     }
-    const voice={name:'Việt',lang:'vi-VN',voiceURI:'viet',default:true,localService:true};
-    Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:FakeUtterance});
-    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[voice],speak:(u:FakeUtterance)=>{spoken.push(u);u.onstart?.();},cancel:()=>{cancelled++;}}});
+    Object.defineProperty(window,'Audio',{configurable:true,value:FakeAudio});
     try{
       const {page,click,refresh}=await createPage(async()=>[]);
       await click('.set-row[data-set-id="tieng-viet-5-bac-tho-gom"]');
       expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(2);
       const first='.viet-reading-pane .viet-speech-button',second='.viet-reader-dialog .viet-speech-button';
       await click(first);
-      expect(spoken[0].text).toBe('Bác thợ gốm');
-      expect(spoken[0].lang).toBe('vi-VN');expect(spoken[0].voice.voiceURI).toBe('viet');
+      expect(played[0].src).toBe('/assets/reading-ngoc-linh/tieng-viet-5-bac-tho-gom.mp3');
       expect(page.querySelector(first)?.textContent).toContain('Dừng đọc');
       expect(page.querySelector(second)?.textContent).toContain('Dừng đọc');
-      spoken[0].onend?.();await refresh();
-      expect(spoken[1].text).toBe('Xoay, xoay, xoay, xoay!');
-      const stale=spoken[1].onend;
-      await click(second);expect(cancelled).toBe(1);stale?.();
-      expect(spoken).toHaveLength(2);
+      expect(page.querySelector('.viet-speech-voice')?.textContent).toContain('Ngọc Linh');
+      const stale=played[0].onended;
+      await click(second);expect(stopped).toBe(1);stale?.();await refresh();
+      expect(played).toHaveLength(1);expect(played[0].src).toBe('');
       expect(page.querySelector(first)?.textContent).toContain('Đọc thành tiếng');
-      await click(first);expect(spoken[2].text).toBe('Bác thợ gốm');
-      spoken[2].onerror?.();await refresh();
-      expect(page.querySelector('.viet-reading-pane .viet-speech-status')?.textContent).toContain('Không phát được giọng đọc');
+      await click(first);played[1].onended?.();await refresh();
+      expect(page.querySelector('.viet-reading-pane .viet-speech-status')?.textContent).toContain('Đã đọc hết bài');
+      await click(first);played[2].onerror?.();await refresh();
+      expect(page.querySelector('.viet-reading-pane .viet-speech-status')?.textContent).toContain('Không phát được bản đọc');
       await click(first);await click('.back');
-      expect(cancelled).toBe(3);
+      expect(stopped).toBe(4);
       await click('.set-row[data-set-id="toan-5-de-thi-thu-cuoi-hoc-ki-1-02"]');
       expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(0);
     }finally{
-      if(originalSynth)Object.defineProperty(window,'speechSynthesis',originalSynth);else Reflect.deleteProperty(window,'speechSynthesis');
-      if(originalUtterance)Object.defineProperty(window,'SpeechSynthesisUtterance',originalUtterance);else Reflect.deleteProperty(window,'SpeechSynthesisUtterance');
+      if(originalAudio)Object.defineProperty(window,'Audio',originalAudio);else Reflect.deleteProperty(window,'Audio');
     }
   });
 

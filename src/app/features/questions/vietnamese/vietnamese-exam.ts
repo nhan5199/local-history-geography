@@ -2,7 +2,7 @@ import { choiceText } from '../../../shared/data-access/choice-label';
 import { NgTemplateOutlet } from '@angular/common';
 import { ExamMathTextComponent } from '../math-input/exam-math-text';
 import { MathAnswerComponent } from '../math-input/math-answer';
-import { readingChunks, vietnameseVoice } from './reading-speech';
+import { readingAudioPath } from './reading-audio';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
 import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor, rowCorrect } from './vietnamese-exams';
 
@@ -75,49 +75,43 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly readingActive=signal(false);
  readonly readingSpeechStatus=signal('');
  private readingGeneration=0;
- private readingUtterance?:SpeechSynthesisUtterance;
- private readingSynth?:SpeechSynthesis;
+ private readingAudio?:HTMLAudioElement;
  toggleReadingAloud():void {
   if(this.readingActive()){this.stopReadingAloud();return;}
   if(!this.hasReading())return;
+  const path=readingAudioPath(this.exam().id);
+  if(!path){this.readingSpeechStatus.set('Bài này chưa có bản đọc giọng Ngọc Linh.');return;}
   const win=this.host.nativeElement.ownerDocument.defaultView as (Window & typeof globalThis)|null;
-  const synth=win?.speechSynthesis, Utterance=win?.SpeechSynthesisUtterance;
-  if(!synth||typeof Utterance!=='function'){
-   this.readingSpeechStatus.set('Trình duyệt này chưa hỗ trợ đọc thành tiếng.');return;
-  }
-  const chunks=readingChunks(this.exam().title,this.exam().passage);
-  if(!chunks.length)return;
-  const voices=synth.getVoices();
-  const voice=vietnameseVoice(voices);
-  if(voices.length&&!voice){
-   this.readingSpeechStatus.set('Thiết bị chưa có giọng tiếng Việt. Hãy bật hoặc tải giọng tiếng Việt trong cài đặt.');return;
+  if(!win||typeof win.Audio!=='function'){
+   this.readingSpeechStatus.set('Trình duyệt này chưa hỗ trợ phát bản đọc.');return;
   }
   const generation=++this.readingGeneration;
-  this.readingSynth=synth;this.readingActive.set(true);this.readingSpeechStatus.set('Đang chuẩn bị giọng đọc…');
-  const next=(index:number):void=>{
-   if(generation!==this.readingGeneration)return;
-   if(index>=chunks.length){this.readingUtterance=undefined;this.readingSynth=undefined;this.readingActive.set(false);this.readingSpeechStatus.set('Đã đọc hết bài.');return;}
-   const utterance=new Utterance(chunks[index]);
-   utterance.lang='vi-VN';utterance.rate=0.9;
-   if(voice)utterance.voice=voice;
-   this.readingUtterance=utterance;
-   utterance.onstart=()=>{if(generation===this.readingGeneration)this.readingSpeechStatus.set('Đang đọc bài…');};
-   utterance.onend=()=>{if(generation===this.readingGeneration)next(index+1);};
-   utterance.onerror=()=>{if(generation===this.readingGeneration){
-    this.stopReadingAloud(false);this.readingSpeechStatus.set('Không phát được giọng đọc. Hãy kiểm tra giọng tiếng Việt trên thiết bị và thử lại.');
-   }};
-   try{synth.speak(utterance);}catch{
-    this.stopReadingAloud(false);this.readingSpeechStatus.set('Không phát được giọng đọc. Hãy thử lại.');
-   }
+  const audio=new win.Audio();
+  this.readingAudio=audio;
+  this.readingActive.set(true);this.readingSpeechStatus.set('Đang chuẩn bị bản đọc Ngọc Linh…');
+  const current=()=>generation===this.readingGeneration&&this.readingAudio===audio;
+  const fail=():void=>{
+   if(!current())return;
+   this.stopReadingAloud(false);
+   this.readingSpeechStatus.set('Không phát được bản đọc Ngọc Linh. Hãy thử lại.');
   };
-  next(0);
+  audio.preload='none';
+  audio.onplaying=()=>{if(current())this.readingSpeechStatus.set('Ngọc Linh đang đọc bài…');};
+  audio.onwaiting=()=>{if(current())this.readingSpeechStatus.set('Đang tải bản đọc…');};
+  audio.onended=()=>{if(current()){this.stopReadingAloud(false);this.readingSpeechStatus.set('Đã đọc hết bài.');}};
+  audio.onerror=fail;
+  audio.src=path;
+  // Call play directly in the user's tap/click so mobile browsers allow playback.
+  try{void audio.play().catch(fail);}catch{fail();}
  }
  stopReadingAloud(announce=true):void {
   const wasActive=this.readingActive();++this.readingGeneration;
-  const utterance=this.readingUtterance,synth=this.readingSynth;
-  this.readingUtterance=undefined;this.readingSynth=undefined;this.readingActive.set(false);
-  if(utterance){utterance.onstart=null;utterance.onend=null;utterance.onerror=null;}
-  if(wasActive&&synth){try{synth.cancel();}catch{/* Device may already have stopped. */}}
+  const audio=this.readingAudio;
+  this.readingAudio=undefined;this.readingActive.set(false);
+  if(audio){
+   audio.onplaying=null;audio.onwaiting=null;audio.onended=null;audio.onerror=null;
+   try{audio.pause();audio.removeAttribute('src');audio.load();}catch{/* Media already disposed. */}
+  }
   if(announce&&wasActive)this.readingSpeechStatus.set('Đã dừng đọc.');
  }
 
