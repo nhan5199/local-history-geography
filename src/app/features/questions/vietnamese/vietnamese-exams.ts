@@ -1,6 +1,8 @@
 import type { QuestionSet } from '../../../core/firebase/question.models';
 import { ADDITIONAL_EXAMS } from './additional-exams';
 import { MATH100_EXAM } from './math100-exam';
+import { HKI_2026_NOVEL_EXAMS } from './hki-2026-novel-exams';
+import { underlineScore, type UnderlineSpec } from './exam-novel-types';
 import { HKI_2026_SOURCE_EXAMS } from './hki-2026-source-exams';
 
 export const VIETNAMESE_SUBJECT = 'Tiếng Việt 5';
@@ -19,12 +21,16 @@ export interface ExamQuestion {
   level?: number;
   points: number;
   prompt: string;
-  kind: 'single' | 'multiple' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free';
+  kind: 'single' | 'multiple' | 'rows' | 'order' | 'match' | 'word-choice' | 'matrix' | 'free' | 'underline' | 'classify' | 'choice-rewrite' | 'free-annotate';
   context?: string;
   figures?: ExamFigure[];
   items: ExamItem[];
   solution: string;
   annotation?: string;
+  underline?: UnderlineSpec;
+  autoPoints?: number;
+  manualPoints?: number;
+  solutionTable?: string[][];
   scoreRule?: 'unordered' | 'rank-bands' | 'multiple-per-correct';
 }
 export interface VietnameseExam {
@@ -41,6 +47,7 @@ export interface VietnameseExam {
   source?: string;
   poem?: boolean;
   excerpt?: string;
+  writingTableOption?: number;
   pageSize?: number;
   sectionHeadings?: Record<number,string>;
   durationMinutes?: number | null;
@@ -183,9 +190,9 @@ Sắc màu Việt Nam.`,
 ];
 // Catalog projections stay local (not Firebase records and not teacher-bank entries).
 // Only the dedicated exam component handles these IDs; legacy review flows remain untouched.
-export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS, MATH100_EXAM, ...HKI_2026_SOURCE_EXAMS];
+export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS, MATH100_EXAM, ...HKI_2026_SOURCE_EXAMS, ...HKI_2026_NOVEL_EXAMS];
 export const PRACTICE_CATALOG: QuestionSet[] = PRACTICE_EXAMS.map(exam => ({
- id: exam.id, title: HKI_2026_SOURCE_EXAMS.includes(exam)?exam.source!.split(' – ')[0]+': '+exam.title:exam.title, mode:'questions', createdAt:Date.UTC(2026,11,HKI_2026_SOURCE_EXAMS.includes(exam)?26:ADDITIONAL_EXAMS.includes(exam)||exam===MATH100_EXAM?25:24), createdBy:'owner-source',
+ id: exam.id, title: (HKI_2026_SOURCE_EXAMS.includes(exam)||HKI_2026_NOVEL_EXAMS.includes(exam))?exam.source!.split(' – ')[0]+': '+exam.title:exam.title, mode:'questions', createdAt:Date.UTC(2026,11,(HKI_2026_SOURCE_EXAMS.includes(exam)||HKI_2026_NOVEL_EXAMS.includes(exam))?26:ADDITIONAL_EXAMS.includes(exam)||exam===MATH100_EXAM?25:24), createdBy:'owner-source',
  questions:exam.questions.map(q=>({id:exam.id+'-'+q.number, type:'essay', prompt:q.prompt, options:[], answers:[], explanation:'', subject:exam.subject??VIETNAMESE_SUBJECT, grade:'5'}))
 }));
 export const getPracticeExam = (id: string) => PRACTICE_EXAMS.find(exam=>exam.id===id);
@@ -210,7 +217,9 @@ export function rowCorrect(q:ExamQuestion, answers:readonly string[], index:numb
  }return false;
 }
 export function pointsFor(q: ExamQuestion, answers: readonly string[]): number {
- if(q.kind==='free')return 0;
+ if(q.kind==='free'||q.kind==='free-annotate')return 0;
+ if(q.kind==='underline')return underlineScore(q.context??'',q.underline!,answers[0]??'');
+ if(q.kind==='choice-rewrite')return itemCorrect(q.items[0],answers[0]??'')?(q.autoPoints??0):0;
  if(q.kind==='multiple'){
   const options=q.items[0]?.options??[];
   const selected=[...new Set(answers.filter(value=>options.includes(value)))];
@@ -222,4 +231,5 @@ export function pointsFor(q: ExamQuestion, answers: readonly string[]): number {
  if(q.scoreRule==='rank-bands')return correct===q.items.length?q.points:correct>=2?q.points/2:0;
  return correct*q.points/q.items.length;
 }
-export function objectiveMaximum(exam:VietnameseExam):number { return exam.questions.filter(q=>q.kind!=='free').reduce((n,q)=>n+q.points,0); }
+export function autoMaximum(q:ExamQuestion):number { return q.kind==='free'||q.kind==='free-annotate'?0:q.kind==='underline'?q.underline!.autoPoints:q.kind==='choice-rewrite'?(q.autoPoints??0):q.points; }
+export function objectiveMaximum(exam:VietnameseExam):number { return exam.questions.reduce((n,q)=>n+autoMaximum(q),0); }

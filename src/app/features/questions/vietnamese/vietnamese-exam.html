@@ -39,12 +39,57 @@
     <article class="viet-question" [attr.data-question]="q.number" [attr.aria-labelledby]="'viet-q-'+q.number">
       <header>
         <span class="q-number">Câu {{q.number}}</span><span class="q-level">@if(q.level){Mức {{q.level}} · }{{displayNumber(q.points)}} điểm</span>
-        @if(submitted() && q.kind!=='free'){<span class="points">Điểm: {{displayNumber(pointsFor(q,answers()[q.number]||[]))}} / {{displayNumber(q.points)}}</span>}
+        @if(submitted() && autoMaximum(q)>0){<span class="points">{{autoMaximum(q) &lt; q.points ?'Điểm tự động:':'Điểm:'}} {{displayNumber(pointsFor(q,answers()[q.number]||[]))}} / {{displayNumber(autoMaximum(q))}}</span>}
       </header>
       <h4 [id]="'viet-q-'+q.number"><app-exam-math-text [value]="q.prompt" [enabled]="isMath()"/></h4>
       @if(q.figures?.length){<div class="exam-figures">@for(figure of q.figures;track figure.src){<img [src]="figure.src" [alt]="figure.alt" loading="lazy" decoding="async">}</div>}
-      @if(q.context){<div class="context">@for(segment of segments(q.context);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}</div>}
-      @if(q.kind==='free'){
+      @if(q.context && q.kind!=='underline'){<div class="context">@for(segment of segments(q.context);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}</div>}
+      @if(q.kind==='underline' && q.underline;as u){
+        <p class="instruction">Chạm hoặc chọn từ để gạch chân. Chọn lại để bỏ gạch chân.</p>
+        <div class="context novel-underlining" role="group" [attr.aria-labelledby]="'viet-q-'+q.number">
+          @for(piece of pieces(q.context??'');track piece.start){
+            @if(piece.id!==null){<button type="button" class="underline-word" [attr.data-token-id]="piece.id" [disabled]="submitted()" [class.marked]="underlineSelected(q).includes(piece.id)" [class.correct]="underlineState(q,piece.id)==='correct'" [class.wrong]="underlineState(q,piece.id)==='wrong'" [class.expected]="underlineState(q,piece.id)==='expected'" [attr.aria-pressed]="underlineSelected(q).includes(piece.id)" (click)="toggleUnderline(q,piece.id)">{{piece.text}}</button>}@else{<span>{{piece.text}}</span>}
+          }
+        </div>
+        @if(u.manualPoints){<label class="novel-manual-label" [for]="'novel-explain-'+q.number">{{u.explanationPrompt}} ({{displayNumber(u.manualPoints)}} điểm tự đối chiếu)</label><textarea [id]="'novel-explain-'+q.number" [value]="answer(q.number,1)" [readOnly]="submitted()" rows="3" (input)="setAnswer(q.number,1,$any($event.target).value)"></textarea>}
+      } @else if(q.kind==='classify'){
+        <p class="instruction">Chọn một từ rồi chọn cột để xếp. Có thể chọn từ đã xếp để chuyển sang cột khác.</p>
+        <div class="classify-bank" (dragover)="$event.preventDefault()" (drop)="dropClassWord($event,q,'')">
+          <strong>Ngân hàng từ</strong>
+          @for(item of q.items;track $index;let i=$index){
+            @if(!answer(q.number,i)){<button type="button" class="word-chip" [disabled]="submitted()" [class.selected]="classifySelection()[q.number]===i" [attr.aria-pressed]="classifySelection()[q.number]===i" [draggable]="!submitted()" (dragstart)="startClassDrag($event,q,i)" (click)="selectClassWord(q,i)">{{item.prompt}}</button>}
+          }
+          @if(!submitted() && classifySelection()[q.number]!==null && classifySelection()[q.number]!==undefined){<button type="button" class="return-word" (click)="placeClassWord(q,'')">Trả về ngân hàng</button>}
+        </div>
+        <div class="classify-grid">
+         @for(cat of q.items[0].options??[];track cat){
+          <section class="classify-column" (dragover)="$event.preventDefault()" (drop)="dropClassWord($event,q,cat)">
+           <button type="button" class="classify-target" [disabled]="submitted()" (click)="placeClassWord(q,cat)">{{cat}}</button>
+           @for(item of q.items;track $index;let i=$index){
+            @if(answer(q.number,i)===cat){<button type="button" class="word-chip" [disabled]="submitted()" [class.selected]="classifySelection()[q.number]===i" [class.correct]="submitted() && itemCorrect(item,cat)" [class.wrong]="submitted() && !itemCorrect(item,cat)" [attr.aria-pressed]="classifySelection()[q.number]===i" [draggable]="!submitted()" (dragstart)="startClassDrag($event,q,i)" (click)="selectClassWord(q,i)">{{item.prompt}}</button>}
+           }
+          </section>
+         }
+        </div>
+      } @else if(q.kind==='choice-rewrite'){
+        <div class="choices" role="radiogroup" [attr.aria-labelledby]="'viet-q-'+q.number">
+          @for(option of q.items[0].options??[];track option){<label class="choice" [class.selected]="answer(q.number)===option" [class.correct]="submitted()&&itemCorrect(q.items[0],option)" [class.wrong]="submitted()&&answer(q.number)===option&&!itemCorrect(q.items[0],option)"><input type="radio" [name]="'rewrite-choice-'+q.number" [checked]="answer(q.number)===option" [disabled]="submitted()" (change)="setAnswer(q.number,0,option)"><span>{{choiceText(option,q.items[0].options)}}</span></label>}
+        </div>
+        <label class="novel-manual-label" [for]="'rewrite-'+q.number">Viết lại câu cho đúng @if(q.autoPoints){({{displayNumber(q.manualPoints??0)}} điểm tự đối chiếu)}</label>
+        <textarea [id]="'rewrite-'+q.number" [value]="answer(q.number,1)" [readOnly]="submitted()" rows="3" (input)="setAnswer(q.number,1,$any($event.target).value)"></textarea>
+        @if(submitted() && !q.autoPoints){<p class="instruction">Cả câu hỏi được giáo viên hoặc học sinh tự đối chiếu theo hướng dẫn chấm.</p>}
+      } @else if(q.kind==='free-annotate'){
+        <label class="novel-manual-label" [for]="'annotate-'+q.number">Viết câu của em</label>
+        <textarea [id]="'annotate-'+q.number" maxlength="500" [value]="answer(q.number)" [readOnly]="submitted()" rows="3" (input)="changeAnnotationSentence(q,$any($event.target).value)"></textarea>
+        <p class="instruction">Chọn từ cần gạch chân, sau đó chọn nhãn từ loại.</p>
+        <div class="novel-annotate">
+          @for(piece of annotationPieces(q);track piece.start){
+           @if(piece.ids.length){<button type="button" class="annotate-word" [attr.data-token-id]="piece.start" [disabled]="submitted()" [class.marked]="!!piece.label" [class.selected]="annotationGroupSelected(q,piece.ids)" [attr.aria-pressed]="annotationGroupSelected(q,piece.ids)" (click)="selectAnnotationGroup(q,piece.ids)"><span>{{piece.text}}</span><small>{{piece.label}}</small></button>}@else{<span>{{piece.text}}</span>}
+          }
+        </div>
+        @if(!submitted()){<div class="label-controls"><button type="button" (click)="applyWordLabel(q,'DT')">DT</button><button type="button" (click)="applyWordLabel(q,'ĐT')">ĐT</button><button type="button" (click)="applyWordLabel(q,'TT')">TT</button><button type="button" (click)="applyWordLabel(q,'')">Bỏ nhãn</button></div>}
+        @if(submitted()){<section class="official"><strong>Đáp án / Hướng dẫn chấm</strong><p>{{q.solution}}</p>@if(q.solutionTable;as table){<table class="label-example"><tbody>@for(row of table;track $index;let i=$index){<tr>@for(cell of row;track $index;let j=$index){<td [class.underlined-example]="i===0&&!!table[1][j]">{{cell}}</td>}</tr>}</tbody></table>}<small>Câu tự luận · tự đối chiếu, không chấm tự động.</small></section>}
+      } @else if(q.kind==='free'){
         @if(q.annotation){<p class="instruction">{{q.annotation}}</p>}
         <div class="comparison" [class.submitted]="submitted()">
           <div class="student">
@@ -208,7 +253,7 @@
           }
         </div>
       }
-      @if(submitted() && q.kind!=='free'){
+      @if(submitted() && q.kind!=='free' && q.kind!=='free-annotate'){
         <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p><app-exam-math-text [value]="choiceSolution(q)" [enabled]="isMath()"/></p></section>
       }
     </article>
@@ -223,8 +268,19 @@
         } @else {<p>{{prompt}}</p>}
         @if(prompts.length===1 || writingChoice()===i){
           <div class="comparison" [class.submitted]="submitted()">
-            <div class="student"><label [for]="'viet-writing-'+i">Bài làm của em</label>
-              @if(isMath()){
+            <div class="student"><label [attr.for]="exam().writingTableOption===i?null:'viet-writing-'+i">Bài làm của em</label>
+              @if(exam().writingTableOption===i){
+                <div class="report-fields">
+                @if(exam().id.endsWith('-10')){<label>Quốc hiệu, tiêu ngữ <input type="text" maxlength="200" [value]="report(i).header" [readOnly]="submitted()" (input)="changeReport(i,'header',$any($event.target).value)"></label><label>Địa điểm, ngày tháng <input type="text" maxlength="200" [value]="report(i).place" [readOnly]="submitted()" (input)="changeReport(i,'place',$any($event.target).value)"></label>}
+                <label>Tên báo cáo <input type="text" maxlength="200" [value]="report(i).title" [readOnly]="submitted()" (input)="changeReport(i,'title',$any($event.target).value)"></label>
+                <label>Kính gửi <input type="text" maxlength="200" [value]="report(i).recipient" [readOnly]="submitted()" (input)="changeReport(i,'recipient',$any($event.target).value)"></label>
+                @if(!exam().id.endsWith('-10')){<label>Thời gian <input type="text" maxlength="200" [value]="report(i).time" [readOnly]="submitted()" (input)="changeReport(i,'time',$any($event.target).value)"></label>}
+                <table class="report-table"><thead><tr><th>Công việc</th><th>Người thực hiện</th><th>Kết quả</th></tr></thead><tbody>@for(row of report(i).rows;track $index;let ri=$index){<tr>@for(cell of row;track $index;let ci=$index){<td><textarea [attr.aria-label]="'Dòng '+(ri+1)+', cột '+(ci+1)" rows="2" maxlength="200" [value]="cell" [readOnly]="submitted()" (input)="changeReportCell(i,ri,ci,$any($event.target).value)"></textarea></td>}</tr>}</tbody></table>
+                @if(!submitted()){<button type="button" class="return-word" (click)="addReportRow(i)" [disabled]="report(i).rows.length>=10">Thêm dòng</button>}
+                <label>Nhận xét / Kết luận <textarea rows="3" maxlength="200" [value]="report(i).conclusion" [readOnly]="submitted()" (input)="changeReport(i,'conclusion',$any($event.target).value)"></textarea></label>
+                <label>Người báo cáo <input type="text" maxlength="200" [value]="report(i).reporter" [readOnly]="submitted()" (input)="changeReport(i,'reporter',$any($event.target).value)"></label>
+                </div>
+              }@else if(isMath()){
                 <app-math-answer [fieldId]="'viet-writing-'+i" [value]="writingAnswers()[i]||''" [multiline]="true" [rows]="8" [locked]="submitted()" (valueChange)="write(i,$event)" />
               }@else{
               <textarea [id]="'viet-writing-'+i" rows="8" maxlength="10000" [value]="writingAnswers()[i]||''" [readOnly]="submitted()" (input)="write(i,$any($event.target).value)" placeholder="Viết đoạn văn của em…"></textarea>

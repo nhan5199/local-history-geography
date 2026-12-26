@@ -4,7 +4,9 @@ import { ExamMathTextComponent } from '../math-input/exam-math-text';
 import { MathAnswerComponent } from '../math-input/math-answer';
 import { readingAudioPath } from './reading-audio';
 import { Component, ElementRef, computed, inject, input, signal, type AfterViewInit, type OnDestroy } from '@angular/core';
-import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor, rowCorrect } from './vietnamese-exams';
+import { type VietnameseExam, type ExamQuestion, VIETNAMESE_SUBJECT, itemCorrect, objectiveMaximum, pointsFor, rowCorrect, autoMaximum } from './vietnamese-exams';
+
+import {textPieces, selectedIds, underlineGrade, labelsFrom, reportFrom, type WordLabel, type ReportState} from './exam-novel-types';
 
 export const createVietnameseAttempt=()=>({
  answers:signal<Record<number,string[]>>({}),
@@ -23,7 +25,7 @@ type OrderTouchPress={question:ExamQuestion;item:number;id:number;x:number;y:num
  selector:'app-vietnamese-exam',
  imports:[NgTemplateOutlet,MathAnswerComponent,ExamMathTextComponent],
  templateUrl:'./vietnamese-exam.html',
- styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss','./vietnamese-reader-layout.scss'],
+ styleUrls:['./vietnamese-exam.scss','./vietnamese-interactions.scss','./vietnamese-reader-layout.scss','./vietnamese-novel-interactions.scss'],
 })
 export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly exam=input.required<VietnameseExam>();
@@ -42,12 +44,85 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly page=computed(()=>Math.min(this.attempt().page(),this.pageCount()-1));
  readonly visibleQuestions=computed(()=>{const all=this.exam().questions,size=this.exam().pageSize||all.length||1;return all.slice(this.page()*size,(this.page()+1)*size);});
  readonly pageNumbers=computed(()=>Array.from({length:this.pageCount()},(_,i)=>i));
- readonly answeredQuestions=computed(()=>this.exam().questions.filter(q=>q.kind==='multiple'?(this.answers()[q.number]??[]).length>0:q.kind==='free'?!!this.answer(q.number).trim():q.items.every((_,i)=>!!this.answer(q.number,i).trim())).length);
+ readonly answeredQuestions=computed(()=>this.exam().questions.filter(q=>this.questionAnswered(q)).length);
+ questionAnswered(q:ExamQuestion):boolean{
+  if(q.kind==='underline')return this.underlineSelected(q).length>0&&(!q.underline?.manualPoints||!!this.answer(q.number,1).trim());
+  if(q.kind==='choice-rewrite')return !!this.answer(q.number)&&!!this.answer(q.number,1).trim();
+  if(q.kind==='free-annotate')return !!this.answer(q.number).trim()&&this.wordLabels(q).length>0;
+  return q.kind==='multiple'?(this.answers()[q.number]??[]).length>0:q.kind==='free'?!!this.answer(q.number).trim():q.items.every((_,i)=>!!this.answer(q.number,i).trim());
+ }
  goPage(page:number):void {if(!this.exam().pageSize||page<0||page>=this.pageCount())return;this.closeDropdown();this.finishTouchPress(false);this.attempt().page.set(page);setTimeout(()=>{this.host.nativeElement.querySelector<HTMLElement>('#viet-questions-label')?.scrollIntoView?.({block:'start',behavior:'instant'});this.host.nativeElement.querySelector<HTMLElement>('#viet-questions-label')?.focus({preventScroll:true});this.queueMatchLines();},0);}
  readonly total=computed(()=>this.exam().questions.reduce((sum,q)=>sum+q.points,0));
  readonly max=computed(()=>objectiveMaximum(this.exam()));
  readonly score=computed(()=>this.exam().questions.reduce((n,q)=>n+pointsFor(q,this.answers()[q.number]??[]),0));
- readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.kind==='multiple'?[this.answers()[q.number]?.join('')??'']:q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
+ readonly unanswered=computed(()=>this.exam().questions.filter(q=>autoMaximum(q)>0).flatMap(q=>q.kind==='underline'?[this.underlineSelected(q).length?'x':'']:q.kind==='choice-rewrite'?[this.answer(q.number)]:q.kind==='multiple'?[this.answers()[q.number]?.join('')??'']:q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
+ readonly autoMaximum=autoMaximum;
+ readonly pieces=textPieces;
+ underlineSelected(q:ExamQuestion):number[]{return selectedIds(this.answer(q.number));}
+ toggleUnderline(q:ExamQuestion,id:number):void{
+  if(this.submitted())return;
+  const values=new Set(this.underlineSelected(q));if(values.has(id))values.delete(id);else values.add(id);
+  this.setAnswer(q.number,0,JSON.stringify([...values].sort((a,b)=>a-b)));
+ }
+ underlineState(q:ExamQuestion,id:number):'correct'|'wrong'|'expected'|''{
+  if(!this.submitted()||!q.underline)return '';
+  const g=underlineGrade(q.context??'',q.underline,this.answer(q.number));
+  const selected=this.underlineSelected(q).includes(id);
+  return selected?(g.allowed.has(id)||g.optional.has(id)?'correct':'wrong'):g.allowed.has(id)?'expected':'';
+ }
+ readonly classifySelection=signal<Record<number,number|null>>({});
+ selectClassWord(q:ExamQuestion,i:number):void{if(!this.submitted())this.classifySelection.update(x=>({...x,[q.number]:x[q.number]===i?null:i}));}
+ placeClassWord(q:ExamQuestion,value:string):void{
+  const i=this.classifySelection()[q.number];
+  if(this.submitted()||i===null||i===undefined||!q.items[i]||!q.items[i].options?.includes(value)&&value!=='')return;
+  this.setAnswer(q.number,i,value);this.classifySelection.update(x=>({...x,[q.number]:null}));
+ }
+ startClassDrag(event:DragEvent,q:ExamQuestion,i:number):void{
+  if(this.submitted())return;this.classifySelection.update(x=>({...x,[q.number]:i}));event.dataTransfer?.setData('text/plain',String(q.number)+':'+String(i));
+ }
+ dropClassWord(event:DragEvent,q:ExamQuestion,value:string):void{
+  event.preventDefault();const data=event.dataTransfer?.getData('text/plain')??'';const [n,i]=data.split(':').map(Number);
+  if(n!==q.number||!Number.isInteger(i)||!q.items[i]||this.submitted())return;
+  this.classifySelection.update(x=>({...x,[q.number]:i}));this.placeClassWord(q,value);
+ }
+ readonly annotationSelection=signal<Record<number,number[]>>({});
+ wordLabels(q:ExamQuestion):WordLabel[]{return labelsFrom(this.answer(q.number,1));}
+ changeAnnotationSentence(q:ExamQuestion,value:string):void{if(this.submitted())return;this.setAnswer(q.number,0,value);this.setAnswer(q.number,1,'[]');this.annotationSelection.update(x=>({...x,[q.number]:[]}));}
+ selectAnnotationWord(q:ExamQuestion,id:number):void{
+  if(this.submitted())return;const ids=new Set(this.annotationSelection()[q.number]??[]);if(ids.has(id))ids.delete(id);else ids.add(id);this.annotationSelection.update(x=>({...x,[q.number]:[...ids]}));
+ }
+ applyWordLabel(q:ExamQuestion,label:WordLabel['label']|''):void{
+  if(this.submitted())return;
+  const ids=this.annotationSelection()[q.number]??[];if(!ids.length)return;
+  const kept=this.wordLabels(q).filter(g=>!g.ids.some(id=>ids.includes(id)));
+  if(label)kept.push({ids:[...ids].sort((a,b)=>a-b),label});
+  this.setAnswer(q.number,1,JSON.stringify(kept));this.annotationSelection.update(x=>({...x,[q.number]:[]}));
+ }
+ annotationPieces(q:ExamQuestion):{start:number,text:string,ids:number[],label:string}[]{
+  const parts=textPieces(this.answer(q.number));const groups=this.wordLabels(q);const out:{start:number,text:string,ids:number[],label:string}[]=[];
+  for(let i=0;i<parts.length;i++){
+   const p=parts[i];if(p.id===null){out.push({start:p.start,text:p.text,ids:[],label:''});continue;}
+   const g=groups.find(x=>x.ids.includes(p.id!));let text=p.text;const ids=[p.id];
+   if(g)while(i+2<parts.length&&parts[i+1].id===null&&/^\s+$/.test(parts[i+1].text)&&parts[i+2].id!==null&&g.ids.includes(parts[i+2].id!)){
+    text+=parts[i+1].text+parts[i+2].text;ids.push(parts[i+2].id!);i+=2;
+   }
+   out.push({start:p.start,text,ids,label:g?.label??''});
+  }
+  return out;
+ }
+ annotationGroupSelected(q:ExamQuestion,ids:number[]):boolean{return ids.every(id=>(this.annotationSelection()[q.number]??[]).includes(id));}
+ selectAnnotationGroup(q:ExamQuestion,ids:number[]):void{
+  if(this.submitted())return;const selected=new Set(this.annotationSelection()[q.number]??[]);const remove=ids.every(id=>selected.has(id));for(const id of ids){if(remove)selected.delete(id);else selected.add(id);}this.annotationSelection.update(x=>({...x,[q.number]:[...selected]}));
+ }
+ report(choice:number):ReportState{return reportFrom(this.writingAnswers()[choice]??'');}
+ changeReport(choice:number,field:Exclude<keyof ReportState,'rows'>,value:string):void{
+  const r=this.report(choice);r[field]=value;this.write(choice,JSON.stringify(r));
+ }
+ changeReportCell(choice:number,row:number,col:number,value:string):void{
+  const r=this.report(choice);r.rows[row][col]=value;this.write(choice,JSON.stringify(r));
+ }
+ addReportRow(choice:number):void{if(this.submitted())return;const r=this.report(choice);if(r.rows.length<10){r.rows.push(['','','']);this.write(choice,JSON.stringify(r));}}
+
  readonly pointsFor=pointsFor;
  readonly itemCorrect=itemCorrect;
  readonly choiceText=choiceText;
@@ -97,11 +172,13 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    this.readingSpeechStatus.set('Không phát được bản đọc. Hãy thử lại.');
   };
   audio.preload='none';
+  audio.defaultPlaybackRate=1.1;audio.preservesPitch=true;
   audio.onplaying=()=>{if(current())this.readingSpeechStatus.set('Đang đọc bài…');};
   audio.onwaiting=()=>{if(current())this.readingSpeechStatus.set('Đang tải bản đọc…');};
   audio.onended=()=>{if(current()){this.stopReadingAloud(false);this.readingSpeechStatus.set('Đã đọc hết bài.');}};
   audio.onerror=fail;
   audio.src=path;
+  audio.playbackRate=1.1;
   // Call play directly in the user's tap/click so mobile browsers allow playback.
   try{void audio.play().catch(fail);}catch{fail();}
  }
@@ -406,7 +483,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    if(this.submitted())return;
    const qData=this.exam().questions.find(item=>item.number===q);
    if(!qData)return;
-   const n=qData.kind==='free'?1:qData.items.length;
+   const n=qData.kind==='free'?1:qData.kind==='underline'||qData.kind==='choice-rewrite'||qData.kind==='free-annotate'?2:qData.items.length;
    if(i<0||i>=n)return;
    const current=Array.from({length:n},(_,j)=>this.answer(q,j));
    current[i]=value.slice(0,10000);
@@ -427,7 +504,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
    this.stopReadingAloud(false);this.readingSpeechStatus.set('');
    this.finishTouchPress(false);
    this.closeDropdown();this.selectedMatch.set({});this.matchStatus.set('');this.matchLines.set({});
-   this.answers.set({}); this.attempt().page.set(0); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
+   this.classifySelection.set({});this.annotationSelection.set({});this.answers.set({}); this.attempt().page.set(0); this.attempt().orders.set({}); this.orderStatus.set(''); this.drag.set(null); this.writingAnswers.set({}); this.writingChoice.set(null);this.submitted.set(false);
    setTimeout(()=>{
      const el=this.host.nativeElement;
      el.querySelector<HTMLElement>('.viet-questions-scroll')?.scrollTo({top:0,behavior:'instant'});
