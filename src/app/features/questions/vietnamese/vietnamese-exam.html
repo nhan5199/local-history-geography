@@ -286,7 +286,7 @@
       <span class="visually-hidden viet-speech-status" role="status" aria-live="polite">{{readingSpeechStatus()}}</span>
     </div>
     }
-    @if (exam().id==='tieng-viet-5-sac-mau-em-yeu') { <p class="excerpt">(Trích)</p> }
+    @if (exam().excerpt || exam().id==='tieng-viet-5-sac-mau-em-yeu') { <p class="excerpt">(Trích)</p> }
     <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
     <p class="attribution">({{ exam().attribution }})</p>
     @if (exam().glossary?.length) {

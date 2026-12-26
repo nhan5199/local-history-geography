@@ -1918,6 +1918,241 @@ export const HKI_2026_SOURCE_EXAMS: VietnameseExam[] = [
     "scoringNote": "Đọc thành tiếng: 3 điểm do giáo viên tổ chức bốc thăm, đọc và trả lời câu hỏi; không chấm tự động trên website. Phần đọc hiểu: 7 điểm. Phần viết: 10 điểm riêng, chọn một trong hai đề."
   },
   {
+    "id": "tieng-viet-5-hki-2026-30-de-19",
+    "title": "HÀNH TRÌNH CỦA BẦY ONG",
+    "passage": "Với đôi cánh đẫm nắng trời\nBầy ong bay đến trọn đời tìm hoa.\nKhông gian là nẻo đường xa\nThời gian vô tận mở ra sắc màu.\n\nTìm nơi thăm thẳm rừng sâu\nBập bùng hoa chuối, trắng màu hoa ban.\nTìm nơi bờ biển sóng tràn\nHàng cây chắn bão dịu dàng mùa hoa.\nTìm nơi quần đảo khơi xa\nCó loài hoa nở như là không tên...\n\nChắt trong vị ngọt mùi hương\nLặng thầm thay những con đường ong bay.\nTrải qua mưa nắng vơi đầy\nMen trời đất đủ làm say đất trời.\nBầy ong giữ hộ cho người\nNhững mùa hoa đã tàn phai tháng ngày.",
+    "attribution": "Nguyễn Đức Mậu",
+    "questions": [
+      {
+        "number": 1,
+        "level": 1,
+        "points": 0.5,
+        "prompt": "Bầy ong bay đi khắp nơi để làm gì?",
+        "kind": "single",
+        "items": [
+          {
+            "prompt": "",
+            "answer": "B. Tìm hoa để làm mật",
+            "options": [
+              "A. Tìm nơi xây tổ mới",
+              "B. Tìm hoa để làm mật",
+              "C. Tránh những cơn mưa bão",
+              "D. Ngắm cảnh biển, cảnh rừng"
+            ]
+          }
+        ],
+        "solution": "B. Tìm hoa để làm mật.  • Căn cứ dòng thơ thứ hai và nội dung toàn bài."
+      },
+      {
+        "number": 2,
+        "level": 1,
+        "points": 1.0,
+        "prompt": "Đúng ghi Đ, sai ghi S vào ô trống:",
+        "kind": "matrix",
+        "items": [
+          {
+            "prompt": "a) Bầy ong tìm hoa ở nơi rừng sâu thăm thẳm.",
+            "answer": "Đúng",
+            "options": [
+              "Đúng",
+              "Sai"
+            ]
+          },
+          {
+            "prompt": "b) Ở bờ biển, bầy ong tìm thấy hoa chuối, hoa ban.",
+            "answer": "Sai",
+            "options": [
+              "Đúng",
+              "Sai"
+            ]
+          },
+          {
+            "prompt": "c) Bầy ong bay tới cả những quần đảo khơi xa.",
+            "answer": "Đúng",
+            "options": [
+              "Đúng",
+              "Sai"
+            ]
+          },
+          {
+            "prompt": "d) Bầy ong chỉ bay trong một mùa hoa rồi thôi.",
+            "answer": "Sai",
+            "options": [
+              "Đúng",
+              "Sai"
+            ]
+          }
+        ],
+        "solution": "a) Đ; b) S; c) Đ; d) S.  • Mỗi ý đúng 0,25 điểm: hoa chuối, hoa ban ở rừng sâu; ong tìm hoa trọn đời."
+      },
+      {
+        "number": 3,
+        "level": 1,
+        "points": 0.5,
+        "prompt": "Dòng thơ nào cho thấy bầy ong miệt mài tìm hoa suốt cuộc đời?",
+        "kind": "single",
+        "items": [
+          {
+            "prompt": "",
+            "answer": "A. Bầy ong bay đến trọn đời tìm hoa.",
+            "options": [
+              "A. Bầy ong bay đến trọn đời tìm hoa.",
+              "B. Tìm nơi bờ biển sóng tràn",
+              "C. Có loài hoa nở như là không tên...",
+              "D. Lặng thầm thay những con đường ong bay."
+            ]
+          }
+        ],
+        "solution": "A. Bầy ong bay đến trọn đời tìm hoa. • Cụm từ “trọn đời” cho thấy sự miệt mài tìm hoa suốt cuộc đời của bầy ong."
+      },
+      {
+        "number": 4,
+        "level": 2,
+        "points": 0.5,
+        "prompt": "Hai dòng thơ “Bầy ong giữ hộ cho người / Những mùa hoa đã tàn phai tháng ngày.” giúp em hiểu điều gì?",
+        "kind": "single",
+        "items": [
+          {
+            "prompt": "",
+            "answer": "A. Mật ong giữ lại vị ngọt của những mùa hoa",
+            "options": [
+              "A. Mật ong giữ lại vị ngọt của những mùa hoa",
+              "B. Bầy ong cất giữ những bông hoa khô ở trong tổ",
+              "C. Hoa chỉ nở trong một mùa rồi tàn phai mãi mãi",
+              "D. Con người không thích ngắm những mùa hoa nở"
+            ]
+          }
+        ],
+        "solution": "A. Mật ong giữ lại vị ngọt của những mùa hoa.  • Hoa có thể tàn nhưng hương vị của hoa vẫn được lưu giữ trong mật ong."
+      },
+      {
+        "number": 5,
+        "level": 3,
+        "points": 1.0,
+        "prompt": "Bầy ong trong bài thơ giúp em học được đức tính gì?",
+        "kind": "free",
+        "items": [],
+        "solution": "Qua hình ảnh bầy ong, em học được đức tính chăm chỉ, kiên trì, không ngại khó khăn và biết làm những việc có ích cho mọi người.  • Nêu được một đức tính phù hợp (chăm chỉ, cần cù, kiên trì, có ích...) và diễn đạt trọn ý; chấp nhận cách trả lời hợp lí khác."
+      },
+      {
+        "number": 6,
+        "level": 1,
+        "points": 0.5,
+        "prompt": "Khoanh tròn vào chữ cái trước câu có đại từ:",
+        "kind": "single",
+        "items": [
+          {
+            "prompt": "",
+            "answer": "b) Chúng tôi rủ nhau đi xem bầy ong làm mật.",
+            "options": [
+              "a) Bầy ong bay đến trọn đời tìm hoa.",
+              "b) Chúng tôi rủ nhau đi xem bầy ong làm mật.",
+              "c) Hàng cây chắn bão dịu dàng mùa hoa.",
+              "d) Những bông hoa ban nở trắng cả một vùng núi rộng."
+            ]
+          }
+        ],
+        "solution": "b) [Chúng tôi] rủ nhau đi xem bầy ong làm mật.  • “Chúng tôi” là đại từ xưng hô."
+      },
+      {
+        "number": 7,
+        "level": 2,
+        "points": 1.0,
+        "prompt": "Ghi G vào ô trống nếu từ in đậm mang nghĩa gốc, ghi C nếu mang nghĩa chuyển:",
+        "kind": "matrix",
+        "items": [
+          {
+            "prompt": "a) Bầy ong rung **cánh** bay qua vườn hoa.",
+            "answer": "Nghĩa gốc",
+            "options": [
+              "Nghĩa gốc",
+              "Nghĩa chuyển"
+            ]
+          },
+          {
+            "prompt": "b) Mẹ khép **cánh** cửa cho gió khỏi lùa vào.",
+            "answer": "Nghĩa chuyển",
+            "options": [
+              "Nghĩa gốc",
+              "Nghĩa chuyển"
+            ]
+          },
+          {
+            "prompt": "c) Chú gà trống xoè **cánh** gáy vang.",
+            "answer": "Nghĩa gốc",
+            "options": [
+              "Nghĩa gốc",
+              "Nghĩa chuyển"
+            ]
+          },
+          {
+            "prompt": "d) Những **cánh** hoa đào rơi lả tả.",
+            "answer": "Nghĩa chuyển",
+            "options": [
+              "Nghĩa gốc",
+              "Nghĩa chuyển"
+            ]
+          }
+        ],
+        "solution": "a) G; b) C; c) G; d) C.  • Mỗi ý 0,25 điểm. Cánh của ong, gà là bộ phận cơ thể (nghĩa gốc); cánh cửa, cánh hoa là nghĩa chuyển."
+      },
+      {
+        "number": 8,
+        "level": 2,
+        "points": 0.5,
+        "prompt": "Trong khổ thơ thứ hai, việc lặp lại cụm từ “Tìm nơi” có tác dụng gì?",
+        "kind": "single",
+        "items": [
+          {
+            "prompt": "",
+            "answer": "D. Nhấn mạnh bầy ong đi khắp nơi để tìm hoa",
+            "options": [
+              "A. Cho biết bầy ong bị lạc, không tìm được đường về",
+              "B. Cho biết rừng sâu, bờ biển đều không có hoa",
+              "C. Cho biết bầy ong chỉ thích bay ra biển xa",
+              "D. Nhấn mạnh bầy ong đi khắp nơi để tìm hoa"
+            ]
+          }
+        ],
+        "solution": "D. Nhấn mạnh bầy ong đi khắp nơi để tìm hoa.  • Điệp ngữ “Tìm nơi” còn tạo nhịp điệu, gợi bước đường lao động không ngừng nghỉ của ong."
+      },
+      {
+        "number": 9,
+        "level": 2,
+        "points": 0.5,
+        "prompt": "Viết lại câu văn sau, thay từ in đậm bằng một từ đồng nghĩa:",
+        "kind": "free",
+        "items": [],
+        "solution": "Bầy ong âm thầm bay đi khắp nơi tìm hoa.  • Thay “lặng thầm” bằng “âm thầm” (hoặc “lặng lẽ”), giữ nguyên nghĩa và cấu trúc câu.",
+        "context": "Bầy ong **lặng thầm** bay đi khắp nơi tìm hoa."
+      },
+      {
+        "number": 10,
+        "level": 3,
+        "points": 1.0,
+        "prompt": "Đặt một câu nói về một chuyến đi của em, có dùng dấu gạch ngang để nối các từ ngữ trong liên danh.",
+        "kind": "free",
+        "items": [],
+        "solution": "Trong dịp nghỉ hè, gia đình em đi du lịch theo tuyến Biên Hòa – Đà Lạt.  • Dùng dấu gạch ngang nối hai địa danh tạo thành tên tuyến đường (liên danh); câu đúng ngữ pháp, có liên quan đến chuyến đi của em."
+      }
+    ],
+    "writing": [
+      "Viết bài văn tả một cảnh đẹp ở quê hương em hoặc nơi em sống vào buổi sáng.",
+      "Viết đoạn văn thể hiện tình cảm, cảm xúc về một câu chuyện viết về thiên nhiên hoặc loài vật mà em đã đọc."
+    ],
+    "writingSolutions": [
+      "Đề 1 – Tả cảnh đẹp buổi sáng: Mở bài giới thiệu cảnh và thời điểm; thân bài tả bao quát rồi theo trình tự buổi sáng/không gian, có âm thanh, màu sắc, hoạt động; kết bài nêu tình cảm. Viết bài văn, chia đoạn.\nTài liệu cung cấp hướng dẫn chấm; phụ lục bài làm mẫu được nhắc tới nhưng không có trong tệp.",
+      "Đề 2 – Cảm xúc về câu chuyện thiên nhiên hoặc loài vật: Viết một đoạn: giới thiệu tên truyện và ấn tượng chung; tóm tắt ngắn; chọn chi tiết tiêu biểu, nêu tình cảm và lí do; rút ra bài học, khẳng định lại tình cảm.\nTài liệu cung cấp hướng dẫn chấm; phụ lục bài làm mẫu được nhắc tới nhưng không có trong tệp."
+    ],
+    "writingPoints": 10,
+    "subject": "Tiếng Việt 5",
+    "source": "Đề số 19 – Cuối học kì I 2026–2027",
+    "durationMinutes": null,
+    "scoringNote": "Đọc thành tiếng: 3 điểm do giáo viên tổ chức bốc thăm, đọc và trả lời câu hỏi; không chấm tự động trên website. Phần đọc hiểu: 7 điểm. Phần viết: 10 điểm riêng, chọn một trong hai đề.",
+    "poem": true,
+    "excerpt": "(Trích)"
+  },
+  {
     "id": "tieng-viet-5-hki-2026-30-de-24",
     "title": "NGƯỜI GÁC RỪNG TÍ HON",
     "passage": "Ba em làm nghề gác rừng. Tình yêu rừng của ba đã sớm truyền sang em. Những hôm được nghỉ học, em thường theo ba đi tuần rừng, nghe ba kể chuyện về từng gốc cây, con suối.\n\nSáng hôm ấy, ba về thăm bà nội ốm. Chiều đến, em đi loanh quanh theo lối ba vẫn đi tuần rừng. Phát hiện những dấu chân người lớn hằn trên đất, em thắc mắc: “Hai ngày nay đâu có đoàn khách tham quan nào?” Thấy lạ, em lần theo dấu chân. Khoảng hơn chục cây to cộ đã bị chặt thành từng khúc dài. Gần đó có tiếng bàn bạc:\n\n– Mày đã dặn lão Sáu Bơ tối đánh xe ra bìa rừng chưa?\n\nQua khe lá, em thấy hai gã trộm. Lừa khi hai gã mải cột các khúc gỗ, em lén chạy. Em chạy theo đường tắt về quán bà Hai, xin bà cho gọi điện thoại. Một giọng nói rắn rỏi vang lên ở đầu dây bên kia:\n\n– A lô! Công an huyện đây!\n\nSau khi nghe em báo tin có bọn trộm gỗ, các chú công an dặn dò em cách phối hợp với các chú để bắt bọn trộm, thu lại gỗ. Em cảm ơn bà Hai rồi vội vã quay về, chờ trời tối.\n\nĐêm ấy, lòng em như lửa đốt. Nghe thấy tiếng bành bạch của xe chở trộm gỗ, em lao ra. Chiếc xe tới gần... tới gần, mắc vào sợi dây chão chăng ngang đường, gỗ văng ra. Bọn trộm đang loay hoay lượm lại gỗ thì xe công an lao tới.\n\nBa gã trộm đứng khựng lại như rô bốt hết pin. Tiếng còng tay đã vang lên lách cách. Một chú công an vỗ vai em:\n\n– Cháu quả là chàng gác rừng dũng cảm!",

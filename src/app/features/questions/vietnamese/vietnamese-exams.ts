@@ -40,6 +40,7 @@ export interface VietnameseExam {
   subject?: string;
   source?: string;
   poem?: boolean;
+  excerpt?: string;
   pageSize?: number;
   sectionHeadings?: Record<number,string>;
   durationMinutes?: number | null;

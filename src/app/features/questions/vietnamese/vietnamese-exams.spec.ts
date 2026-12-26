@@ -43,8 +43,8 @@ describe('Provided grade 5 exams December 25',()=>{
   const shoes=getPracticeExam('tieng-viet-5-doi-giay-ba-ta-mau-xanh')!;
   const maths=getPracticeExam('toan-5-de-thi-thu-cuoi-hoc-ki-1-02')!;
   it('retains all original sets and adds the 100-question math review alongside prior exams',()=>{
-    expect(PRACTICE_EXAMS.length).toBe(21);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(21);
-    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(19);
+    expect(PRACTICE_EXAMS.length).toBe(22);expect(new Set(PRACTICE_EXAMS.map(x=>x.id)).size).toBe(22);
+    expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Tiếng Việt 5').length).toBe(20);
     expect(PRACTICE_CATALOG.filter(x=>x.questions[0].subject==='Toán 5').map(x=>x.id)).toEqual([maths.id,'toan-5-on-tap-hki-100-cau']);
   });
   it('preserves each printed total and the approved Q12 change, while free questions score zero automatically',()=>{
