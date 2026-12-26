@@ -67,7 +67,7 @@ describe('Sổ ôn tập', () => {
       makeSet('one', 'Bài 1', 20), makeSet('math', 'Toán', 40, [{ ...base, subject: 'Toán' }])];
     const { page, component, select, click, refresh } = await createPage(async () => sets);
     const titles = () => [...page.querySelectorAll('.set-list strong')].map(item => item.textContent!.trim());
-    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đôi giày ba ta màu xanh', 'Gốm cổ sông Đồng Nai', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Ôn tập cuối học kì I – Toán lớp 5 (100 câu)', 'Sắc màu em yêu', 'Sự tích cây lúa', 'Toán']);
+    expect(titles()).toEqual(['Bác thợ gốm', 'Bài 1', 'Bài 2', 'Bài 10', 'Bình minh trên hồ Trị An', 'Đề kiểm tra thử cuối học kì I – Đề 02', 'Đề số 01: CHUYỆN MỘT KHU VƯỜN NHỎ', 'Đề số 04: SẮC MÀU EM YÊU', 'Đề số 07: GÓC THƯ VIỆN DƯỚI GỐC BÀNG', 'Đề số 09: NAM VÀ NHỮNG HẠT ĐẬU', 'Đề số 11: CHIẾC CẶP SÁCH MÀU XANH', 'Đề số 12: CAO BẰNG', 'Đề số 13: CHUYẾN DU HÀNH TỚI HÀNH TINH LAM NGỌC', 'Đề số 16: BỨC TRANH TẶNG ÔNG', 'Đề số 24: NGƯỜI GÁC RỪNG TÍ HON', 'Đề số 25: TÀ ÁO DÀI VIỆT NAM', 'Đề số 29: LỚP HỌC TRÊN ĐƯỜNG', 'Đôi giày ba ta màu xanh', 'Gốm cổ sông Đồng Nai', 'Khúc ca rừng xanh', 'Ngày hạnh phúc', 'Ôn tập cuối học kì I – Toán lớp 5 (100 câu)', 'Sắc màu em yêu', 'Sự tích cây lúa', 'Toán']);
     expect(component.activeSet()).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     component.changeSubject('subject:địa lí'); await refresh();
@@ -111,13 +111,13 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelector('.set-row')?.getAttribute('data-set-id')).toBe('legacy');
     buttons.find(b => b.textContent?.includes('Tất cả'))!.click(); await refresh();
     expect(component.activeSet()).toBeNull();
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(13);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(24);
   });
 
-  it('separates the eight Vietnamese exams and the two Math 5 exams, keeps each user attempt', async () => {
+  it('separates the nineteen Vietnamese exams and the two Math 5 exams, keeps each user attempt', async () => {
     const {page,component,refresh,click}=await createPage(async()=>[]);
     component.changeSubject('subject:tiếng việt 5');await refresh();
-    expect(component.filteredSets().length).toBe(8);
+    expect(component.filteredSets().length).toBe(19);
     await click('.set-row[data-set-id="tieng-viet-5-khuc-ca-rung-xanh"]');
     expect(page.querySelector('#active-set-title')?.textContent).toContain('Khúc ca rừng xanh');
     expect(page.querySelectorAll('.viet-question[data-question]').length).toBe(11);
@@ -240,7 +240,7 @@ describe('Sổ ôn tập', () => {
     expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(2);
   });
 
-  it('plays the exact Ngọc Linh reading from both controls, safely stops/restarts and cancels on leaving',async()=>{
+  it('plays the exact Mỹ Duyên reading from both controls, safely stops/restarts and cancels on leaving',async()=>{
     const played:FakeAudio[]=[];
     let stopped=0;
     const originalAudio=Object.getOwnPropertyDescriptor(window,'Audio');
@@ -259,14 +259,14 @@ describe('Sổ ôn tập', () => {
       expect(page.querySelectorAll('.viet-speech-button')).toHaveLength(2);
       const first='.viet-reading-pane .viet-speech-button',second='.viet-reader-dialog .viet-speech-button';
       await click(first);
-      expect(played[0].src).toBe('/assets/reading-ngoc-linh/tieng-viet-5-bac-tho-gom.mp3');
-      expect(page.querySelector(first)?.textContent).toContain('Dừng đọc');
-      expect(page.querySelector(second)?.textContent).toContain('Dừng đọc');
-      expect(page.querySelector('.viet-speech-voice')?.textContent).toContain('Ngọc Linh');
+      expect(played[0].src).toBe('/assets/reading-my-duyen/tieng-viet-5-bac-tho-gom.mp3');
+      expect(page.querySelector(first)?.getAttribute('aria-label')).toBe('Dừng đọc');
+      expect(page.querySelector(second)?.getAttribute('aria-label')).toBe('Dừng đọc');
+      expect(page.querySelector('.viet-speech-voice')).toBeNull();expect(page.querySelector(first)?.textContent?.trim()).toBe('');
       const stale=played[0].onended;
       await click(second);expect(stopped).toBe(1);stale?.();await refresh();
       expect(played).toHaveLength(1);expect(played[0].src).toBe('');
-      expect(page.querySelector(first)?.textContent).toContain('Đọc thành tiếng');
+      expect(page.querySelector(first)?.getAttribute('aria-label')).toBe('Đọc thành tiếng');
       await click(first);played[1].onended?.();await refresh();
       expect(page.querySelector('.viet-reading-pane .viet-speech-status')?.textContent).toContain('Đã đọc hết bài');
       await click(first);played[2].onerror?.();await refresh();
@@ -352,14 +352,14 @@ describe('Sổ ôn tập', () => {
   it('renders a long list completely, without a search control or automatically opening a quiz', async () => {
     const sets = Array.from({ length: 40 }, (_, i) => makeSet('geo-' + i, 'Địa lí ' + (i + 1), i + 1));
     const { page, click } = await createPage(async () => sets);
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(50);
-    expect(page.querySelector('.set-count')?.textContent).toContain('50 bộ');
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(61);
+    expect(page.querySelector('.set-count')?.textContent).toContain('61 bộ');
     expect(page.querySelector('input[type="search"], #review-query, app-catalog-header')).toBeNull();
     expect(page.querySelector('.question-card')).toBeNull();
     await click('.set-row[data-set-id="geo-39"]');
     expect(page.querySelectorAll('.question-card')).toHaveLength(1);
     await click('.back');
-    expect(page.querySelectorAll('.set-list li')).toHaveLength(50);
+    expect(page.querySelectorAll('.set-list li')).toHaveLength(61);
     expect(document.activeElement).toBe(page.querySelector('.set-row[data-set-id="geo-39"]'));
   });
 

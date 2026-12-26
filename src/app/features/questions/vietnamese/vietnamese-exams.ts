@@ -1,6 +1,7 @@
 import type { QuestionSet } from '../../../core/firebase/question.models';
 import { ADDITIONAL_EXAMS } from './additional-exams';
 import { MATH100_EXAM } from './math100-exam';
+import { HKI_2026_SOURCE_EXAMS } from './hki-2026-source-exams';
 
 export const VIETNAMESE_SUBJECT = 'Tiếng Việt 5';
 export interface ExamFigure {src:string;alt:string;}
@@ -24,7 +25,7 @@ export interface ExamQuestion {
   items: ExamItem[];
   solution: string;
   annotation?: string;
-  scoreRule?: 'unordered' | 'rank-bands';
+  scoreRule?: 'unordered' | 'rank-bands' | 'multiple-per-correct';
 }
 export interface VietnameseExam {
   id: string;
@@ -181,9 +182,9 @@ Sắc màu Việt Nam.`,
 ];
 // Catalog projections stay local (not Firebase records and not teacher-bank entries).
 // Only the dedicated exam component handles these IDs; legacy review flows remain untouched.
-export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS, MATH100_EXAM];
+export const PRACTICE_EXAMS: VietnameseExam[] = [...VIETNAMESE_EXAMS, ...ADDITIONAL_EXAMS, MATH100_EXAM, ...HKI_2026_SOURCE_EXAMS];
 export const PRACTICE_CATALOG: QuestionSet[] = PRACTICE_EXAMS.map(exam => ({
- id: exam.id, title: exam.title, mode:'questions', createdAt:Date.UTC(2026,11,ADDITIONAL_EXAMS.includes(exam)||exam===MATH100_EXAM?25:24), createdBy:'owner-source',
+ id: exam.id, title: HKI_2026_SOURCE_EXAMS.includes(exam)?exam.source!.split(' – ')[0]+': '+exam.title:exam.title, mode:'questions', createdAt:Date.UTC(2026,11,HKI_2026_SOURCE_EXAMS.includes(exam)?26:ADDITIONAL_EXAMS.includes(exam)||exam===MATH100_EXAM?25:24), createdBy:'owner-source',
  questions:exam.questions.map(q=>({id:exam.id+'-'+q.number, type:'essay', prompt:q.prompt, options:[], answers:[], explanation:'', subject:exam.subject??VIETNAMESE_SUBJECT, grade:'5'}))
 }));
 export const getPracticeExam = (id: string) => PRACTICE_EXAMS.find(exam=>exam.id===id);
@@ -213,6 +214,7 @@ export function pointsFor(q: ExamQuestion, answers: readonly string[]): number {
   const options=q.items[0]?.options??[];
   const selected=[...new Set(answers.filter(value=>options.includes(value)))];
   const correct=selected.filter(value=>q.items.some(item=>itemCorrect(item,value))).length;
+  if(q.scoreRule==='multiple-per-correct')return correct*q.points/q.items.length;
   return Math.max(0,Math.min(q.points,(correct-(selected.length-correct))*q.points/q.items.length));
  }
  const correct=q.items.reduce((sum,_,i)=>sum+(rowCorrect(q,answers,i)?1:0),0);

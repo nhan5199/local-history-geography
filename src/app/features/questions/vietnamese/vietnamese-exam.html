@@ -43,7 +43,7 @@
       </header>
       <h4 [id]="'viet-q-'+q.number"><app-exam-math-text [value]="q.prompt" [enabled]="isMath()"/></h4>
       @if(q.figures?.length){<div class="exam-figures">@for(figure of q.figures;track figure.src){<img [src]="figure.src" [alt]="figure.alt" loading="lazy" decoding="async">}</div>}
-      @if(q.context){<div class="context"><app-exam-math-text [value]="q.context" [enabled]="isMath()"/></div>}
+      @if(q.context){<div class="context">@for(segment of segments(q.context);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}</div>}
       @if(q.kind==='free'){
         @if(q.annotation){<p class="instruction">{{q.annotation}}</p>}
         <div class="comparison" [class.submitted]="submitted()">
@@ -128,7 +128,7 @@
                 [class.is-correct]="submitted() && itemCorrect(item,answer(q.number,i))"
                 [class.is-incorrect]="submitted() && !!answer(q.number,i) && !itemCorrect(item,answer(q.number,i))"
                 [attr.aria-describedby]="answer(q.number,i)?'match-description-'+q.number+'-'+i:null" (click)="selectMatchLeft(q,i)">
-                <span><app-exam-math-text [value]="item.prompt" [enabled]="isMath()"/></span><span class="match-dot" aria-hidden="true"></span>
+                <span>@for(segment of segments(item.prompt);track $index){@if(segment.bold){<strong><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></strong>}@else{<span><app-exam-math-text [value]="segment.part" [enabled]="isMath()"/></span>}}</span><span class="match-dot" aria-hidden="true"></span>
               </button>
               @if(answer(q.number,i)){<span class="visually-hidden" [id]="'match-description-'+q.number+'-'+i">Đã nối: {{answer(q.number,i)}}</span>}
               @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'Đúng':answer(q.number,i)?'Sai':'Chưa nối'}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
@@ -215,7 +215,7 @@
   }
   @if(exam().writing;as prompts){
     <section class="viet-question writing" [class.full-solution]="!!exam().writingSolutions">
-      <header><span class="q-number">B. TIẾNG VIỆT VIẾT</span><span class="q-level">35 phút · @if(exam().writingPoints){ {{displayNumber(exam().writingPoints!)}} điểm riêng · } tự đối chiếu</span></header>
+      <header><span class="q-number">B. TIẾNG VIỆT VIẾT</span><span class="q-level">@if(exam().durationMinutes!==null){35 phút · }@if(exam().writingPoints){ {{displayNumber(exam().writingPoints!)}} điểm riêng · } tự đối chiếu</span></header>
       @if(prompts.length>1){<p class="instruction">Em hãy chọn một trong hai đề sau:</p>}
       @for(prompt of prompts;track $index;let i=$index){
         @if(prompts.length>1){
@@ -274,19 +274,18 @@
   <article class="passage">
     <p class="instruction">A. PHẦN ĐỌC HIỂU ({{displayNumber(total())}} điểm) · Đọc thầm bài sau</p>
     <h3 [id]="titleId" tabindex="-1">{{ exam().title }}</h3>
+    @if(hasReadingAudio()){
     <div class="viet-speech-controls">
-      <button type="button" class="viet-speech-button" [class.is-reading]="readingActive()" (click)="toggleReadingAloud()" [attr.aria-pressed]="readingActive()">
+      <button type="button" class="viet-speech-button" [class.is-reading]="readingActive()" (click)="toggleReadingAloud()" [attr.aria-pressed]="readingActive()" [attr.aria-label]="readingActive()?'Dừng đọc':'Đọc thành tiếng'" [attr.title]="readingActive()?'Dừng đọc':'Đọc thành tiếng'">
         @if(readingActive()){
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-          Dừng đọc
         }@else{
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>
-          Đọc thành tiếng
         }
       </button>
-      <span class="viet-speech-voice">Giọng Ngọc Linh</span>
-      <span class="viet-speech-status" role="status" aria-live="polite">{{readingSpeechStatus()}}</span>
+      <span class="visually-hidden viet-speech-status" role="status" aria-live="polite">{{readingSpeechStatus()}}</span>
     </div>
+    }
     @if (exam().id==='tieng-viet-5-sac-mau-em-yeu') { <p class="excerpt">(Trích)</p> }
     <div class="passage-text" [class.poem]="isPoem()">{{ exam().passage }}</div>
     <p class="attribution">({{ exam().attribution }})</p>

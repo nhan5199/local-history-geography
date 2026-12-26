@@ -10,5 +10,5 @@ const readingIds=new Set([
   'tieng-viet-5-gom-co-song-dong-nai',
 ]);
 export function readingAudioPath(examId:string):string|null {
- return readingIds.has(examId)?'/assets/reading-ngoc-linh/'+examId+'.mp3':null;
+ return readingIds.has(examId)?'/assets/reading-my-duyen/'+examId+'.mp3':null;
 }

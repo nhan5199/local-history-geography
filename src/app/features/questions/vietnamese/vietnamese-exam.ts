@@ -73,6 +73,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly readerShortcut=signal(false);
  readonly readerOpen=signal(false);
  readonly readingActive=signal(false);
+ readonly hasReadingAudio=computed(()=>!!readingAudioPath(this.exam().id));
  readonly readingSpeechStatus=signal('');
  private readingGeneration=0;
  private readingAudio?:HTMLAudioElement;
@@ -80,7 +81,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
   if(this.readingActive()){this.stopReadingAloud();return;}
   if(!this.hasReading())return;
   const path=readingAudioPath(this.exam().id);
-  if(!path){this.readingSpeechStatus.set('Bài này chưa có bản đọc giọng Ngọc Linh.');return;}
+  if(!path){this.readingSpeechStatus.set('Bài này chưa có bản đọc.');return;}
   const win=this.host.nativeElement.ownerDocument.defaultView as (Window & typeof globalThis)|null;
   if(!win||typeof win.Audio!=='function'){
    this.readingSpeechStatus.set('Trình duyệt này chưa hỗ trợ phát bản đọc.');return;
@@ -88,15 +89,15 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
   const generation=++this.readingGeneration;
   const audio=new win.Audio();
   this.readingAudio=audio;
-  this.readingActive.set(true);this.readingSpeechStatus.set('Đang chuẩn bị bản đọc Ngọc Linh…');
+  this.readingActive.set(true);this.readingSpeechStatus.set('Đang chuẩn bị bản đọc…');
   const current=()=>generation===this.readingGeneration&&this.readingAudio===audio;
   const fail=():void=>{
    if(!current())return;
    this.stopReadingAloud(false);
-   this.readingSpeechStatus.set('Không phát được bản đọc Ngọc Linh. Hãy thử lại.');
+   this.readingSpeechStatus.set('Không phát được bản đọc. Hãy thử lại.');
   };
   audio.preload='none';
-  audio.onplaying=()=>{if(current())this.readingSpeechStatus.set('Ngọc Linh đang đọc bài…');};
+  audio.onplaying=()=>{if(current())this.readingSpeechStatus.set('Đang đọc bài…');};
   audio.onwaiting=()=>{if(current())this.readingSpeechStatus.set('Đang tải bản đọc…');};
   audio.onended=()=>{if(current()){this.stopReadingAloud(false);this.readingSpeechStatus.set('Đã đọc hết bài.');}};
   audio.onerror=fail;
@@ -201,7 +202,7 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  selectMatchLeft(q:ExamQuestion,i:number):void {
    if(this.submitted())return;
    this.selectedMatch.update(prev=>({...prev,[q.number]:i}));
-   this.matchStatus.set('Đã chọn '+q.items[i].prompt+'. Chọn một ý ở cột B.');
+   this.matchStatus.set('Đã chọn '+q.items[i].prompt.replaceAll('**','')+'. Chọn một ý ở cột B.');
  }
  selectMatchRight(q:ExamQuestion,value:string):void {
    if(this.submitted())return;
