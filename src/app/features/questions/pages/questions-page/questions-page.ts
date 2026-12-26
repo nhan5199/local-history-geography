@@ -1,3 +1,4 @@
+import { choiceText } from '../../../../shared/data-access/choice-label';
 import { NgTemplateOutlet } from '@angular/common';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
 import { matchesSubject, setSubjectLabel, subjectOptions, subjectValue } from '../../../../core/firebase/question-subjects';
@@ -321,9 +322,11 @@ export class QuestionsPage implements OnInit {
       question.type === 'group' ? answer === question.answers[i] : question.answers.includes(answer));
   }
 
+  readonly choiceText = choiceText;
+
   correctAnswer(question: LearningQuestion): string {
     if (question.type === 'grid') return this.coordinates[question.options.indexOf(question.answers[0])] + ' · ' + question.answers[0];
     if (question.type === 'yesno') return question.answers[0] === 'true' ? 'Đúng' : 'Sai';
-    return question.answers.join(', ');
+    return question.answers.map(answer => question.type === 'single' || question.type === 'multiple' ? choiceText(answer, question.options) : answer).join(', ');
   }
 }

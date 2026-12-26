@@ -150,7 +150,7 @@
               @for (option of current.type === 'yesno' ? ['true', 'false'] : displayOptions(); track $index) {
                 <button class="option" type="button" [class.picked]="isSelected(option)" [disabled]="checked()" [attr.aria-pressed]="isSelected(option)" (click)="choose(option)">
                   <span class="option-marker" aria-hidden="true">{{ isSelected(option) ? '✓' : $index + 1 }}</span>
-                  {{ current.type === 'yesno' ? (option === 'true' ? 'Đúng' : 'Sai') : option }}
+                  {{ current.type === 'yesno' ? (option === 'true' ? 'Đúng' : 'Sai') : choiceText(option, displayOptions()) }}
                 </button>
               }
             </div>

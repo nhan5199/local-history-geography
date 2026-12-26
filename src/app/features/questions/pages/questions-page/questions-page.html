@@ -123,7 +123,7 @@
                     [class.answer-wrong]="feedbackVisible() && selected(question, option) && !correctOption(question, option)">
                     <input [type]="question.type === 'multiple' ? 'checkbox' : 'radio'" [name]="'review-option-' + index()"
                       [checked]="selected(question, option)" [disabled]="feedbackVisible()" (change)="choose(question, option)" />
-                    <span>{{ option }}</span>
+                    <span>{{ choiceText(option, question.options) }}</span>
                   </label>
                 }
               </div>

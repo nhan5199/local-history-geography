@@ -1,3 +1,4 @@
+import { choiceText } from '../../../../shared/data-access/choice-label';
 import { CatalogHeader, matchesCatalogTitle } from '../../../../shared/components/catalog-header/catalog-header';
 import { Reveal } from '../../../../shared/directives/reveal';
 import { RegionDiscovery } from '../../../../shared/data-access/region-discovery';
@@ -79,6 +80,7 @@ export class GamesPage {
   readonly correct = signal(false);
   readonly finished = signal(false);
   readonly displayOptions = signal<string[]>([]);
+  readonly choiceText = choiceText;
   readonly ordered = signal<string[]>([]);
   readonly orderStatus = signal('');
   readonly useFillSlots = typeof Intl.Segmenter === 'function';

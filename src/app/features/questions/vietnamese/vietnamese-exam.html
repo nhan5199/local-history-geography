@@ -69,7 +69,7 @@
           @for(option of q.items[0].options ?? [];track option; let i=$index){
             <label class="choice" [class.selected]="answer(q.number)===option" [class.correct]="submitted() && itemCorrect(q.items[0],option)" [class.wrong]="submitted() && answer(q.number)===option && !itemCorrect(q.items[0],option)">
               <input type="radio" [name]="'viet-single-'+q.number" [checked]="answer(q.number)===option" [disabled]="submitted()" (change)="setAnswer(q.number,0,option)">
-              <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
+              <span><app-exam-math-text [value]="choiceText(option,q.items[0].options)" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
             </label>
           }
         </div>
@@ -79,7 +79,7 @@
           @for(option of q.items[0].options??[];track option){
             <label class="choice" [class.selected]="multipleSelected(q,option)" [class.correct]="submitted() && multipleCorrect(q,option)" [class.wrong]="submitted() && multipleSelected(q,option) && !multipleCorrect(q,option)">
               <input type="checkbox" [checked]="multipleSelected(q,option)" [disabled]="submitted()" (change)="toggleMultiple(q,option,$any($event.target).checked)">
-              <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
+              <span><app-exam-math-text [value]="choiceText(option,q.items[0].options)" [enabled]="isMath()"/>@for(figure of q.items[0].optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
             </label>
           }
         </div>
@@ -111,11 +111,11 @@
               @for(option of item.options??[];track option){
                 <label class="choice" [class.selected]="answer(q.number,i)===option" [class.correct]="submitted() && itemCorrect(item,option)" [class.wrong]="submitted() && answer(q.number,i)===option && !itemCorrect(item,option)">
                   <input type="radio" [name]="'viet-word-'+q.number+'-'+i" [checked]="answer(q.number,i)===option" [disabled]="submitted()" (change)="setAnswer(q.number,i,option)">
-                  <span><app-exam-math-text [value]="option" [enabled]="isMath()"/>@for(figure of item.optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
+                  <span><app-exam-math-text [value]="choiceText(option,item.options)" [enabled]="isMath()"/>@for(figure of item.optionFigures?.[option]??[];track figure.src){<img class="exam-option-figure" [src]="figure.src" [alt]="figure.alt" loading="lazy">}</span>
                 </label>
               }
             </div>
-            @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+item.answer}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
+            @if(submitted()){<small class="row-feedback" [class.correct]="itemCorrect(item,answer(q.number,i))">{{itemCorrect(item,answer(q.number,i))?'✓ Đúng':'Đáp án: '+choiceText(item.answer,item.options)}} · {{displayNumber(itemCorrect(item,answer(q.number,i))?q.points/q.items.length:0)}} / {{displayNumber(q.points/q.items.length)}} điểm</small>}
           </div>
         }
       } @else if(q.kind==='match'){
@@ -209,7 +209,7 @@
         </div>
       }
       @if(submitted() && q.kind!=='free'){
-        <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p><app-exam-math-text [value]="q.solution" [enabled]="isMath()"/></p></section>
+        <section class="official objective"><strong>Đáp án / Hướng dẫn chấm</strong><p><app-exam-math-text [value]="choiceSolution(q)" [enabled]="isMath()"/></p></section>
       }
     </article>
   }

@@ -1,3 +1,4 @@
+import { choiceText } from '../../../shared/data-access/choice-label';
 import { NgTemplateOutlet } from '@angular/common';
 import { ExamMathTextComponent } from '../math-input/exam-math-text';
 import { MathAnswerComponent } from '../math-input/math-answer';
@@ -49,6 +50,12 @@ export class VietnameseExamComponent implements AfterViewInit, OnDestroy {
  readonly unanswered=computed(()=>this.exam().questions.filter(q=>q.kind!=='free').flatMap(q=>q.kind==='multiple'?[this.answers()[q.number]?.join('')??'']:q.items.map((_,i)=>this.answer(q.number,i))).filter(v=>!v.trim()).length);
  readonly pointsFor=pointsFor;
  readonly itemCorrect=itemCorrect;
+ readonly choiceText=choiceText;
+ choiceSolution(q:ExamQuestion):string {
+  if(q.kind!=='single') return q.solution;
+  const item=q.items[0], shown=choiceText(item.answer,item.options);
+  return shown===item.answer?q.solution:q.solution.replace('Đáp án: '+item.answer,'Đáp án: '+shown);
+ }
  readonly rowCorrect=rowCorrect;
  multipleSelected(q:ExamQuestion,option:string):boolean {return (this.answers()[q.number]??[]).includes(option);}
  multipleCorrect(q:ExamQuestion,option:string):boolean {return q.items.some(item=>itemCorrect(item,option));}
